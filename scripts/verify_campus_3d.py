@@ -27,6 +27,10 @@ HERO_CYCLES_RENDERS: list[tuple[str, list[int]]] = [
     ("hero_01_block_a_cycles.png", [1280, 800]),
     ("hero_02_central_plaza_cycles.png", [1280, 800]),
     ("hero_03_library_g_baobab_cycles.png", [1280, 800]),
+    ("interior_01_sanh_a_lobby.png", [1280, 800]),
+    ("interior_02_sanh_b_pilotis.png", [1280, 800]),
+    ("interior_03_canteen_c_hall.png", [1280, 800]),
+    ("interior_04_gym_tdtt_arena.png", [1280, 800]),
 ]
 
 
@@ -163,8 +167,8 @@ def main() -> int:
             expected_renders.append((fname, res))
             seen_files.add(fname)
 
-    if len(expected_renders) < 13:
-        errors.append(f"Expected at least 13 rendered views (10 EEVEE + 3 Cycles hero), configured {len(expected_renders)}")
+    if len(expected_renders) < 17:
+        errors.append(f"Expected at least 17 rendered views (10 EEVEE + 7 Cycles hero/interior), configured {len(expected_renders)}")
     else:
         checks_passed += 1
 

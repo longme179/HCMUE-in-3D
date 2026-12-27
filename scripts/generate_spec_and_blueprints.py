@@ -667,7 +667,7 @@ def build_unified_spec() -> dict[str, Any]:
         "street_oil_trees_y": -3.75,
         "street_oil_trees_x": [-12.0, -2.0, 9.2, 19.6, 29.8, 39.8, 49.8, 59.6, 82.8, 92.8, 102.8, 112.8, 122.8, 132.8, 144.0, 155.0],
         "front_royal_palms_xy": [[x, 1.7] for x in [24.0, 32.0, 40.5, 51.0, 99.0, 112.0, 121.0, 129.0]],
-        "north_block_a_palms_xy": [[x, 42.5] for x in [28.0, 40.0, 52.0, 64.0, 86.0, 98.0, 106.0]],
+        "north_block_a_palms_xy": [[x, 44.3] for x in [28.0, 40.0, 52.0, 64.0, 86.0, 98.0, 106.0]],
         "west_pocket_park_trees_xy": [[2.8, y] for y in [16.0, 24.5, 33.0, 41.5]],
         "central_parking_trees_xy": [[20.5, 48.5], [20.5, 59.5], [98.5, 48.5], [98.5, 59.5]],
         "canteen_red_umbrellas_xy": [[142.0, 32.0], [149.5, 32.0], [156.5, 32.0], [145.5, 25.5], [154.0, 25.5]],

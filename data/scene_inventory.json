@@ -6966,7 +6966,7 @@
       ]
     },
     "02_Zone2_Parking_BlockB_BlockC": {
-      "mesh_count": 323,
+      "mesh_count": 324,
       "objects": [
         {
           "name": "BlockB_SanhB_MarbleFloor",
@@ -9449,6 +9449,19 @@
             139.1,
             43.78,
             4.22
+          ]
+        },
+        {
+          "name": "BlockC_Canteen_EastBacking",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            159.65,
+            50.95,
+            3.28,
+            159.79,
+            56.05,
+            4.2
           ]
         },
         {
@@ -19141,10 +19154,10 @@
           "polys": 214,
           "bbox_m": [
             25.32,
-            39.61,
+            41.41,
             0.02,
             30.94,
-            45.39,
+            47.19,
             10.91
           ]
         },
@@ -19154,10 +19167,10 @@
           "polys": 214,
           "bbox_m": [
             35.81,
-            38.38,
+            40.18,
             0.02,
             44.34,
-            46.86,
+            48.66,
             11.86
           ]
         },
@@ -19167,10 +19180,10 @@
           "polys": 214,
           "bbox_m": [
             47.39,
-            38.13,
+            39.93,
             0.02,
             56.47,
-            47.14,
+            48.94,
             12.8
           ]
         },
@@ -19180,10 +19193,10 @@
           "polys": 214,
           "bbox_m": [
             60.91,
-            39.48,
+            41.28,
             0.02,
             66.83,
-            45.54,
+            47.34,
             10.91
           ]
         },
@@ -19193,10 +19206,10 @@
           "polys": 214,
           "bbox_m": [
             81.61,
-            38.09,
+            39.89,
             0.02,
             90.23,
-            46.67,
+            48.47,
             11.86
           ]
         },
@@ -19206,10 +19219,10 @@
           "polys": 214,
           "bbox_m": [
             93.6,
-            37.94,
+            39.74,
             0.02,
             102.53,
-            46.79,
+            48.59,
             12.8
           ]
         },
@@ -19219,10 +19232,10 @@
           "polys": 214,
           "bbox_m": [
             103.03,
-            39.32,
+            41.12,
             0.02,
             109.23,
-            45.65,
+            47.45,
             10.91
           ]
         },
@@ -24108,9 +24121,9 @@
       "objects": []
     }
   },
-  "total_mesh_objects": 1851,
-  "unique_mesh_datablocks": 1175,
-  "uv_mesh_count": 1851,
+  "total_mesh_objects": 1852,
+  "unique_mesh_datablocks": 1176,
+  "uv_mesh_count": 1852,
   "uv_coverage_pct": 100.0,
   "textured_material_count": 73,
   "packed_image_count": 40,
@@ -24123,10 +24136,14 @@
   "hero_cycles_renders": [
     "hero_01_block_a_cycles.png",
     "hero_02_central_plaza_cycles.png",
-    "hero_03_library_g_baobab_cycles.png"
+    "hero_03_library_g_baobab_cycles.png",
+    "interior_01_sanh_a_lobby.png",
+    "interior_02_sanh_b_pilotis.png",
+    "interior_03_canteen_c_hall.png",
+    "interior_04_gym_tdtt_arena.png"
   ],
-  "total_vertices": 373133,
-  "total_polygons": 282445,
+  "total_vertices": 373141,
+  "total_polygons": 282451,
   "bounds_m": {
     "xMin": -27.99,
     "xMax": 175.5,

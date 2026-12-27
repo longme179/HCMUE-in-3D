@@ -234,7 +234,7 @@ def _build_gym(spec, buildings, col, mats, assets: AssetLibrary):
 
     for tag, a_pos in (("W", W * 0.26), ("E", W * 0.74)):
         sx, sy = f.pt(a_pos, D - T - 0.26)
-        add_uv_quad(f"Gym_Sign_ILoveHCMUE_In_{tag}", (sx, sy, 3.25), 3.6, 1.26, f.yaw + 180.0, col, sign_ilh)
+        add_uv_quad(f"Gym_Sign_ILoveHCMUE_In_{tag}", (sx, sy, 3.25), 3.6, 1.26, f.yaw, col, sign_ilh)
     ex_x, ex_y = f.pt(W * 0.5, -0.38)
     add_uv_quad("Gym_Sign_ILoveHCMUE_South", (ex_x, ex_y, op_h + 1.4), 3.8, 1.32, f.yaw, col, sign_ilh)
 

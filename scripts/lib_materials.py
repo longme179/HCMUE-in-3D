@@ -755,6 +755,30 @@ def setup_saigon_lighting(scene: bpy.types.Scene, col: bpy.types.Collection) -> 
     nt.links.new(ramp.outputs["Color"], bg.inputs["Color"])
     nt.links.new(bg.outputs["Background"], out.inputs["Surface"])
 
+    interior_lights = [
+        ("Area_SanhA_Lobby", (76.5, 32.0, 17.6), (16.0, 11.0), 650.0, (1.0, 0.96, 0.90)),
+        ("Area_SanhB_West", (56.0, 79.0, 3.82), (14.0, 9.0), 480.0, (1.0, 0.97, 0.92)),
+        ("Area_SanhB_Core", (72.0, 79.5, 3.82), (14.0, 9.0), 620.0, (1.0, 0.97, 0.92)),
+        ("Area_SanhB_East", (83.0, 77.0, 3.82), (12.0, 8.0), 460.0, (1.0, 0.97, 0.92)),
+        ("Area_CanteenC_Hall", (132.0, 53.5, 3.72), (14.0, 10.0), 480.0, (1.0, 0.95, 0.88)),
+        ("Area_GymTDTT_W", (135.86, 124.31, 7.55), (10.0, 10.0), 1250.0, (1.0, 0.97, 0.93)),
+        ("Area_GymTDTT_E", (147.23, 124.06, 7.55), (10.0, 10.0), 1250.0, (1.0, 0.97, 0.93)),
+    ]
+    for lname, loc, (sx, sy), energy, color in interior_lights:
+        old = bpy.data.objects.get(lname)
+        if old is not None:
+            bpy.data.objects.remove(old, do_unlink=True)
+        ldata = bpy.data.lights.new(name=lname, type="AREA")
+        ldata.shape = "RECTANGLE"
+        ldata.size = sx
+        ldata.size_y = sy
+        ldata.energy = energy
+        ldata.color = color
+        lobj = bpy.data.objects.new(lname, ldata)
+        lobj.location = loc
+        lobj.rotation_euler = Euler((0.0, 0.0, 0.0), "XYZ")
+        col.objects.link(lobj)
+
 
 def configure_eevee(scene: bpy.types.Scene) -> None:
     scene.render.engine = "BLENDER_EEVEE"

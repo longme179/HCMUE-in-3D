@@ -151,7 +151,7 @@ def build_block_b(buildings, P, col, assets: AssetLibrary) -> None:
     assets.place("water_dispenser", "BlockB_WaterDispenser_Core", (65.2, 83.2, z_plinth), 0.0, col)
     assets.place("water_dispenser", "BlockB_WaterDispenser_East", (121.8, 86.2, z_plinth), -90.0, col)
     assets.place("aed_cabinet", "BlockB_AED_CorePillar", (75.55, 82.02, z_plinth + 1.28), 0.0, col)
-    assets.place("trash_bin_dual", "BlockB_TrashBin_Core", (77.8, 82.3, z_plinth), 0.0, col)
+    assets.place("trash_bin_dual", "BlockB_TrashBin_Core", (79.2, 83.6, z_plinth), 0.0, col)
     assets.place("trash_bin_dual", "BlockB_TrashBin_West", (38.8, 70.6, z_plinth), 0.0, col)
     assets.place("trash_bin_dual", "BlockB_TrashBin_East", (91.2, 70.6, z_plinth), 0.0, col)
 
@@ -273,6 +273,7 @@ def build_block_c(buildings, P, col, assets: AssetLibrary) -> None:
     add_box("BlockC_Canteen_MenuBoard", (131.0, 63.95), (14.0, 0.12, 0.75), 2.75, col, P("mat_wall_colonial_ochre", "mat_sign_red_header"))
     add_box("BlockC_Canteen_HeaderSign", (136.0, 43.90), (9.5, 0.16, 0.78), 3.35, col, P("mat_wall_colonial_ochre", "mat_sign_red_header"))
     add_uv_quad("BlockC_Sign_Canteen_South", (136.0, 43.78, 3.74), 6.2, 0.96, 0.0, col, sign_canteen)
+    add_box("BlockC_Canteen_EastBacking", (159.72, 53.5), (0.14, 5.1, 0.92), 3.28, col, P("mat_wall_colonial_ochre", "mat_sign_red_header"))
     add_uv_quad("BlockC_Sign_Canteen_East", (159.85, 53.5, 3.74), 4.8, 0.88, 90.0, col, sign_canteen)
 
     add_curved_prism("BlockC_Lobby_CurvedCanopy", (105.0, 45.0), 6.2, 4.2, 3.65, 3.95, 180, 290, 14, col, pil, P("mat_roof_white_slab"))

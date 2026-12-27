@@ -114,6 +114,42 @@ HERO_CYCLES_CAMERAS: list[dict[str, Any]] = [
         "resolution": [1280, 800],
         "render_file": "hero_03_library_g_baobab_cycles.png",
     },
+    {
+        "id": "Interior_01_SanhA_Lobby_Cycles",
+        "type": "PERSP",
+        "location": [67.2, 25.5, 6.4],
+        "target": [82.5, 35.8, 5.8],
+        "lens_mm": 18.5,
+        "resolution": [1280, 800],
+        "render_file": "interior_01_sanh_a_lobby.png",
+    },
+    {
+        "id": "Interior_02_SanhB_Pilotis_Cycles",
+        "type": "PERSP",
+        "location": [85.5, 73.0, 2.25],
+        "target": [72.5, 83.0, 1.65],
+        "lens_mm": 20.0,
+        "resolution": [1280, 800],
+        "render_file": "interior_02_sanh_b_pilotis.png",
+    },
+    {
+        "id": "Interior_03_CanteenC_Hall_Cycles",
+        "type": "PERSP",
+        "location": [128.5, 34.5, 2.45],
+        "target": [136.5, 52.0, 2.1],
+        "lens_mm": 19.5,
+        "resolution": [1280, 800],
+        "render_file": "interior_03_canteen_c_hall.png",
+    },
+    {
+        "id": "Interior_04_GymTDTT_Arena_Cycles",
+        "type": "PERSP",
+        "location": [130.5, 118.2, 2.8],
+        "target": [146.5, 130.0, 3.0],
+        "lens_mm": 21.0,
+        "resolution": [1280, 800],
+        "render_file": "interior_04_gym_tdtt_arena.png",
+    },
 ]
 
 
