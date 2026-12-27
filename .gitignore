@@ -1,4 +1,4 @@
-# Large local video binaries (kept locally for visual pixel-art reference; see research/hcmue-world-bible-and-routing.md for URLs)
+# Raw local reference videos & extracted audit frames (kept local only)
 *.mp4
 *.webm
 *.mkv
@@ -7,17 +7,17 @@
 *.part
 *.ytdl
 
-# Large raw YouTube info dumps & auto-generated subtitle clutter (keep clean summaries/manifests instead)
-research/raw/videos/*.info.json
-research/raw/videos/*.srt
-research/raw/videos/*.clean.txt
+research/raw/videos/
+research/raw/tiktok_audit/
+research/raw/block_a_audit/
+research/raw/zone2_audit/
+research/raw/stair_road_check/
+research/raw/hcmue_zone1_refs/
 research/raw/k51_handbook.txt
 
-# Local Sea of Stars & HCMUE reference footage & extracted frames (keep local only)
-research/raw/sea_of_stars/
-research/raw/hcmue_zone1_refs/
-tools/harness/out/
-tools/external/
+# Blender automatic backup files
+*.blend1
+*.blend2
 
 # Secrets & local credentials (NEVER commit)
 .env
@@ -26,9 +26,6 @@ tools/external/
 *credentials*
 *.key
 *.pem
-
-# Godot 4 generated import cache (regenerated automatically by Godot)
-game/.godot/
 
 # Python / OS / Editor caches
 __pycache__/

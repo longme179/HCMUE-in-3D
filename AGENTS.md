@@ -1,24 +1,25 @@
-# HCMUE Tales Agent Workflow
+# HCMUE Campus Mapping & 3D Architecture Agent Workflow
 
-## 1. Engineering and Codebase Management (`pstack` — Primary)
-All engineering, architecture, debugging, code review, and verification follow `pstack`.
+This repository develops the **1:1 metric architectural blueprints and Blender 3D campus map** of **Ho Chi Minh City University of Education (HCMUE), Main Campus — 280 An Duong Vuong, District 5, HCMC (`3.06 ha`)**. Game development has been retired from this repository; do not add game engines, game loops, or pixel-art pipelines.
 
+## 1. Evidence & Real-World Accuracy Rules (Non-Negotiable)
+1. **Real footage only:** Verify architectural massing, roof shapes, facades, colors, openings, signage, and ground layouts strictly from real campus videos (TikTok vlogs, YouTube campus tours/POV/flycams), satellite imagery, and OpenStreetMap (`research/raw/osm_hcmue.json`).
+2. **Never use simplified cartoon orientation diagrams:** Freshman orientation cartoon maps frequently distort building shapes, floor counts, and relative positions. Never cite or copy them.
+3. **1:1 Metric Blender Z-Up Contract:**
+   - `1.0 Blender Unit = 1.000 meter` on `X, Y, Z`.
+   - Origin `(0, 0, 0)` sits at the SW corner of the 280 An Duong Vuong frontage fence.
+   - `+X` = Campus East along 280 ADV; `+Y` = Campus North into campus (`0..274.7 m`); `+Z` = Up (`0.0..40.2 m`).
+   - True North is rotated `+22.32 deg` CCW from `+Y`.
+4. **Preserve verified site facts** documented in `docs/ARCHITECTURAL_EVIDENCE.md` (no front rectangular lawns behind the 280 ADV fence except 2 curved stair planters; Block A's 4 curved volumes + rectangular trapezoidal Mansard cap; Block B's pitched rooftop metal shed + 4 South pilasters + open Sanh B pilotis; Block C's East blue-glass rotunda + bronze louvers; Library G's centered L3-L5 orange breeze-block panel + Baobab white picket fence; fenced HCMUS enclave #9 & #10; Blue San M court + East blue shed; THTH French Colonial red-tile middle wing; warm-cream 5F Block J; 3F Block I).
+
+## 2. Engineering & Verification (`pstack`)
 1. Read `~/.gemini/config/plugins/pstack/docs/harness/antigravity.md` once per session before invoking any `pstack` skill.
-2. Load `~/.gemini/config/plugins/pstack/skills/poteto-mode/SKILL.md` and match each task to its playbook (`bug-fix`, `feature`, `investigation`, `refactoring`, `visual-parity`).
-3. Name the data shape first. Run the `architect` skill before cross-boundary changes.
-4. For bugs, reproduce on the real Godot Vulkan renderer and trace to the root cause before editing. Encode recurring checks into `tools/harness/`.
-5. Run `no-comments` (`comment-sicko`) on modified files before final review.
-6. Before declaring done, pass every automated verification gate:
-   - `python3 tools/harness/run_all.py --scene res://scenes/world/CampusWorld.tscn` (Gates 1, 2, 2B coplanar overlap audit, 3, 4)
-   - `godot --path game --windowed --resolution 1280x720 --position 20,20 --script ../tools/harness/playtest_motion_harness.gd && python3 tools/harness/analyze_motion.py`
-   - Headless smoke tests on `CampusWorld.tscn` and `AssetShowcase3D.tscn`
-7. Keep responses unslopped (`unslop` skill) and never commit credentials or raw gitignored references.
-
-## 2. Visual Art, Shader, and Level Design (`Claude-Code-Game-Studios` — Local Tooling)
-For art direction, environment composition, shader look-dev, and architectural polish (replacing generic Godot box looks), consult the local gitignored studio reference at `tools/external/Claude-Code-Game-Studios/`:
-- Art and visual craft agents: `.claude/agents/art-director.md`, `technical-artist.md`, `godot-shader-specialist.md`, `level-designer.md`, `world-builder.md`.
-- Art and design skills: `.claude/skills/art-bible`, `asset-spec`, `asset-audit`, `team-level`, `team-polish`, `design-review`.
-- Keep `pstack` in charge of code structure, diff discipline, and verification gates.
-
-## 3. Pixel-Art VFX Remixing (`pixelfx` — Local Workbench)
-Use `tools/external/pixelfx/` (`skills/pixelfx`, `tools/list.mjs`, `tools/render.mjs`, `tools/sheets.mjs`) to browse, recolor, and remix pixel-art VFX into the Sea of Stars palette. Export clean 0-mixel PNG sprite sheets into `game/assets/sprites/vfx/` and verify them with `tools/pixel_pipeline/audit_assets.py`.
+2. Keep `data/hcmue_campus_3d_spec.json` as the single source of truth; keep each campus zone isolated in its own module under `scripts/zones/zone0..6_*.py` sharing primitives from `scripts/lib_arch.py`.
+3. Run `no-comments` (`comment-sicko`) on modified Python scripts before final review.
+4. Before declaring done, pass the full deterministic build and verification suite:
+   - `python3 scripts/generate_spec_and_blueprints.py`
+   - `blender --background --python scripts/build_hcmue_blender.py`
+   - `python3 scripts/verify_campus_3d.py` (`errors=0`, strict 1:1 bounds, valid SVG XML, all 4 model formats `.blend`/`.glb`/`.fbx`/`.obj`+`.mtl`, and all 10 non-blank renders)
+   - Visual QA inspection of updated renders (`renders/*.png`) and rasterized blueprints against real-video evidence frames.
+5. Keep raw downloaded videos and extracted frame sheets inside `research/raw/` (gitignored). Never commit credentials, cookies, `.blend1` backups, or raw `.mp4` files.
+6. Keep responses concise and unslopped (`unslop` skill).
