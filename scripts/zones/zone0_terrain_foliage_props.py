@@ -11,15 +11,13 @@ import bpy
 
 from lib_arch import (
     add_batched_boxes,
-    add_botanical_tree,
     add_box,
     add_cylinder,
     add_extruded_polygon,
-    add_motorbike,
-    add_royal_palm,
-    add_sedan_car,
+    add_uv_quad,
     link_mesh_obj,
 )
+from lib_assets import AssetLibrary
 
 Box = tuple[tuple[float, float, float], tuple[float, float, float], tuple[float, float, float]]
 
@@ -44,8 +42,8 @@ def _seg_box(p0: tuple[float, float], p1: tuple[float, float], width: float, z0:
 
 def _polyline_boxes(poly: list[tuple[float, float]], width: float, z0: float, h: float) -> list[Box]:
     out: list[Box] = []
-    for a, b in zip(poly[:-1], poly[1:]):
-        bx = _seg_box(a, b, width, z0, h, extend=width * 0.45)
+    for idx, (a, b) in enumerate(zip(poly[:-1], poly[1:])):
+        bx = _seg_box(a, b, width, z0, h + idx * 0.0008, extend=width * 0.45)
         if bx:
             out.append(bx)
     return out
@@ -163,13 +161,13 @@ def _terrain(spec: dict[str, Any], ter: bpy.types.Collection, mats: dict[str, bp
         "Road_North_Spine": (north, 4.0),
         "Road_CourtM_Loop": (loop, 3.2),
     }
-    for nm, (pl, w) in roads.items():
-        add_batched_boxes(nm, _polyline_boxes(pl, w, 0.0, ROAD_TOP), ter, mats["mat_ground_asphalt_street"])
+    for r_idx, (nm, (pl, w)) in enumerate(roads.items()):
+        add_batched_boxes(nm, _polyline_boxes(pl, w, 0.0, ROAD_TOP + r_idx * 0.004), ter, mats["mat_ground_asphalt_street"])
     centre: list[Box] = []
     for pl in (ew108, west_spine, north):
         for a, b in zip(pl[:-1], pl[1:]):
             if math.hypot(b[0] - a[0], b[1] - a[1]) > 6.0:
-                centre += _dashed(a, b, 2.0, 3.0, 0.12, ROAD_TOP)
+                centre += _dashed(a, b, 2.0, 3.0, 0.12, ROAD_TOP + 0.026)
     add_batched_boxes("Road_Centre_Dashes", centre, ter, mats["mat_court_line_white"])
 
     zones = {z["id"]: z for z in spec["outdoorZones"]}
@@ -258,7 +256,7 @@ def _street_rails_and_pits(spec: dict[str, Any], props: bpy.types.Collection, ma
     gaps = [(2.5, 17.8), (71.0, 79.5)] + [(tx - 0.8, tx + 0.8) for tx in tree_xs]
     posts: list[Box] = []
     bars: list[Box] = []
-    x = -28.0
+    x = -27.95
     step = 2.4
     while x < 176.0 - step:
         x1 = x + step
@@ -280,78 +278,198 @@ def _street_rails_and_pits(spec: dict[str, Any], props: bpy.types.Collection, ma
     add_batched_boxes("Street_Tree_Pit_Soil", dirt, props, mats["mat_bark_trunk"])
 
 
-def _trees(spec: dict[str, Any], props: bpy.types.Collection, mats: dict[str, bpy.types.Material]) -> None:
+def _trees(spec: dict[str, Any], props: bpy.types.Collection, mats: dict[str, bpy.types.Material], assets: AssetLibrary) -> None:
     lm = spec["landmarksAndTrees"]
-    bark, fol = mats["mat_bark_trunk"], mats["mat_foliage_canopy"]
+    tree_keys = ("botanical_tree_a", "botanical_tree_b", "botanical_tree_c")
     for i, tx in enumerate(lm["street_oil_trees_x"]):
-        add_botanical_tree(f"OilTree_280ADV_{i:02d}", (tx, lm["street_oil_trees_y"]), 0.30, 3.6 + 0.25 * (i % 3), 12.0 + 0.6 * (i % 4), props, bark, fol, seed=i)
+        s = 1.05 + 0.08 * (i % 3)
+        assets.place(tree_keys[i % 3], f"OilTree_280ADV_{i:02d}", (tx, lm["street_oil_trees_y"], SIDEWALK_TOP), (i * 53) % 360, props, (s, s, s))
     for i, xy in enumerate(lm["west_pocket_park_trees_xy"]):
-        add_botanical_tree(f"ParkTree_West_{i:02d}", tuple(xy), 0.22, 2.7, 8.5 + 0.5 * (i % 2), props, bark, fol, seed=10 + i)
+        s = 0.90 + 0.10 * (i % 3)
+        assets.place(tree_keys[(i + 1) % 3], f"ParkTree_West_{i:02d}", (xy[0], xy[1], 0.02), (i * 67) % 360, props, (s, s, s))
     for i, xy in enumerate(lm["central_parking_trees_xy"]):
-        add_botanical_tree(f"ShadeTree_CentralParking_{i:02d}", tuple(xy), 0.26, 3.4, 9.5, props, bark, fol, seed=20 + i)
+        s = 0.95 + 0.09 * (i % 3)
+        assets.place(tree_keys[(i + 2) % 3], f"ShadeTree_CentralParking_{i:02d}", (xy[0], xy[1], 0.02), (i * 41) % 360, props, (s, s, s))
     for i, xy in enumerate(lm["front_royal_palms_xy"]):
-        add_royal_palm(f"RoyalPalm_Front_{i:02d}", tuple(xy), 13.0 + 0.4 * (i % 2), props, bark, fol)
+        s = 0.96 + 0.06 * (i % 3)
+        assets.place("royal_palm_hq", f"RoyalPalm_Front_{i:02d}", (xy[0], xy[1], 0.02), (i * 37) % 360, props, (s, s, s))
     for i, xy in enumerate(lm["north_block_a_palms_xy"]):
-        add_royal_palm(f"RoyalPalm_BlockA_North_{i:02d}", tuple(xy), 12.0 + 0.5 * (i % 3), props, bark, fol)
+        s = 0.92 + 0.08 * (i % 3)
+        assets.place("royal_palm_hq", f"RoyalPalm_BlockA_North_{i:02d}", (xy[0], xy[1], 0.02), (i * 59) % 360, props, (s, s, s))
+
+    bb = lm["baobab_tree"]
+    bx, by = float(bb["center_xy"][0]), float(bb["center_xy"][1])
+    pr = float(bb.get("planter_radius_m", 2.2))
+    add_cylinder("HeroBaobab_PlanterCurb", (bx, by), pr, 0.0, 0.42, 24, props, mats["mat_wall_cool_concrete"])
+    add_cylinder("HeroBaobab_PlanterSoil", (bx, by), pr - 0.16, 0.36, 0.44, 24, props, mats["mat_ground_grass"])
+    assets.place("baobab_hero_tree", "HeroBaobab_1993_Tree", (bx, by, 0.38), 15.0, props, (1.05, 1.05, 1.05))
+    pickets: list[Box] = []
+    n_p = 28
+    rf = pr + 0.10
+    for k in range(n_p):
+        a = 2.0 * math.pi * k / n_p
+        px, py = bx + rf * math.cos(a), by + rf * math.sin(a)
+        pickets.append(((px, py, 0.46), (0.04, 0.04, 0.92), (0.0, 0.0, math.degrees(a))))
+        a_next = 2.0 * math.pi * (k + 1) / n_p
+        nx, ny = bx + rf * math.cos(a_next), by + rf * math.sin(a_next)
+        for zr in (0.28, 0.78):
+            bx_seg = _seg_box((px, py), (nx, ny), 0.035, zr, 0.045, extend=0.02)
+            if bx_seg:
+                pickets.append(bx_seg)
+    add_batched_boxes("HeroBaobab_WhitePicketFence", pickets, props, mats["mat_pillar_white"])
+    add_box("HeroBaobab_PlaquePost", (bx, by + pr + 0.42), (0.08, 0.08, 1.15), 0.0, props, mats["mat_metal_iron_black"])
+    if "mat_sign_baobab" in mats:
+        add_uv_quad("HeroBaobab_PlaqueSign", (bx, by + pr + 0.48, 1.15), 1.45, 0.46, 180.0, props, mats["mat_sign_baobab"], double_sided=True)
 
 
-def _vehicles(props: bpy.types.Collection, mats: dict[str, bpy.types.Material]) -> None:
-    bodies = [mats["mat_car_sedan_silver"], mats["mat_car_sedan_dark"], mats["mat_car_sedan_silver"], mats["mat_motorbike_blue"]]
-    glass, black = mats["mat_glass_dark_curtain"], mats["mat_metal_iron_black"]
-    front_slots = [(88.0 + 2.6 * k) for k in (0, 1, 4, 7, 11, 15)]
+def _vehicles(props: bpy.types.Collection, mats: dict[str, bpy.types.Material], assets: AssetLibrary) -> None:
+    sedan_keys = ("sedan_white", "sedan_silver", "sedan_dark")
+    front_slots = [88.0 + 2.6 * k for k in (0, 1, 4, 7, 11, 15)]
     for i, sx in enumerate(front_slots):
-        add_sedan_car(f"Sedan_FrontYard_{i:02d}", (sx + 1.3, 7.5), 90.0, props, bodies[i % 4], glass, black)
-    for i, (x, y) in enumerate(((46.0, 154.4), (51.2, 154.4))):
-        add_sedan_car(f"Sedan_LibraryPlaza_{i:02d}", (x, y), 90.0, props, bodies[(i + 1) % 4], glass, black)
+        assets.place(sedan_keys[i % 3], f"Sedan_FrontYard_{i:02d}", (sx + 1.3, 7.5, LOT_TOP), 90.0 if i % 2 == 0 else -90.0, props)
+    for i, (x, y) in enumerate(((44.8, 154.4), (50.0, 154.4), (55.2, 154.4))):
+        assets.place(sedan_keys[(i + 1) % 3], f"Sedan_LibraryPlaza_{i:02d}", (x, y, PLAZA_TOP), 0.0, props)
 
-    bike_bodies = [mats["mat_motorbike_blue"], mats["mat_motorbike_red"], mats["mat_car_sedan_dark"], mats["mat_car_sedan_silver"]]
-    n = 0
-    for yr in (45.0, 49.0, 55.0, 59.0, 65.0):
-        xs = 24.6
-        k = 0
-        while xs <= 95.0:
-            if abs(xs - 20.5) > 3.0 and abs(xs - 98.5) > 3.0 and (k % 7 != 3):
-                add_motorbike(f"Moto_Central_{n:03d}", (xs, yr), 90.0, props, bike_bodies[(n + k) % 4], black)
-                n += 1
-            xs += 1.2
-            k += 1
-    y = 69.0
-    while y < 105.0:
-        if int(y) % 5 != 0:
-            add_motorbike(f"Moto_WestLane_{n:03d}", (15.2, y), 90.0, props, bike_bodies[n % 4], black)
-            n += 1
-        y += 1.1
+    moto_mix = [
+        "motorbike_scooter_red",
+        "motorbike_scooter_white",
+        "motorbike_scooter_blue",
+        "motorbike_scooter_black",
+        "motorbike_underbone_silver",
+    ]
+    bike_mix = ["bicycle_blue", "bicycle_white"]
+    for r_idx, yr in enumerate((45.0, 49.0, 55.0, 59.0, 65.0)):
+        assets.place_row(moto_mix, f"Moto_Central_W{r_idx}", (25.2, yr), (52.0, yr), 18, LOT_TOP, 0.0, props, yaw_jitter_deg=6.0, pos_jitter_m=0.06, seed=100 + r_idx)
+        assets.place_row(moto_mix, f"Moto_Central_E{r_idx}", (57.0, yr), (93.6, yr), 22, LOT_TOP, 0.0, props, yaw_jitter_deg=6.0, pos_jitter_m=0.06, seed=200 + r_idx)
+
+    red_mat = mats["mat_sign_red_header"]
+    barriers: list[Box] = []
+    for yb in (47.0, 52.0, 57.0, 62.0):
+        for xa, xb in ((24.2, 53.0), (56.0, 94.8)):
+            barriers.append((((xa + xb) * 0.5, yb, LOT_TOP + 0.85), (xb - xa, 0.06, 0.06), (0.0, 0.0, 0.0)))
+            barriers.append((((xa + xb) * 0.5, yb, LOT_TOP + 0.45), (xb - xa, 0.06, 0.06), (0.0, 0.0, 0.0)))
+            xp = xa
+            while xp <= xb + 0.05:
+                barriers.append(((xp, yb, LOT_TOP + 0.48), (0.06, 0.06, 0.96), (0.0, 0.0, 0.0)))
+                xp += 3.2
+    add_batched_boxes("CentralParking_RedSteelBarriers", barriers, props, red_mat)
+
+    assets.place_row(moto_mix, "Moto_Gate2Canopy_S", (2.6, 51.0), (2.6, 76.0), 16, ROAD_TOP, 90.0, props, yaw_jitter_deg=5.0, pos_jitter_m=0.05, seed=301)
+    assets.place_row(bike_mix, "Bike_Gate2Canopy_N", (2.6, 80.0), (2.6, 98.0), 10, ROAD_TOP, 90.0, props, yaw_jitter_deg=6.0, pos_jitter_m=0.05, seed=302)
+
+    assets.place_row(moto_mix, "Moto_WestLane", (15.2, 70.0), (15.2, 102.0), 20, ROAD_TOP, 90.0, props, yaw_jitter_deg=6.0, pos_jitter_m=0.05, seed=303)
+
+    assets.place_row(moto_mix + bike_mix, "Moto_BlockH_South", (19.0, 146.5), (37.0, 146.5), 11, LOT_TOP, 0.0, props, yaw_jitter_deg=6.0, pos_jitter_m=0.05, seed=304)
 
 
-def _furniture(spec: dict[str, Any], props: bpy.types.Collection, mats: dict[str, bpy.types.Material]) -> None:
-    black = mats["mat_metal_iron_black"]
-    poles: list[Box] = []
-    arms: list[Box] = []
-    globes: list[tuple[float, float, float]] = []
-    lamp_pts: list[tuple[float, float, float]] = []
-    lamp_pts += [(x, -1.2, 0.0) for x in (22.0, 32.0, 45.0, 56.0, 66.0, 86.0, 98.0, 118.0, 134.0, 150.0, 166.0)]
-    lamp_pts += [(x, 12.0, 0.0) for x in (92.0, 108.0, 124.0, 138.0)]
-    lamp_pts += [(12.8, 25.0, 0.0), (12.8, 40.0, 0.0), (5.5, 75.0, 0.0), (5.5, 95.0, 0.0)]
-    lamp_pts += [(x, 43.8, 0.0) for x in (36.0, 60.0, 84.0)] + [(x, 66.4, 0.0) for x in (36.0, 60.0, 84.0)]
-    for x, y, _ in lamp_pts:
-        poles.append(((x, y, SIDEWALK_TOP + 2.6), (0.16, 0.16, 5.2), (0.0, 0.0, 0.0)))
-        poles.append(((x, y, 0.35), (0.34, 0.34, 0.5), (0.0, 0.0, 0.0)))
-        arms.append(((x, y, SIDEWALK_TOP + 5.15), (1.5, 0.08, 0.08), (0.0, 0.0, 0.0)))
-        for s in (-0.7, 0.7):
-            globes.append((x + s, y, SIDEWALK_TOP + 5.4))
-    add_batched_boxes("Street_Lamp_Poles", poles, props, black)
-    add_batched_boxes("Street_Lamp_Arms", arms, props, black)
-    _spheres("Street_Lamp_Globes", globes, 0.26, props, mats["mat_lamp_globe"])
+def _furniture(spec: dict[str, Any], props: bpy.types.Collection, mats: dict[str, bpy.types.Material], assets: AssetLibrary) -> None:
+    adv_lamps = [(x, -1.2, SIDEWALK_TOP, 180.0) for x in (22.0, 34.0, 46.0, 58.0, 68.0, 86.0, 100.0, 118.0, 134.0, 150.0, 166.0)]
+    internal_lamps = [
+        (92.0, 12.0, 0.02, 180.0),
+        (110.0, 12.0, 0.02, 180.0),
+        (128.0, 12.0, 0.02, 180.0),
+        (12.8, 26.0, 0.02, -90.0),
+        (12.8, 42.0, 0.02, -90.0),
+        (5.6, 75.0, 0.02, 90.0),
+        (5.6, 95.0, 0.02, 90.0),
+        (36.0, 43.2, 0.02, 0.0),
+        (60.0, 43.2, 0.02, 0.0),
+        (84.0, 43.2, 0.02, 0.0),
+        (36.0, 67.2, 0.02, 180.0),
+        (60.0, 67.2, 0.02, 180.0),
+        (84.0, 67.2, 0.02, 180.0),
+    ]
+    for i, (lx, ly, lz, yaw) in enumerate(adv_lamps + internal_lamps):
+        assets.place("saigon_street_lamp", f"SaigonLamp_{i:02d}", (lx, ly, lz), yaw, props)
 
-    benches: list[Box] = []
-    for y in (20.0, 29.0, 38.0):
-        benches.append(((4.9, y, 0.25), (0.5, 1.7, 0.1), (0.0, 0.0, 0.0)))
-        benches.append(((4.9, y - 0.65, 0.12), (0.5, 0.15, 0.24), (0.0, 0.0, 0.0)))
-        benches.append(((4.9, y + 0.65, 0.12), (0.5, 0.15, 0.24), (0.0, 0.0, 0.0)))
-        benches.append(((5.18, y, 0.5), (0.1, 1.7, 0.4), (0.0, 0.0, 0.0)))
-    add_batched_boxes("West_Pocket_Park_VNPT_Stone_Benches", benches, props, mats["mat_stone_bench"])
-    for i, (x, y) in enumerate(((5.4, 15.2), (5.4, 43.8), (4.9, 33.5))):
-        add_cylinder(f"Pocket_Park_TrashBin_{i}", (x, y), 0.26, 0.0, 0.85, 12, props, mats["mat_roof_steel_green"])
+    bench_spots = [
+        (4.9, 20.0, 0.02, 90.0),
+        (4.9, 29.0, 0.02, 90.0),
+        (4.9, 38.0, 0.02, 90.0),
+        (26.5, 42.8, 0.02, 0.0),
+        (48.5, 42.8, 0.02, 0.0),
+        (72.0, 42.8, 0.02, 0.0),
+        (16.4, 54.0, 0.02, 90.0),
+        (16.4, 62.5, 0.02, 90.0),
+        (46.2, 128.6, 0.02, 0.0),
+        (54.8, 128.6, 0.02, 0.0),
+    ]
+    for i, (bx, by, bz, yaw) in enumerate(bench_spots):
+        assets.place("vnpt_stone_bench", f"VNPT_StoneBench_{i:02d}", (bx, by, bz), yaw, props)
+
+    bin_spots = [
+        (5.4, 15.2, 0.02, 90.0),
+        (5.4, 43.8, 0.02, 90.0),
+        (18.2, 4.0, 0.02, 0.0),
+        (69.2, 4.0, 0.02, 0.0),
+        (44.2, 121.6, 0.02, 0.0),
+        (56.8, 121.6, 0.02, 0.0),
+    ]
+    for i, (tx, ty, tz, yaw) in enumerate(bin_spots):
+        assets.place("trash_bin_dual", f"TrashBinDual_{i:02d}", (tx, ty, tz), yaw, props)
+
+    assets.place("street_snack_cart", "Sidewalk_SnackCart_Gate2", (8.2, -2.55, SIDEWALK_TOP), 0.0, props)
+    assets.place("market_umbrella_red", "Sidewalk_Umbrella_Gate2", (5.8, -2.65, SIDEWALK_TOP), 18.0, props)
+
+    hedge_rows = [
+        ((24.0, 1.0), (54.0, 1.0), 14, 0.0),
+        ((96.0, 1.0), (132.0, 1.0), 16, 0.0),
+        ((4.4, 16.5), (4.4, 41.5), 11, 90.0),
+    ]
+    for idx, (s_xy, e_xy, cnt, yaw) in enumerate(hedge_rows):
+        assets.place_row("hedge_bush", f"PerimeterHedge_{idx}", s_xy, e_xy, cnt, 0.02, yaw, props, yaw_jitter_deg=18.0, pos_jitter_m=0.08, scale_jitter=0.14, seed=400 + idx)
+
+    pot_spots = [
+        (10.0, 1.6, 0.02),
+        (17.6, 1.6, 0.02),
+        (69.8, 1.8, 0.02),
+        (80.4, 1.8, 0.02),
+        (17.2, 51.8, 0.02),
+        (17.2, 66.2, 0.02),
+        (4.8, 24.5, 0.02),
+        (4.8, 33.5, 0.02),
+    ]
+    for i, (px, py, pz) in enumerate(pot_spots):
+        assets.place("potted_bougainvillea", f"BougainvilleaPot_{i:02d}", (px, py, pz), (i * 47) % 360, props)
+
+
+def _festive_flags(props: bpy.types.Collection, mats: dict[str, bpy.types.Material]) -> None:
+    wire_mat = mats["mat_metal_iron_black"]
+    red_mat = mats["mat_sign_red_header"]
+    yellow_mat = mats["mat_line_yellow"]
+    blue_mat = mats["mat_metal_shed_blue"]
+    wires: list[Box] = []
+    red_f: list[Box] = []
+    yel_f: list[Box] = []
+    blu_f: list[Box] = []
+    lines = [
+        ((24.0, 42.5, 5.8), (24.0, 68.0, 5.8)),
+        ((40.0, 42.5, 5.8), (40.0, 68.0, 5.8)),
+        ((56.0, 42.5, 5.8), (56.0, 68.0, 5.8)),
+        ((72.0, 42.5, 5.8), (72.0, 68.0, 5.8)),
+        ((15.0, 51.5, 3.65), (18.0, 56.5, 3.65)),
+        ((18.0, 56.5, 3.65), (15.0, 61.5, 3.65)),
+        ((15.0, 61.5, 3.65), (18.0, 66.5, 3.65)),
+    ]
+    idx = 0
+    for (x0, y0, z0), (x1, y1, z1) in lines:
+        dx, dy = x1 - x0, y1 - y0
+        length = math.hypot(dx, dy)
+        yaw = math.degrees(math.atan2(dy, dx))
+        wires.append((((x0 + x1) * 0.5, (y0 + y1) * 0.5, z0 - 0.18), (length, 0.03, 0.03), (0.0, 0.0, yaw)))
+        n = max(4, int(length / 1.4))
+        for k in range(1, n):
+            t = k / n
+            sag = 0.36 * 4.0 * t * (1.0 - t)
+            fx, fy, fz = x0 + dx * t, y0 + dy * t, z0 - sag - 0.18
+            item = ((fx, fy, fz), (0.34, 0.03, 0.44), (0.0, 0.0, yaw))
+            bucket = (red_f, red_f, yel_f, blu_f)[idx % 4]
+            bucket.append(item)
+            idx += 1
+    add_batched_boxes("Courtyard_FlagStrings_Wires", wires, props, wire_mat)
+    add_batched_boxes("Courtyard_FlagStrings_Red", red_f, props, red_mat)
+    add_batched_boxes("Courtyard_FlagStrings_Yellow", yel_f, props, yellow_mat)
+    add_batched_boxes("Courtyard_FlagStrings_Blue", blu_f, props, blue_mat)
 
 
 def _west_canopy_and_pergola(props: bpy.types.Collection, mats: dict[str, bpy.types.Material]) -> None:
@@ -360,7 +478,6 @@ def _west_canopy_and_pergola(props: bpy.types.Collection, mats: dict[str, bpy.ty
     wood = mats["mat_wood_pergola_redbrown"]
     vines = mats["mat_vine_foliage"]
 
-    # 1. Continuous curved cyan/teal polycarbonate arched bike-parking canopy along West boundary wall (Y=48..104)
     y0, y1 = 48.0, 104.0
     x_west, x_east = 0.55, 4.55
     xc = (x_west + x_east) * 0.5
@@ -380,7 +497,6 @@ def _west_canopy_and_pergola(props: bpy.types.Collection, mats: dict[str, bpy.ty
     add_batched_boxes("West_BikeCanopy_Steel_Posts", posts, props, metal)
     add_batched_boxes("West_BikeCanopy_Steel_Frame", beams, props, metal)
 
-    # Arched polycarbonate shell (6 chord panels across the vault)
     arch_panels: list[Box] = []
     n_seg = 6
     for i in range(n_seg):
@@ -393,7 +509,6 @@ def _west_canopy_and_pergola(props: bpy.types.Collection, mats: dict[str, bpy.ty
         arch_panels.append((((px0 + px1) * 0.5, (y0 + y1) * 0.5, (pz0 + pz1) * 0.5), (seg_w, y1 - y0, 0.05), (0.0, tilt_y, 0.0)))
     add_batched_boxes("West_BikeCanopy_Polycarbonate_Arch", arch_panels, props, poly_cyan)
 
-    # Draped green climbing vines along West canopy eave
     vine_curtains: list[Box] = []
     yv = y0 + 1.5
     k = 0
@@ -405,7 +520,6 @@ def _west_canopy_and_pergola(props: bpy.types.Collection, mats: dict[str, bpy.ty
         k += 1
     add_batched_boxes("West_BikeCanopy_Vines", vine_curtains, props, vines)
 
-    # 2. Reddish-brown wooden vine-draped pergola ("Ngo Giao Thuong") along West edge of A-B parking yard (Y=51.5..66.5)
     py0, py1 = 51.5, 66.5
     px0, px1 = 14.5, 18.3
     pxc = (px0 + px1) * 0.5
@@ -438,12 +552,15 @@ def _west_canopy_and_pergola(props: bpy.types.Collection, mats: dict[str, bpy.ty
     add_batched_boxes("NgoGiaoThuong_Pergola_Vines", p_vines, props, vines)
 
 
-def build(spec: dict[str, Any], buildings: Any, cols: dict[str, bpy.types.Collection], mats: dict[str, bpy.types.Material]) -> None:
+def build(spec: dict[str, Any], buildings: Any, cols: dict[str, bpy.types.Collection], mats: dict[str, bpy.types.Material], assets: AssetLibrary | None = None) -> None:
+    if assets is None:
+        assets = AssetLibrary(mats)
     ter = cols["00_Terrain_Roads_Context"]
     props = cols["07_Trees_Props_Perimeter"]
     _terrain(spec, ter, mats)
     _street_rails_and_pits(spec, props, mats)
-    _trees(spec, props, mats)
-    _vehicles(props, mats)
-    _furniture(spec, props, mats)
+    _trees(spec, props, mats, assets)
+    _vehicles(props, mats, assets)
+    _furniture(spec, props, mats, assets)
     _west_canopy_and_pergola(props, mats)
+    _festive_flags(props, mats)

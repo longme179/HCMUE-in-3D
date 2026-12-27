@@ -16,9 +16,11 @@ from lib_arch import (
     add_extruded_polygon,
     add_sloped_ramp,
     add_stepped_stair_flight,
+    add_uv_quad,
     add_window_facade_strip,
     ensure_ccw_polygon_2d,
 )
+from lib_assets import AssetLibrary
 
 COL = "04_Zone4_LibraryG_HallD"
 Z_CAP = 40.2
@@ -51,12 +53,11 @@ class Frame:
         self.out = (self.u[1], -self.u[0])
         self.yaw = math.degrees(math.atan2(dy, dx))
 
-    def pt(self, a, off=0.0):
-        """Point at distance a along edge; off>0 is OUTWARD (CCW polygon)."""
-        return (self.o[0] + self.u[0] * a + self.out[0] * off, self.o[1] + self.u[1] * a + self.out[1] * off)
+    def pt(self, along_m, outward_m=0.0):
+        return (self.o[0] + self.u[0] * along_m + self.out[0] * outward_m, self.o[1] + self.u[1] * along_m + self.out[1] * outward_m)
 
-    def box(self, a, off, zc, sa, so, sz, rx=0.0, ry=0.0, dyaw=0.0):
-        x, y = self.pt(a, off)
+    def box(self, along_m, outward_m, zc, sa, so, sz, rx=0.0, ry=0.0, dyaw=0.0):
+        x, y = self.pt(along_m, outward_m)
         return ((x, y, zc), (sa, so, sz), (rx, ry, self.yaw + dyaw))
 
 
@@ -93,13 +94,13 @@ def _mullion_pts(p0, p1, spacing):
     return [(p0[0] + (p1[0] - p0[0]) * i / n, p0[1] + (p1[1] - p0[1]) * i / n) for i in range(n + 1)]
 
 
-def _build_library(spec, buildings, cols, mats):
+def _build_library(spec, buildings, cols, mats, assets: AssetLibrary):
     col = cols[COL]
     b = buildings["bldg_library_g"]
     white = mats["mat_wall_library_g_white"]
     roof_m = mats["mat_roof_white_slab"]
     charcoal = mats["mat_wall_louver_charcoal"]
-    orange = mats["mat_wall_orange_lattice"]
+    orange = mats.get("mat_wall_orange_lattice") or mats.get("mat_breeze_block") or mats["mat_wall_terracotta"]
     glass = mats["mat_glass_dark_curtain"]
     pillar_w = mats["mat_pillar_white"]
     alum = _mat(mats, "mat_metal_aluminum", (0.78, 0.8, 0.82, 1.0), 0.35, 0.8)
@@ -108,6 +109,7 @@ def _build_library(spec, buildings, cols, mats):
     tile = mats["mat_ground_sidewalk"]
     ink = mats["mat_metal_iron_black"]
     kiosk = _mat(mats, "mat_kiosk_orange", (0.93, 0.45, 0.12, 1.0), 0.5)
+    sign_lib = mats.get("mat_sign_library") or mats["mat_metal_shed_blue"]
 
     edges, pts = _edges(b["polygonXY_m"][:-1])
     FLOOR0, FH = 4.2, 3.6
@@ -167,7 +169,8 @@ def _build_library(spec, buildings, cols, mats):
     add_batched_boxes("LibraryG_GF_DoubleGlassDoors", doors_g, col, clear)
     add_batched_boxes("LibraryG_GF_DoorFrames", doors_f, col, alum)
 
-    # pull columns 0.55 m inboard of the slab edge so the slab visibly overhangs
+    COLUMN_INBOARD_M = 0.65
+    COLUMN_END_MARGIN_M = 0.55
     shifted = []
     for e in edges:
         f = Frame(*e)
@@ -175,8 +178,8 @@ def _build_library(spec, buildings, cols, mats):
             continue
         n = max(1, int(round(f.L / 5.5)))
         for i in range(n + 1):
-            a = min(max(f.L * i / n, 0.55), f.L - 0.55)
-            shifted.append(f.box(a, -0.65, 2.1, 0.72, 0.72, 4.2))
+            a = min(max(f.L * i / n, COLUMN_END_MARGIN_M), f.L - COLUMN_END_MARGIN_M)
+            shifted.append(f.box(a, -COLUMN_INBOARD_M, 2.1, 0.72, 0.72, 4.2))
     add_batched_boxes("LibraryG_GF_CharcoalColonnade", shifted, col, charcoal)
     add_extruded_polygon("LibraryG_GF_ColonnadePlatform", pts, 0.0, 0.12, col, tile)
 
@@ -292,6 +295,8 @@ def _build_library(spec, buildings, cols, mats):
     for ci in range(9):
         s_cells.append(fs.box(sa_c - 2.0 + ci * 0.5, 0.48, (s_z0 + s_z1) * 0.5, 0.09, 0.16, s_z1 - s_z0 - 0.2))
     add_batched_boxes("LibraryG_SouthCenterTerracottaPanel_L3toL5", s_cells, col, orange)
+    bx_s, by_s = fs.pt(sa_c, 0.40)
+    add_uv_quad("LibraryG_SouthBreezeTexPanel_L3toL5", (bx_s, by_s, (s_z0 + s_z1) * 0.5), 4.2, s_z1 - s_z0 - 0.24, fs.yaw, col, orange)
 
     piers = [
         fs.box(1.1, 0.34, (FLOOR0 + BODY_TOP) * 0.5, 1.5, 0.42, BODY_TOP - FLOOR0),
@@ -354,6 +359,46 @@ def _build_library(spec, buildings, cols, mats):
         mats["mat_wall_light_grey"],
     )
 
+    add_box("LibraryG_SouthEntranceFascia", (sx0, sy_stair + 0.08), (5.2, 0.24, 0.92), 3.05, col, mats["mat_metal_shed_blue"])
+    add_uv_quad("LibraryG_Sign_THUVIEN", (sx0, sy_stair - 0.07, 3.51), 4.4, 0.84, fs.yaw, col, sign_lib)
+
+    assets.place("vnpt_stone_bench", "LibraryG_Bench_01", (sx0 - 4.8, sy_stair - 2.2, 0.0), 0.0, col)
+    assets.place("vnpt_stone_bench", "LibraryG_Bench_02", (sx0 + 4.8, sy_stair - 2.2, 0.0), 0.0, col)
+    for pi, (px, py) in enumerate(((sx0 - 3.6, sy_stair - 3.4), (sx0 + 3.6, sy_stair - 3.4), (54.2, 110.2), (56.2, 110.2))):
+        assets.place("potted_bougainvillea", f"LibraryG_Bougainvillea_{pi:02d}", (px, py, 0.0), pi * 45.0, col)
+    assets.place("trash_bin_dual", "LibraryG_TrashBin_South", (sx0 + 3.8, sy_stair - 1.2, 0.0), 0.0, col)
+    assets.place("trash_bin_dual", "LibraryG_TrashBin_West", (52.6, 116.5, 0.0), 90.0, col)
+    assets.place("water_dispenser", "LibraryG_WaterDispenser_Lobby", (sx0 - 3.2, ty + 2.8, 0.12), 0.0, col)
+    for bi, by_off in enumerate((122.2, 123.1, 124.0, 124.9)):
+        assets.place("bicycle_blue" if bi % 2 == 0 else "bicycle_white", f"LibraryG_Bicycle_{bi:02d}", (53.4, by_off, 0.0), 90.0, col)
+    for mi, (mx, my, mkey) in enumerate(((53.3, 127.0, "motorbike_scooter_red"), (53.3, 128.4, "motorbike_scooter_white"), (53.3, 129.8, "motorbike_scooter_black"))):
+        assets.place(mkey, f"LibraryG_Motorbike_{mi:02d}", (mx, my, 0.0), 90.0, col)
+
+    pf_x, pf_y = 75.2, 137.4
+    add_box("LibraryG_CobaltPrefab_Body", (pf_x, pf_y), (4.0, 5.8, 2.8), 0.0, col, mats["mat_metal_shed_blue"], mats["mat_roof_white_slab"])
+    add_box("LibraryG_CobaltPrefab_Door", (pf_x, pf_y - 2.92), (1.05, 0.06, 2.15), 0.0, col, glass)
+    add_batched_boxes(
+        "LibraryG_CobaltPrefab_WhiteTrim",
+        [
+            ((pf_x, pf_y - 2.94, 2.19), (1.22, 0.10, 0.10), (0, 0, 0)),
+            ((pf_x - 0.56, pf_y - 2.94, 1.11), (0.10, 0.10, 2.22), (0, 0, 0)),
+            ((pf_x + 0.56, pf_y - 2.94, 1.11), (0.10, 0.10, 2.22), (0, 0, 0)),
+            ((pf_x - 1.25, pf_y - 2.94, 1.55), (0.96, 0.10, 0.88), (0, 0, 0)),
+            ((pf_x + 1.25, pf_y - 2.94, 1.55), (0.96, 0.10, 0.88), (0, 0, 0)),
+        ],
+        col,
+        pillar_w,
+    )
+    add_batched_boxes(
+        "LibraryG_CobaltPrefab_WinGlass",
+        [
+            ((pf_x - 1.25, pf_y - 2.98, 1.55), (0.80, 0.04, 0.72), (0, 0, 0)),
+            ((pf_x + 1.25, pf_y - 2.98, 1.55), (0.80, 0.04, 0.72), (0, 0, 0)),
+        ],
+        col,
+        glass,
+    )
+
     sp = spec["landmarksAndTrees"]["baobab_tree"]
     bx, by = sp["center_xy"]
     add_baobab_tree(
@@ -387,7 +432,7 @@ def _build_library(spec, buildings, cols, mats):
     add_batched_boxes("CayBaoBap_Plaque_BAO_BAP", [((bx, by - picket_r - 0.18, 0.92), (0.68, 0.05, 0.34), (0, 0, 0))], col, plaque_m)
 
 
-def _build_hall_d(buildings, cols, mats):
+def _build_hall_d(buildings, cols, mats, assets: AssetLibrary):
     col = cols[COL]
     b = buildings["bldg_hall_d"]
     conc = mats["mat_wall_cool_concrete"]
@@ -448,8 +493,16 @@ def _build_hall_d(buildings, cols, mats):
             add_stepped_stair_flight(f"HallD_StairBay_{tag}_Flight{fl + 1}", sx + (0.9 if fl % 2 else -0.9), 1.4, ycen - 2.2, ycen + 2.2, z0, z1 - 0.1, 12, col, conc, solid_base=False)
         add_batched_boxes(f"HallD_StairBay_{tag}_Rails", [((sx + dx, ycen, z + 0.5), (0.05, 5.2, 0.05), (0, 0, 0)) for dx in (-1.7, 1.7) for z in (4.4, 8.2)], col, iron)
 
+    assets.place("rooftop_water_tank", "HallD_RoofWaterTank_01", (92.0, ycen, H), 0.0, col)
+    assets.place("rooftop_water_tank", "HallD_RoofWaterTank_02", (95.8, ycen, H), 0.0, col)
+    for ai, frac in enumerate((0.20, 0.45, 0.72)):
+        ax_s, ay_s = fs.pt(fs.L * frac, 0.25)
+        assets.place("ac_outdoor_unit", f"HallD_AC_S_{ai:02d}", (ax_s, ay_s, 6.2), fs.yaw, col)
+        ax_n, ay_n = fn.pt(fn.L * frac, 0.25)
+        assets.place("ac_outdoor_unit", f"HallD_AC_N_{ai:02d}", (ax_n, ay_n, 6.2), fn.yaw, col)
 
-def _build_enclave(spec, buildings, cols, mats):
+
+def _build_enclave(spec, buildings, cols, mats, assets: AssetLibrary):
     col = cols[COL]
     yellow = mats["mat_wall_hcmus_yellow"]
     roof = mats["mat_roof_concrete_grey"]
@@ -516,7 +569,7 @@ def _build_enclave(spec, buildings, cols, mats):
     wood = _mat(mats, "mat_wood_olive_shutter", (0.42, 0.45, 0.28, 1.0), 0.8)
     pot = _mat(mats, "mat_pot_terracotta", (0.7, 0.35, 0.22, 1.0), 0.8)
     warn_y = _mat(mats, "mat_sign_warning_yellow", (0.98, 0.84, 0.1, 1.0), 0.5)
-    warn_r = _mat(mats, "mat_sign_warning_red", (0.8, 0.1, 0.1, 1.0), 0.5)
+    sign_toxic = mats.get("mat_sign_toxic_plant") or warn_y
     rack = []
     for z in (0.3, 0.95, 1.6):
         rack.append(((tx, ty, z), (3.2, 0.7, 0.06), (0, 0, 0)))
@@ -534,10 +587,15 @@ def _build_enclave(spec, buildings, cols, mats):
     add_batched_boxes("ToxicPlants_Pots", pots, col, pot)
     add_batched_boxes("ToxicPlants_Foliage", leaves, col, mats["mat_foliage_canopy"])
     add_batched_boxes("ToxicPlants_WarningSign_CayThiNghiemCoDoc", [((tx, ty - 0.45, 2.15), (1.7, 0.05, 0.6), (0, 0, 0))], col, warn_y)
-    add_batched_boxes("ToxicPlants_WarningSignText", [((tx - 0.6 + i * 0.1, ty - 0.49, 2.15), (0.06, 0.02, 0.28), (0, 0, 0)) for i in range(13)], col, warn_r)
+    add_uv_quad("ToxicPlants_Sign_CayCoDoc", (tx, ty - 0.50, 2.15), 1.64, 0.56, 0.0, col, sign_toxic, double_sided=True)
+    add_uv_quad("HCMUS_Fence_Sign_CayCoDoc", (39.2, 138.0, 1.65), 1.48, 0.52, -90.0, col, sign_toxic, double_sided=True)
+    for hi, hy in enumerate((136.0, 138.5, 141.0, 143.5, 146.0, 148.5)):
+        assets.place("hedge_bush", f"ToxicAlley_HedgeBush_{hi:02d}", (40.2, hy, 0.0), hi * 23.0, col)
 
 
-def build(spec, buildings, cols, mats) -> None:
-    _build_library(spec, buildings, cols, mats)
-    _build_hall_d(buildings, cols, mats)
-    _build_enclave(spec, buildings, cols, mats)
+def build(spec, buildings, cols, mats, assets=None) -> None:
+    if assets is None:
+        assets = AssetLibrary(mats)
+    _build_library(spec, buildings, cols, mats, assets)
+    _build_hall_d(buildings, cols, mats, assets)
+    _build_enclave(spec, buildings, cols, mats, assets)

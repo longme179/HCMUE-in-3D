@@ -15,8 +15,10 @@ from lib_arch import (
     add_cylinder,
     add_extruded_polygon,
     add_pitched_roof_from_polygon,
+    add_uv_quad,
     link_mesh_obj,
 )
+from lib_assets import AssetLibrary
 
 COL = "03_Zone3_Gym_Gate221"
 Z_CAP = 40.2
@@ -40,8 +42,6 @@ def _mat(mats: dict[str, Any], key: str, rgba: tuple[float, float, float, float]
 
 
 class Frame:
-    """Local facade frame: a along u, b along left normal (inside for CCW), world yaw."""
-
     def __init__(self, p0, p1):
         self.o = p0
         dx, dy = p1[0] - p0[0], p1[1] - p0[1]
@@ -50,11 +50,11 @@ class Frame:
         self.n = (-self.u[1], self.u[0])
         self.yaw = math.degrees(math.atan2(dy, dx))
 
-    def pt(self, a, b):
-        return (self.o[0] + self.u[0] * a + self.n[0] * b, self.o[1] + self.u[1] * a + self.n[1] * b)
+    def pt(self, along_m, inward_m):
+        return (self.o[0] + self.u[0] * along_m + self.n[0] * inward_m, self.o[1] + self.u[1] * along_m + self.n[1] * inward_m)
 
-    def box(self, a, b, zc, sa, sb, sz, rx=0.0, ry=0.0, dyaw=0.0):
-        x, y = self.pt(a, b)
+    def box(self, along_m, inward_m, zc, sa, sb, sz, rx=0.0, ry=0.0, dyaw=0.0):
+        x, y = self.pt(along_m, inward_m)
         return ((x, y, zc), (sa, sb, sz), (rx, ry, self.yaw + dyaw))
 
 
@@ -65,7 +65,7 @@ def _sphere(name, xy_z, r, col, mat):
     link_mesh_obj(name, bm, col, [mat])
 
 
-def _build_gym(spec, buildings, col, mats):
+def _build_gym(spec, buildings, col, mats, assets: AssetLibrary):
     b = buildings["bldg_gym_tdtt"]
     poly = b["polygonXY_m"][:-1]
     sw, se, ne, nw = poly[3], poly[2], poly[1], poly[0]
@@ -77,12 +77,13 @@ def _build_gym(spec, buildings, col, mats):
     glass = mats["mat_glass_dark_curtain"]
     court_line = _mat(mats, "mat_court_line_white", (0.96, 0.96, 0.96, 1.0), 0.7)
     red_hdr = mats["mat_sign_red_header"]
-    court = _mat(mats, "mat_court_red_brown", (0.55, 0.22, 0.14, 1.0), 0.6)
+    court = _mat(mats, "mat_court_hardwood", (0.58, 0.34, 0.16, 1.0), 0.38)
     bl_blue = _mat(mats, "mat_bleacher_blue", (0.15, 0.39, 0.92, 1.0), 0.6)
     bl_red = _mat(mats, "mat_bleacher_red", (0.86, 0.15, 0.15, 1.0), 0.6)
     bl_yel = _mat(mats, "mat_bleacher_yellow", (0.96, 0.78, 0.15, 1.0), 0.6)
     gold = _mat(mats, "mat_gold_frieze", (0.82, 0.64, 0.25, 1.0), 0.45, 0.5)
     dark_floor = _mat(mats, "mat_hall_interior_dark", (0.2, 0.19, 0.2, 1.0), 0.9)
+    sign_ilh = mats.get("mat_sign_i_love_hcmue") or mats["mat_pillar_white"]
 
     add_extruded_polygon("Gym_Plinth", poly, 0.0, 0.35, col, conc)
 
@@ -173,10 +174,9 @@ def _build_gym(spec, buildings, col, mats):
     leaf_bars = []
     for side in (-1, 1):
         hinge_a = op0 + 0.15 if side < 0 else op1 - 0.15
-        # leaf swings inward (into +b) by ~65 deg
-        swing = math.radians(65.0)
-        da = (1.0 if side < 0 else -1.0) * math.cos(swing)
-        db = math.sin(swing)
+        swing_inward_rad = math.radians(65.0)
+        da = (1.0 if side < 0 else -1.0) * math.cos(swing_inward_rad)
+        db = math.sin(swing_inward_rad)
         leaf_len = 3.0
         yaw_leaf = math.degrees(math.atan2(db, da))
         n_bars = 15
@@ -231,6 +231,22 @@ def _build_gym(spec, buildings, col, mats):
         trusses.append(f.box(ta, D * 0.75 - 0.15, (H + 10.25) * 0.5, 0.14, chord_len, 0.16, rx=-chord_ang))
         trusses.append(f.box(ta, D / 2, (H + 10.25) * 0.5, 0.12, 0.12, 10.25 - H))
     add_batched_boxes("Gym_ExposedSteelGableTrusses", trusses, col, iron)
+
+    for tag, a_pos in (("W", W * 0.26), ("E", W * 0.74)):
+        sx, sy = f.pt(a_pos, D - T - 0.26)
+        add_uv_quad(f"Gym_Sign_ILoveHCMUE_In_{tag}", (sx, sy, 3.25), 3.6, 1.26, f.yaw + 180.0, col, sign_ilh)
+    ex_x, ex_y = f.pt(W * 0.5, -0.38)
+    add_uv_quad("Gym_Sign_ILoveHCMUE_South", (ex_x, ex_y, op_h + 1.4), 3.8, 1.32, f.yaw, col, sign_ilh)
+
+    for ai, a_pos in enumerate((6.0, 12.0, 18.0, 24.0)):
+        ac_x, ac_y = f.pt(a_pos, D + 0.32)
+        assets.place("ac_outdoor_unit", f"Gym_AC_North_{ai:02d}", (ac_x, ac_y, 2.8), f.yaw + 180.0, col)
+    wt_x, wt_y = f.pt(2.4, D + 1.45)
+    assets.place("rooftop_water_tank", "Gym_ServiceWaterTank_01", (wt_x, wt_y, 0.0), f.yaw, col)
+    tb_x, tb_y = f.pt(op1 + 2.4, -1.35)
+    assets.place("trash_bin_dual", "Gym_TrashBin_Entrance", (tb_x, tb_y, 0.0), f.yaw, col)
+    bn_x, bn_y = f.pt(op0 - 2.6, -1.55)
+    assets.place("vnpt_stone_bench", "Gym_Bench_Entrance", (bn_x, bn_y, 0.0), f.yaw, col)
 
     return f, W, D
 
@@ -287,15 +303,15 @@ def _build_corridor_tower(col, mats, gym_frame, W, D):
     add_batched_boxes("WaterTower_Ladder", ladder, col, iron)
 
 
-def _build_gate(col, mats):
+def _build_gate(col, mats, assets: AssetLibrary):
     brick = _mat(mats, "mat_wall_brown_brick", (0.45, 0.2, 0.13, 1.0), 0.85)
     blue = mats["mat_metal_shed_blue"]
-    white = mats["mat_pillar_white"]
     green = mats["mat_roof_steel_green"]
     iron = mats["mat_metal_iron_black"]
     cream = mats["mat_wall_cream_white"]
     conc = mats["mat_wall_cool_concrete"]
     lamp = _mat(mats, "mat_lamp_globe", (0.98, 0.98, 0.94, 1.0), 0.2)
+    sign_221 = mats.get("mat_sign_221_nvc") or blue
 
     gx, gy = 175.0, 109.0
     half = 3.4
@@ -313,13 +329,8 @@ def _build_gate(col, mats):
     add_batched_boxes("Gate221_PillarCapsAndBases", caps + bands, col, conc)
 
     add_batched_boxes("Gate221_BlueHeaderBeam", [((gx, gy, 3.62), (0.26, 5.9, 0.7), (0, 0, 0))], col, blue)
-    letters = []
-    for side in (-1, 1):
-        for i in range(17):
-            if i in (3, 10, 14):
-                continue
-            letters.append(((gx + side * 0.15, gy - 2.45 + i * 0.3, 3.62), (0.04, 0.2, 0.34), (0, 0, 0)))
-    add_batched_boxes("Gate221_HeaderLettering_221_NGUYEN_VAN_CU", letters, col, white)
+    add_uv_quad("Gate221_Sign_221NVC", (gx + 0.15, gy, 3.62), 5.6, 0.96, 90.0, col, sign_221, double_sided=False)
+    add_uv_quad("Gate221_Sign_221NVC_In", (gx - 0.15, gy, 3.62), 5.6, 0.96, -90.0, col, sign_221, double_sided=False)
 
     leaves = []
     for sy in (-1, 1):
@@ -351,9 +362,17 @@ def _build_gate(col, mats):
     add_batched_boxes("Gate221_NorthReturnWallToGym", [(((175.0 + 157.8) / 2, 134.4, 0.6), (17.2, 0.4, 1.2), (0, 0, 0))], col, cream)
     add_batched_boxes("Gate221_SouthGateSidewalkPad", [((gx - 2.2, gy, 0.05), (5.0, 8.4, 0.1), (0, 0, 0))], col, mats["mat_ground_sidewalk"])
 
+    assets.place("saigon_street_lamp", "Gate221_StreetLamp_01", (173.4, 104.2, 0.0), 90.0, col)
+    assets.place("trash_bin_dual", "Gate221_TrashBin_01", (173.2, 113.4, 0.0), -90.0, col)
+    scooter_keys = ("motorbike_scooter_red", "motorbike_scooter_white", "motorbike_scooter_blue")
+    for idx, (mx, my) in enumerate(((171.8, 104.4), (170.6, 104.4), (169.4, 104.4))):
+        assets.place(scooter_keys[idx % len(scooter_keys)], f"Gate221_Motorbike_{idx:02d}", (mx, my, 0.0), 0.0, col)
 
-def build(spec, buildings, cols, mats) -> None:
+
+def build(spec, buildings, cols, mats, assets=None) -> None:
+    if assets is None:
+        assets = AssetLibrary(mats)
     col = cols[COL]
-    f, W, D = _build_gym(spec, buildings, col, mats)
+    f, W, D = _build_gym(spec, buildings, col, mats, assets)
     _build_corridor_tower(col, mats, f, W, D)
-    _build_gate(col, mats)
+    _build_gate(col, mats, assets)

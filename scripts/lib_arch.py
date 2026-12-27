@@ -11,6 +11,22 @@ import bpy
 from mathutils import Euler, Vector
 
 
+def apply_box_uv(bm: bmesh.types.BMesh, uv_scale: float = 1.0) -> None:
+    scale = max(1e-4, float(uv_scale))
+    uv_layer = bm.loops.layers.uv.verify()
+    for face in bm.faces:
+        n = face.normal
+        ax, ay, az = abs(n.x), abs(n.y), abs(n.z)
+        for loop in face.loops:
+            co = loop.vert.co
+            if az >= 0.7:
+                loop[uv_layer].uv = (co.x / scale, co.y / scale)
+            elif ax >= ay:
+                loop[uv_layer].uv = (co.y / scale, co.z / scale)
+            else:
+                loop[uv_layer].uv = (co.x / scale, co.z / scale)
+
+
 def link_mesh_obj(
     name: str,
     bm: bmesh.types.BMesh,
@@ -18,11 +34,56 @@ def link_mesh_obj(
     materials: list[bpy.types.Material],
 ) -> bpy.types.Object:
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if bm.loops.layers.uv.active is None:
+        apply_box_uv(bm, uv_scale=1.0)
     mesh = bpy.data.meshes.new(name)
     bm.to_mesh(mesh)
     bm.free()
     for m in materials:
         mesh.materials.append(m)
+    obj = bpy.data.objects.new(name, mesh)
+    collection.objects.link(obj)
+    return obj
+
+
+def add_uv_quad(
+    name: str,
+    center_xyz: tuple[float, float, float],
+    width: float,
+    height: float,
+    yaw_deg: float,
+    collection: bpy.types.Collection,
+    mat: bpy.types.Material,
+    pitch_deg: float = 0.0,
+    double_sided: bool = False,
+) -> bpy.types.Object:
+    hw = width * 0.5
+    hh = height * 0.5
+    bm = bmesh.new()
+    uv_layer = bm.loops.layers.uv.verify()
+
+    front_coords = [(-hw, 0.0, -hh), (hw, 0.0, -hh), (hw, 0.0, hh), (-hw, 0.0, hh)]
+    uvs = [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)]
+    f_verts = [bm.verts.new(c) for c in front_coords]
+    f_face = bm.faces.new(f_verts)
+    for loop, uv in zip(f_face.loops, uvs):
+        loop[uv_layer].uv = uv
+
+    if double_sided:
+        back_coords = [(hw, 0.012, -hh), (-hw, 0.012, -hh), (-hw, 0.012, hh), (hw, 0.012, hh)]
+        b_verts = [bm.verts.new(c) for c in back_coords]
+        b_face = bm.faces.new(b_verts)
+        for loop, uv in zip(b_face.loops, uvs):
+            loop[uv_layer].uv = uv
+
+    rot_m = Euler((math.radians(pitch_deg), 0.0, math.radians(yaw_deg)), "XYZ").to_matrix().to_4x4()
+    bmesh.ops.transform(bm, matrix=rot_m, verts=bm.verts)
+    bmesh.ops.translate(bm, vec=center_xyz, verts=bm.verts)
+
+    mesh = bpy.data.meshes.new(name)
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.materials.append(mat)
     obj = bpy.data.objects.new(name, mesh)
     collection.objects.link(obj)
     return obj
@@ -384,7 +445,6 @@ def add_window_facade_strip(
             wx = p0_xy[0] + ux * t + nx * normal_out_offset
             wy = p0_xy[1] + uy * t + ny * normal_out_offset
             glass_boxes.append(((wx, wy, zc), (win_w, 0.08, win_h), (0.0, 0.0, yaw_deg)))
-            # Top lintel & bottom sill & side mullions
             fx = wx + nx * 0.05
             fy = wy + ny * 0.05
             frame_boxes.append(((fx, fy, zc + win_h * 0.5 + 0.07), (win_w + 0.20, 0.16, 0.14), (0.0, 0.0, yaw_deg)))
@@ -475,7 +535,6 @@ def add_botanical_tree(
     trunk_h = total_h * 0.44
     add_cylinder(f"{name}_trunk", xy, trunk_r, 0.0, trunk_h, 10, collection, bark_mat, top_radius=trunk_r * 0.62)
     bm = bmesh.new()
-    # Multi-cluster botanical crown (central + 5 surrounding foliage lobes)
     lobes = [(0.0, 0.0, trunk_h + canopy_r * 0.55, 0.85, 0.62)]
     for i in range(5):
         a = math.radians(i * 72.0 + (seed * 37) % 72)
@@ -523,7 +582,6 @@ def add_baobab_tree(
     foliage_mat: bpy.types.Material,
 ) -> None:
     add_cylinder(f"{name}_PlanterCurb", xy, planter_r, 0.0, 0.48, 22, collection, curb_mat)
-    # Sculpted bottle-shaped Adansonia digitata trunk (wide belly tapering to main fork)
     add_cylinder(f"{name}_TrunkLower", xy, trunk_r * 1.15, 0.45, 2.8, 14, collection, bark_mat, top_radius=trunk_r * 1.32)
     add_cylinder(f"{name}_TrunkUpper", xy, trunk_r * 1.32, 2.8, 5.4, 14, collection, bark_mat, top_radius=trunk_r * 0.78)
     branches = []

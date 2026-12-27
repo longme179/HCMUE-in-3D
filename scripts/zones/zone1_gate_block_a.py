@@ -18,9 +18,11 @@ from lib_arch import (
     add_extruded_polygon,
     add_sloped_ramp,
     add_stepped_stair_flight,
+    add_uv_quad,
     add_window_facade_strip,
     link_mesh_obj,
 )
+from lib_assets import AssetLibrary
 
 COL = "01_Zone1_Gate_BlockA"
 Z_L1 = 4.15
@@ -137,7 +139,7 @@ def glyph_boxes(ch, x, z, w, h, t, y, out):
         b(t / 2, h / 2, t, h)
 
 
-def build_fence_and_gates(spec, P, col):
+def build_fence_and_gates(spec, P, col, assets: AssetLibrary):
     iron, terra, pil = P("mat_metal_iron_black"), P("mat_wall_terracotta"), P("mat_pillar_white")
     gaps = [(10.81, 16.81), (71.12, 79.12)]
     ys = 0.15
@@ -227,9 +229,10 @@ def build_fence_and_gates(spec, P, col):
         g1.append(((mid, 0.28, 1.7), (0.9, 0.05, 0.9), (0, 0, 0)))
     add_batched_boxes("Gate1_ClosedDoubleGates", g1, col, iron)
     add_box("Gate1_CenterLockBar", (75.12, 0.3), (0.12, 0.12, 2.7), 0.0, col, iron)
+    assets.place("market_umbrella_red", "Gate1_GuardUmbrellaStall", (72.6, 2.4, 0.0), 15.0, col)
 
 
-def build_gate2_buildings(spec, P, col):
+def build_gate2_buildings(spec, P, col, assets: AssetLibrary):
     cream, mint, terra = P("mat_wall_cream_white"), P("mat_wall_mint_plaster"), P("mat_wall_terracotta")
     grey, blue, iron = P("mat_roof_concrete_grey"), P("mat_metal_shed_blue"), P("mat_metal_iron_black")
     glass, red = P("mat_glass_stair_blue"), P("mat_sign_red_header")
@@ -253,8 +256,14 @@ def build_gate2_buildings(spec, P, col):
     add_box("Gate2_Bookshop_DeepBlueAwning", (7.15, 7.0), (1.5, 8.8, 0.08), 2.95, col, blue, rot_xyz_deg=(0, 14, 0))
     add_box("Gate2_Bookshop_AwningValance", (7.82, 7.0), (0.06, 8.8, 0.35), 2.45, col, blue)
     add_box("Gate2_Bookshop_Sign_NXB", (6.5, 7.0), (0.12, 7.2, 0.7), 3.15, col, blue)
+    if "mat_sign_bookshop" in P._m:
+        add_uv_quad("Gate2_Bookshop_SignUV", (6.60, 7.0, 3.50), 7.0, 0.96, 90.0, col, P("mat_sign_bookshop"))
     add_box("Gate2_Bookshop_RedSign_GioiThieuSP", (0.34, 6.25), (0.12, 5.5, 0.6), 3.2, col, red)
+    if "mat_sign_gate2_thth" in P._m:
+        add_uv_quad("Gate2_Header_THTH_SignUV", (13.81, -0.44, 4.30), 6.5, 1.15, 0.0, col, P("mat_sign_gate2_thth"), double_sided=True)
     add_box("Gate2_GuardBooth_TerracottaBase", (8.5, 1.7), (4.2, 3.2, 1.0), 0.0, col, terra)
+    assets.place("vnpt_stone_bench", "Gate2_GuardBench", (10.1, 4.2, 0.0), 180.0, col)
+    assets.place("trash_bin_dual", "Gate2_GuardTrashBin", (10.9, 1.2, 0.0), 90.0, col)
     add_box("Gate2_GuardBooth_Body", (8.5, 1.7), (4.17, 3.2, 3.27), 1.0, col, cream)
     add_box("Gate2_GuardBooth_Roof", (8.5, 1.7), (4.6, 3.6, 0.18), 4.27, col, grey)
     add_box("Gate2_GuardBooth_RedWhiteHeaderRed", (8.5, 0.25), (3.9, 0.14, 0.55), 4.45, col, red)
@@ -302,7 +311,7 @@ def build_gate2_buildings(spec, P, col):
     add_box("FLC1_BlueEntryAwning", (144.0, -0.15), (5.0, 1.0, 0.07), 2.9, col, blue, rot_xyz_deg=(-10, 0, 0))
 
 
-def build_block_a(spec, buildings, P, col):
+def build_block_a(spec, buildings, P, col, assets: AssetLibrary):
     ba = buildings["bldg_block_a"]
     terra, cream, pcream = P("mat_wall_terracotta"), P("mat_wall_block_a_cream"), P("mat_pillar_white")
     mint, slate, iron = P("mat_wall_mint_plaster"), P("mat_roof_mansard_slate"), P("mat_metal_iron_black")
@@ -330,10 +339,10 @@ def build_block_a(spec, buildings, P, col):
     add_extruded_polygon("BlockA_L1_SlabW", wp, 3.75, Z_L1, col, cream)
     add_extruded_polygon("BlockA_L1_SlabE", ep, 3.75, Z_L1, col, cream)
     add_box("BlockA_L1_SlabC", (76.5, 32.3), (36.5, 16.6, 0.4), 3.75, col, cream)
-    add_box("BlockA_WestWing_Body", ((W0 + W1) / 2, (WY0 + WY1) / 2), (W1 - W0, WY1 - WY0, Z_EAVE - Z_L1), Z_L1, col, cream)
-    add_box("BlockA_EastWing_Body", ((E0 + E1) / 2, (EY0 + EY1) / 2), (E1 - E0, EY1 - EY0, Z_EAVE - Z_L1), Z_L1, col, cream)
-    add_curved_prism("BlockA_WestApse", (W0, wcy), W0 - 17.4, wry, Z_L1, Z_EAVE, 90, 270, 20, col, cream)
-    add_curved_prism("BlockA_EastApse", (E1, ecy), 135.6 - E1, ery, Z_L1, Z_EAVE, -90, 90, 20, col, cream)
+    add_box("BlockA_WestWing_Body", ((W0 + 0.06 + W1 - 0.06) / 2, (WY0 + WY1) / 2), (W1 - W0 - 0.12, WY1 - WY0, Z_EAVE - Z_L1 - 0.04), Z_L1, col, cream)
+    add_box("BlockA_EastWing_Body", ((E0 + 0.06 + E1 - 0.06) / 2, (EY0 + EY1) / 2), (E1 - E0 - 0.12, EY1 - EY0, Z_EAVE - Z_L1 - 0.04), Z_L1, col, cream)
+    add_curved_prism("BlockA_WestApse", (W0, wcy), W0 - 17.4, wry, Z_L1, Z_EAVE - 0.04, 90, 270, 20, col, cream)
+    add_curved_prism("BlockA_EastApse", (E1, ecy), 135.6 - E1, ery, Z_L1, Z_EAVE - 0.04, -90, 90, 20, col, cream)
     add_curved_prism("BlockA_WestApse_Ground", (W0, wcy), W0 - 17.4, wry, 0.0, 3.75, 90, 270, 20, col, terra)
     add_curved_prism("BlockA_EastApse_Ground", (E1, ecy), 135.6 - E1, ery, 0.0, 3.75, -90, 90, 20, col, terra)
 
@@ -390,8 +399,8 @@ def build_block_a(spec, buildings, P, col):
     sh = 0.6
     add_box("BlockA_Center_WestWall", (cx0 + sh / 2, (cy0 + cy1) / 2), (sh, cy1 - cy0, Z_EAVE - Z_L1), Z_L1, col, cream)
     add_box("BlockA_Center_EastWall", (cx1 - sh / 2, (cy0 + cy1) / 2), (sh, cy1 - cy0, Z_EAVE - Z_L1), Z_L1, col, cream)
-    add_box("BlockA_Center_NorthWall", ((cx0 + cx1) / 2, cy1 - sh / 2), (cx1 - cx0, sh, Z_EAVE - Z_L1), Z_L1, col, cream)
-    add_box("BlockA_Center_Ceiling", ((cx0 + cx1) / 2, (cy0 + cy1) / 2), (cx1 - cx0, cy1 - cy0, 0.5), Z_EAVE - 0.5, col, cream)
+    add_box("BlockA_Center_NorthWall", ((cx0 + cx1) / 2, cy1 - sh / 2), (cx1 - cx0 - 2.0 * sh, sh, Z_EAVE - Z_L1), Z_L1, col, cream)
+    add_box("BlockA_Center_Ceiling", ((cx0 + cx1) / 2, (cy0 + cy1) / 2), (cx1 - cx0 - 0.12, cy1 - cy0 - 0.12, 0.5), Z_EAVE - 0.56, col, cream)
     for x0, x1 in ((cx0, 66.3), (70.5, 74.4), (78.6, 82.5), (86.7, cx1)):
         add_box(f"BlockA_FrontPier_{x0:.0f}", ((x0 + x1) / 2, cy0 + 0.3), (x1 - x0, 0.6, 12.9), Z_L1, col, cream)
     add_box("BlockA_FrontSpandrel", (76.5, cy0 + 0.3), (cx1 - cx0, 0.6, Z_EAVE - 17.05), 17.05, col, cream)
@@ -406,39 +415,50 @@ def build_block_a(spec, buildings, P, col):
     add_batched_boxes("BlockA_Portico_ArchedGlassOpenings", ar_glass, col, gl_blue)
     add_batched_boxes("BlockA_Portico_ArchedMullions", ar_mull, col, iron)
 
-    top_b, top_t = inset_rect(cx0 - 0.1, 18.8, cx1 + 0.1, cy1, 2.0)
-    loft("BlockA_CentralPavilion_MansardLower", top_b, top_t, Z_EAVE, Z_WING, col, slate)
+    top_b, top_t = inset_rect(cx0 - 0.14, 18.8, cx1 + 0.14, cy1, 2.0)
+    loft("BlockA_CentralPavilion_MansardLower", top_b, top_t, Z_EAVE + 0.03, Z_WING, col, slate)
     ub, ut = inset_rect(cx0 + 1.9, 20.8, cx1 - 1.9, cy1 - 2.0, 3.2)
     loft("BlockA_CentralPavilion_MansardCap", ub, ut, Z_WING, Z_DOME, col, slate)
     add_box("BlockA_CentralPavilion_StepCornice", (76.5, 29.7), (cx1 - cx0 - 3.6, cy1 - 20.6, 0.24), Z_WING - 0.12, col, pcream)
     add_box("BlockA_CentralPavilion_RidgeTrim", (76.5, 29.7), (cx1 - cx0 - 10.2, cy1 - 27.0, 0.16), Z_DOME - 0.04, col, pcream)
+    for tag, px in (("W", 63.6), ("E", 89.4)):
+        add_box(f"BlockA_RoofPenthouse_{tag}_Body", (px, 37.8), (4.8, 3.8, 2.35), Z_EAVE, col, pcream, P("mat_roof_concrete_grey"))
+        add_box(f"BlockA_RoofPenthouse_{tag}_Parapet", (px, 37.8), (5.05, 4.05, 0.22), Z_EAVE + 2.35, col, pcream)
+        add_box(f"BlockA_RoofPenthouse_{tag}_Louver", (px, 35.86), (1.8, 0.08, 1.2), Z_EAVE + 0.55, col, iron)
 
     plinth_y0, plinth_y1 = 17.6, 24.0
     add_box("BlockA_Portico_TerracottaPlinth", (76.5, (plinth_y0 + plinth_y1) / 2), (36.0, plinth_y1 - plinth_y0, Z_L1 - 0.12), 0.0, col, terra)
     add_box("BlockA_Portico_PlinthCornice", (76.5, (plinth_y0 + plinth_y1) / 2 - 0.1), (36.6, plinth_y1 - plinth_y0 + 0.2, 0.12), Z_L1 - 0.12, col, pcream)
     add_box("BlockA_Portico_Floor", (76.5, (plinth_y0 + plinth_y1) / 2), (36.0, plinth_y1 - plinth_y0, 0.04), Z_L1, col, P("mat_ground_sanh_b_marble"))
+    add_box("BlockA_Portico_SideReturnW", (59.2, 21.7), (0.65, 4.9, Z_EAVE - Z_L1), Z_L1, col, cream)
+    add_box("BlockA_Portico_SideReturnE", (95.1, 21.7), (0.65, 4.9, Z_EAVE - Z_L1), Z_L1, col, cream)
     for k, dx in enumerate((-14.0, -8.4, -2.8, 2.8, 8.4, 14.0)):
         add_classical_column(f"BlockA_PorticoColumn{k}", (76.5 + dx, 19.2), 0.68, Z_L1, 18.35, col, pcream, pcream)
-    add_box("BlockA_Portico_Architrave", (76.5, 19.2), (34.0, 1.7, 0.6), 18.35, col, pcream)
+    add_box("BlockA_Portico_Architrave", (77.15, 19.2), (36.5, 1.7, 0.6), 18.35, col, pcream)
     gold_mat = P("mat_gold_frieze", "mat_wall_colonial_ochre")
-    add_box("BlockA_Portico_Frieze", (76.5, 19.3), (34.0, 1.3, 1.0), 18.95, col, cream)
-    frieze_text = []
-    for k in range(34):
-        fx = 60.8 + k * 0.95
-        if k in (6, 10, 14, 17, 22, 28):
-            continue
-        frieze_text.append(((fx, 18.58, 19.45), (0.62, 0.12, 0.56), (0, 0, 0)))
-    add_batched_boxes("BlockA_Portico_GoldFriezeText", frieze_text, col, gold_mat)
-    # Prominent black 'A' sign on West end wall of Block A (verified in real video)
-    sign_a = [
-        ((17.32, wcy - 0.55, 13.8), (0.12, 0.24, 2.5), (16, 0, 0)),
-        ((17.32, wcy + 0.55, 13.8), (0.12, 0.24, 2.5), (-16, 0, 0)),
-        ((17.32, wcy, 13.45), (0.12, 1.15, 0.24), (0, 0, 0)),
-    ]
-    add_batched_boxes("BlockA_WestWall_BlackSignA", sign_a, col, iron)
-    add_box("BlockA_Portico_Cornice", (76.5, 19.1), (35.0, 2.3, 0.35), 19.95, col, pcream)
-    add_box("BlockA_Portico_CorniceCap", (76.5, 19.0), (35.4, 2.5, 0.4), 20.3, col, pcream)
-    add_box("BlockA_PorticoCeiling", (76.5, 20.5), (35.0, 6.2, 0.3), 18.3, col, cream)
+    add_box("BlockA_Portico_Frieze", (77.15, 19.3), (36.5, 1.3, 1.12), 18.95, col, cream)
+    if "mat_sign_gate1_title" in P._m:
+        add_uv_quad("BlockA_Portico_TitleFriezeUV", (76.5, 18.50, 19.56), 22.0, 1.12, 0.0, col, P("mat_sign_gate1_title"))
+    else:
+        frieze_text = []
+        for k in range(34):
+            fx = 60.8 + k * 0.95
+            if k in (6, 10, 14, 17, 22, 28):
+                continue
+            frieze_text.append(((fx, 18.58, 19.45), (0.62, 0.12, 0.56), (0, 0, 0)))
+        add_batched_boxes("BlockA_Portico_GoldFriezeText", frieze_text, col, gold_mat)
+    if "mat_sign_letter_a" in P._m:
+        add_uv_quad("BlockA_WestWall_SignA_UV", (17.24, wcy, 13.8), 2.8, 2.8, -90.0, col, P("mat_sign_letter_a"))
+    else:
+        sign_a = [
+            ((17.32, wcy - 0.55, 13.8), (0.12, 0.24, 2.5), (16, 0, 0)),
+            ((17.32, wcy + 0.55, 13.8), (0.12, 0.24, 2.5), (-16, 0, 0)),
+            ((17.32, wcy, 13.45), (0.12, 1.15, 0.24), (0, 0, 0)),
+        ]
+        add_batched_boxes("BlockA_WestWall_BlackSignA", sign_a, col, iron)
+    add_box("BlockA_Portico_Cornice", (77.15, 19.1), (37.2, 2.3, 0.35), 20.07, col, pcream)
+    add_box("BlockA_Portico_CorniceCap", (77.15, 19.0), (37.6, 2.5, 0.36), 20.42, col, pcream)
+    add_box("BlockA_PorticoCeiling", (77.15, 20.5), (36.5, 6.2, 0.3), 18.3, col, cream)
     add_balustrade_strip("BlockA_Portico_BalustradeW", (59.0, 17.8), (69.4, 17.8), Z_L1, 1.0, 0.7, col, pcream)
     add_balustrade_strip("BlockA_Portico_BalustradeE", (83.6, 17.8), (94.0, 17.8), Z_L1, 1.0, 0.7, col, pcream)
     add_balustrade_strip("BlockA_Portico_BalustradeSideW", (59.0, 17.8), (59.0, 23.6), Z_L1, 1.0, 0.7, col, pcream)
@@ -480,16 +500,27 @@ def build_block_a(spec, buildings, P, col):
         for k in range(5):
             ang = math.radians(a0 + 10 + k * (a1 - a0 - 20) / 4)
             rr = 3.0 + (k % 2) * 1.8
-            add_cylinder(f"BlockA_Planter{name}_Shrub{k}", (pcx + rr * math.cos(ang), 17.4 + rr * math.sin(ang)), 0.5, 0.6, 1.3, 8, col, P("mat_foliage_canopy"), 0.3)
+            assets.place("hedge_bush", f"BlockA_Planter{name}_Shrub{k}", (pcx + rr * math.cos(ang), 17.4 + rr * math.sin(ang), 0.56), k * 65.0, col, (0.78, 0.78, 0.88))
+
+    for idx, (ux, uy, uz) in enumerate([
+        (69.25, 14.1, 3.0),
+        (83.75, 14.1, 3.0),
+        (62.5, 18.2, Z_L1 + 0.04),
+        (68.1, 18.2, Z_L1 + 0.04),
+        (84.9, 18.2, Z_L1 + 0.04),
+        (90.5, 18.2, Z_L1 + 0.04),
+    ]):
+        assets.place("potted_bougainvillea", f"BlockA_BougainvilleaUrn_{idx:02d}", (ux, uy, uz), idx * 45.0, col)
 
     for k, (cx_, cy_) in enumerate(((68.0, 30.0), (85.0, 30.0), (68.0, 36.0), (85.0, 36.0))):
         add_classical_column(f"SanhA_InnerColumn{k}", (cx_, cy_), 0.5, Z_L1, 17.0, col, pcream, pcream)
-    add_cylinder("SanhA_CompassMedallion", (76.5, 31.5), 3.3, Z_L1, Z_L1 + 0.06, 32, col, red_run)
-    add_cylinder("SanhA_CompassMedallionInner", (76.5, 31.5), 2.6, Z_L1 + 0.06, Z_L1 + 0.09, 32, col, P("mat_wall_colonial_ochre"))
-    pts = []
-    for k in range(4):
-        pts.append(((76.5, 31.5, Z_L1 + 0.12), (6.8, 0.18 if k % 2 == 0 else 0.1, 0.03), (0, 0, k * 45)))
-    add_batched_boxes("SanhA_CompassPointers", pts, col, pcream)
+    if "mat_sanh_a_compass" in P._m:
+        add_uv_quad("SanhA_CompassMedallionUV", (76.5, 31.5, Z_L1 + 0.055), 6.6, 6.6, 0.0, col, P("mat_sanh_a_compass"), pitch_deg=-90.0)
+    else:
+        add_cylinder("SanhA_CompassMedallion", (76.5, 31.5), 3.3, Z_L1, Z_L1 + 0.06, 32, col, red_run)
+        add_cylinder("SanhA_CompassMedallionInner", (76.5, 31.5), 2.6, Z_L1 + 0.06, Z_L1 + 0.09, 32, col, P("mat_wall_colonial_ochre"))
+        pts = [((76.5, 31.5, Z_L1 + 0.12), (6.8, 0.18 if k % 2 == 0 else 0.1, 0.03), (0, 0, k * 45)) for k in range(4)]
+        add_batched_boxes("SanhA_CompassPointers", pts, col, pcream)
     add_box("SanhA_ElevatorShaft", (64.5, 37.2), (3.6, 3.6, 16.0), Z_L1, col, red_run)
     add_box("SanhA_ElevatorDoors", (64.5, 35.35), (3.0, 0.1, 2.5), Z_L1, col, iron)
     for k, ex in enumerate((63.7, 65.3)):
@@ -547,9 +578,16 @@ def build_block_a(spec, buildings, P, col):
     for cx_, cxe in ((40.0, 46.0), (112.0, 118.0)):
         pass
     for nm, x0, x1 in (("West", 28.0, 54.0), ("East", 98.0, 124.0)):
-        add_box(f"BlockA_{nm}ClassroomCore", ((x0 + x1) / 2, 26.8), (x1 - x0, 8.2, 3.75), 0.0, col, mint)
+        add_box(f"BlockA_{nm}ClassroomCore", ((x0 + x1) / 2, 26.8), (x1 - x0, 8.2, 3.75), 0.0, col, terra)
         for i in range(7):
             add_cylinder(f"BlockA_{nm}CreamInnerColumn{i}", (x0 + 1.5 + i * (x1 - x0 - 3.0) / 6, 21.6), 0.26, 0.0, 3.75, 10, col, P("mat_wall_cream_white"))
+
+    for f_idx, fz in enumerate(FLOORS):
+        ac_z = fz + 0.85
+        for x_ac in (28.5, 34.5, 46.5, 52.5):
+            assets.place("ac_outdoor_unit", f"BlockA_AC_NW_{f_idx}_{x_ac:.0f}", (x_ac, WY1 + 0.24, ac_z), 180.0, col)
+        for x_ac in (100.5, 106.5, 118.5, 124.5):
+            assets.place("ac_outdoor_unit", f"BlockA_AC_NE_{f_idx}_{x_ac:.0f}", (x_ac, EY1 + 0.24, ac_z), 180.0, col)
     bays_w = [(32.0, "ĐOÀN-HỘI", blue), (41.0, "IT CENTER", blue), (50.0, "TT NGOẠI NGỮ", blue)]
     bays_e = [(104.0, "AGRIBANK", sign_red), (112.0, "ATM", sign_red), (120.0, "PHÒNG KHOA", blue)]
     bay_glass, bay_frame, bay_signs_b, bay_signs_r = [], [], [], []
@@ -575,6 +613,8 @@ def build_block_a(spec, buildings, P, col):
         for i, (p, z) in enumerate(((24, 3.65), (14, 3.3), (5, 3.1))):
             for dx in (-w / 2, -w / 4, 0.0, w / 4, w / 2):
                 rib.append(((cx_ + dx, yy - 2.6 + 1.05 * i, z - 0.02), (0.06, 1.15, 0.1), (-p, 0, 0)))
+        for dx in (-w / 2 + 0.3, w / 2 - 0.3):
+            rib.append(((cx_ + dx, yy - 0.85, 2.78), (0.07, 1.9, 0.07), (26, 0, 0)))
         add_batched_boxes(f"BlockA_CurvedGlassCanopy{k}", gl, col, gl_can)
         add_batched_boxes(f"BlockA_CurvedCanopyMullions{k}", rib, col, iron)
 
@@ -595,21 +635,29 @@ def build_block_a(spec, buildings, P, col):
     add_cylinder("FrontYard_Flagpole_Base", (60.0, 11.0), 0.5, 0.0, 0.5, 12, col, terra)
     add_cylinder("FrontYard_Flagpole", (60.0, 11.0), 0.12, 0.5, 11.5, 12, col, pcream, 0.06)
     add_cylinder("FrontYard_FlagpoleBall", (60.0, 11.0), 0.15, 11.5, 11.75, 10, col, P("mat_wall_colonial_ochre"))
-    add_box("FrontYard_Flag", (61.4, 11.0), (2.6, 0.04, 1.6), 9.7, col, sign_red)
+    if "mat_sign_vietnam_flag" in P._m:
+        add_uv_quad("FrontYard_Flag", (61.3, 11.0, 10.5), 2.6, 1.6, 0.0, col, P("mat_sign_vietnam_flag"), double_sided=True)
+    else:
+        add_box("FrontYard_Flag", (61.4, 11.0), (2.6, 0.04, 1.6), 9.7, col, sign_red)
     add_box("FrontYard_DirectoryBoard", (46.0, 11.0), (4.4, 0.16, 2.2), 1.1, col, blue)
-    add_box("FrontYard_DirectoryTitle", (46.0, 10.9), (4.0, 0.1, 0.5), 2.7, col, sign_red)
+    if "mat_sign_majors_36" in P._m:
+        add_uv_quad("FrontYard_DirectoryMajorsUV", (46.0, 10.88, 2.20), 4.1, 1.95, 0.0, col, P("mat_sign_majors_36"), double_sided=True)
+    else:
+        add_box("FrontYard_DirectoryTitle", (46.0, 10.9), (4.0, 0.1, 0.5), 2.7, col, sign_red)
+        tx = []
+        for i in range(7):
+            lw = 3.2 - (i % 2) * 0.7
+            tx.append(((44.2 + lw * 0.5, 10.9, 1.35 + i * 0.19), (lw, 0.06, 0.05), (0, 0, 0)))
+        add_batched_boxes("FrontYard_DirectoryTextLines_CacNganhDaoTao", tx, col, pcream)
     for px in (44.0, 48.0):
         add_box(f"FrontYard_DirectoryPost{px}", (px, 11.0), (0.14, 0.14, 1.2), 0.0, col, iron)
-    tx = []
-    for i in range(7):
-        lw = 3.2 - (i % 2) * 0.7
-        tx.append(((44.2 + lw * 0.5, 10.9, 1.35 + i * 0.19), (lw, 0.06, 0.05), (0, 0, 0)))
-    add_batched_boxes("FrontYard_DirectoryTextLines_CacNganhDaoTao", tx, col, pcream)
 
 
-def build(spec, buildings, cols, mats) -> None:
+def build(spec, buildings, cols, mats, assets: AssetLibrary | None = None) -> None:
+    if assets is None:
+        assets = AssetLibrary(mats)
     col = cols[COL]
     P = Palette(mats)
-    build_fence_and_gates(spec, P, col)
-    build_gate2_buildings(spec, P, col)
-    build_block_a(spec, buildings, P, col)
+    build_fence_and_gates(spec, P, col, assets)
+    build_gate2_buildings(spec, P, col, assets)
+    build_block_a(spec, buildings, P, col, assets)

@@ -22,16 +22,19 @@ Toàn bộ tọa độ, kích thước, mặt đứng, mái nhà, tầng trệt 
 │   ├── 04_zone3_to_zone6_north_plan.svg
 │   └── reference_2d/
 ├── models/                     # Mô hình 3D 1:1 dựng bằng Blender 5.2.6 LTS
-│   ├── hcmue_campus_3d.blend   # File Blender gốc (9 Collections, 1.835 khối lưới)
-│   ├── hcmue_campus_3d.glb     # glTF 2.0 binary
+│   ├── hcmue_campus_3d.blend   # File Blender gốc (9 Collections, 1.851 khối lưới, nhúng 40 texture PBR)
+│   ├── hcmue_campus_3d.glb     # glTF 2.0 binary (đóng gói sẵn texture & UV 100%)
 │   ├── hcmue_campus_3d.fbx     # Autodesk FBX (tương thích Roblox / Unity / Unreal / Maya)
-│   └── hcmue_campus_3d.obj     # Wavefront OBJ (+ hcmue_campus_3d.mtl)
-├── renders/                    # 10 ảnh kết xuất kiểm chứng đa góc nhìn
+│   ├── hcmue_campus_3d.obj     # Wavefront OBJ (+ hcmue_campus_3d.mtl)
+│   └── textures/               # 40 texture bề mặt PBR và bảng hiệu tiếng Việt sinh tự động
+├── renders/                    # 10 ảnh kết xuất EEVEE đa góc nhìn + 3 ảnh hero Cycles
 ├── scripts/                    # Pipeline Python/Blender mô đun theo từng phân khu
 │   ├── generate_spec_and_blueprints.py
 │   ├── build_hcmue_blender.py
 │   ├── verify_campus_3d.py
 │   ├── lib_arch.py
+│   ├── lib_materials.py        # Sinh texture PBR, bảng hiệu tiếng Việt & ánh sáng Sài Gòn
+│   ├── lib_assets.py           # Thư viện 34 mẫu 3D asset instancing (xe máy, bàn ghế, cây cối, thiết bị)
 │   └── zones/
 │       ├── zone0_terrain_foliage_props.py
 │       ├── zone1_gate_block_a.py
@@ -46,16 +49,16 @@ Toàn bộ tọa độ, kích thước, mặt đứng, mái nhà, tầng trệt 
 
 ## 2. Tái Tạo Toàn Bộ Bản Vẽ & Mô Hình 3D
 
-Yêu cầu: **Python 3.10+** (`Pillow`), **Blender 5.2+**.
+Yêu cầu: **Python 3.10+** (`Pillow`, `numpy`), **Blender 5.2+**.
 
 ```bash
 # 1. Sinh lại đặc tả 3D JSON và 4 bản vẽ vector SVG 1:1
 python3 scripts/generate_spec_and_blueprints.py
 
-# 2. Dựng toàn bộ mô hình 3D trong Blender headless, xuất .blend/.glb/.fbx/.obj và render 10 góc máy
+# 2. Dựng toàn bộ mô hình 3D trong Blender headless, nhúng 40 texture PBR, xuất 4 định dạng và render 10 ảnh EEVEE + 3 ảnh hero Cycles
 blender --background --python scripts/build_hcmue_blender.py
 
-# 3. Chạy bộ kiểm định tự động (36 tiêu chí tỉ lệ 1:1, biên hình học, SVG XML và 10 ảnh render)
+# 3. Chạy bộ kiểm định tự động (43 tiêu chí tỉ lệ 1:1, phủ UV, texture, instancing, SVG XML và 13 ảnh render)
 python3 scripts/verify_campus_3d.py
 ```
 
@@ -77,7 +80,7 @@ python3 scripts/verify_campus_3d.py
 - [blueprints/04_zone3_to_zone6_north_plan.svg](blueprints/04_zone3_to_zone6_north_plan.svg) — Chi tiết Vùng 3 đến Vùng 6 (Nhà thi đấu TDTT, Cổng 221 NVC, Tháp G 11 tầng, Giảng đường D, cụm ĐH KHTN, Tòa H, Sân M xanh dương, Dãy K, Dãy cổ Pháp THTH, Dãy J 5 tầng, Dãy I 3 tầng).
 
 ### Tài liệu đối chiếu thực địa
-- [docs/ARCHITECTURAL_EVIDENCE.md](docs/ARCHITECTURAL_EVIDENCE.md) — Hồ sơ chi tiết các đặc điểm kiến trúc xác nhận trực tiếp từ `42` bảng khung hình video HD và flycam.
+- [docs/ARCHITECTURAL_EVIDENCE.md](docs/ARCHITECTURAL_EVIDENCE.md) — Hồ sơ chi tiết các đặc điểm kiến trúc xác nhận trực tiếp từ `58` bảng khung hình video HD và flycam giai đoạn 2020 đến 2026.
 - [docs/HCMUE_GROUND_FLOOR_BLUEPRINT.md](docs/HCMUE_GROUND_FLOOR_BLUEPRINT.md) — Đặc tả tầng trệt mở và các sảnh chính (Nhà A, Sảnh B, Nhà C, Tháp G).
 - [docs/hcmue-280adv-micro-blueprint.md](docs/hcmue-280adv-micro-blueprint.md) — Hồ sơ phân tích chi tiết 6 phân khu từ cổng đến mọi ngóc ngách.
 - [docs/hcmue-campus-directory-and-routing.md](docs/hcmue-campus-directory-and-routing.md) — Danh bạ 23 Khoa/Tổ, 21 Phòng/Trung tâm, 36 ngành đào tạo và mạng lưới lối đi thực tế.

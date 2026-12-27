@@ -15,9 +15,11 @@ from lib_arch import (
     add_extruded_polygon,
     add_pitched_roof_from_polygon,
     add_polyline_fence,
+    add_uv_quad,
     add_window_facade_strip,
     link_mesh_obj,
 )
+from lib_assets import AssetLibrary
 
 
 def _pick(mats, *names):
@@ -224,7 +226,7 @@ def _wing_facade(name, e, zs, floor_h, col, frame, glass, spacing=3.0, win_w=1.6
     add_window_facade_strip(name, e.p0, e.p1, zs, win_h, win_w, spacing, 0.95, off, col, frame, glass)
 
 
-def _block_h(spec_b, col, P):
+def _block_h(spec_b, col, P, assets):
     poly = spec_b["polygonXY_m"]
     h = float(spec_b["height_m"])
     fh = h / 4.0
@@ -253,7 +255,6 @@ def _block_h(spec_b, col, P):
         b.along(P["glass"], south, tt - 0.85, tt + 0.85, 0.12, 1.1, 0.04, 2.0)
     b.flush("BlockH_S_Doors", col)
     gate_t = 24.0
-    ax, ay = south.pt(gate_t, 0.45)
     for s in (-1.0, 1.0):
         px, py = south.pt(gate_t + s * 1.55, 0.45)
         add_box(f"BlockH_YellowArch_Pier_{int(s)}", (px, py), (0.4, 0.5, 2.2), 0.0, col, P["yellow"], rot_xyz_deg=(0.0, 0.0, south.yaw))
@@ -282,7 +283,65 @@ def _block_h(spec_b, col, P):
     bw2.along(P["yellow"], west, 5.4, 9.0, 0.14, 7.0, 0.16, 0.6)
     bw2.along(P["blue"], west, 3.0, 12.0, 0.13, 3.9, 0.10, 0.8)
     bw2.flush("BlockH_West_HSign", col)
+
+    hw_x, hw_y = west.pt(7.7, 0.28)
+    add_uv_quad("BlockH_West_SignH_UV", (hw_x, hw_y, 8.6), 2.8, 2.8, west.yaw, col, P["sign_h"])
+    hs_x, hs_y = south.pt(24.0, 0.72)
+    add_uv_quad("BlockH_South_SignH_UV", (hs_x, hs_y, 4.9), 1.45, 1.45, south.yaw, col, P["sign_h"])
+
     _fire_escape(col, P["iron"], P["grate"])
+
+    bp = _Batch()
+    p_t0, p_t1, p_n0, p_n1 = 29.0, 41.2, 2.0, 4.8
+    for pt_t in (29.2, 33.2, 37.2, 41.0):
+        for pt_n in (p_n0, p_n1):
+            bp.post(P["iron"], south, pt_t, pt_n, 0.0, 2.55, 0.10)
+        bp.perp(P["iron"], south, pt_t, (p_n0 + p_n1) * 0.5, 2.58, p_n1 - p_n0 + 0.3, 0.09, 0.09)
+    for i in range(9):
+        rn = p_n0 + (p_n1 - p_n0) * i / 8.0
+        bp.along(P["wood"], south, p_t0 - 0.1, p_t1 + 0.1, rn, 2.66, 0.08, 0.08)
+    for i in range(7):
+        ct = p_t0 + 0.8 + i * 1.75
+        bp.along(P["foliage"], south, ct - 0.85, ct + 0.85, p_n1 - 0.25, 2.78, 0.95, 0.34)
+        if i % 2 == 0:
+            bp.along(P["bougainvillea"], south, ct - 0.55, ct + 0.55, p_n1 + 0.12, 2.66, 0.72, 0.36)
+        else:
+            bp.along(P["bougainvillea"], south, ct - 0.45, ct + 0.45, p_n0 + 0.35, 2.86, 0.65, 0.28)
+    bp.flush("BlockH_South_BougainvilleaPergola", col)
+
+    moto_keys = [
+        "motorbike_scooter_red",
+        "motorbike_scooter_white",
+        "motorbike_scooter_blue",
+        "motorbike_scooter_black",
+        "motorbike_underbone_silver",
+    ]
+    assets.place_row(
+        moto_keys, "BlockH_Pergola_Moto",
+        south.pt(29.8, 3.35), south.pt(40.4, 3.35), 9,
+        0.0, south.yaw, col, yaw_jitter_deg=6.0, pos_jitter_m=0.05, seed=501,
+    )
+    for idx, pt_t in enumerate((28.4, 34.8, 41.8, 45.6)):
+        px, py = south.pt(pt_t, 5.05)
+        assets.place("potted_bougainvillea", f"BlockH_Pergola_Pot_{idx:02d}", (px, py, 0.0), idx * 45.0, col)
+    assets.place("potted_bougainvillea", "BlockH_East_Pot_00", east.pt(3.0, 1.35) + (0.0,), 30.0, col)
+    assets.place("potted_bougainvillea", "BlockH_East_Pot_01", east.pt(12.2, 1.35) + (0.0,), 120.0, col)
+
+    for lvl in (1, 2, 3):
+        zc = lvl * fh + 2.35
+        for ti, tt in enumerate((8.0, 16.0, 26.0, 36.0)):
+            ax, ay = north.pt(tt, 0.20)
+            assets.place("ac_outdoor_unit", f"BlockH_N_AC_L{lvl}_{ti:02d}", (ax, ay, zc), north.yaw, col)
+    for ti, tt in enumerate((4.5, 10.5)):
+        ax, ay = east.pt(tt, 0.20)
+        assets.place("ac_outdoor_unit", f"BlockH_E_AC_{ti:02d}", (ax, ay, fh * 2 + 2.3), east.yaw, col)
+
+    roof_z = h + 0.12
+    assets.place("rooftop_water_tank", "BlockH_RoofTank_01", (21.5, 170.2, roof_z), -1.76, col)
+    assets.place("rooftop_water_tank", "BlockH_RoofTank_02", (24.5, 170.1, roof_z), -1.76, col)
+    assets.place("solar_water_heater", "BlockH_SolarHeater_01", (30.5, 169.9, roof_z), -1.76, col)
+    assets.place("solar_water_heater", "BlockH_SolarHeater_02", (33.5, 169.8, roof_z), -1.76, col)
+
     b = _Batch()
     for i in range(18):
         t = 14.0 + i * 2.35
@@ -309,7 +368,7 @@ def _west_wing(spec_b, col, P):
         add_box(f"NorthWestWing_Stairwell_{int(yy)}", (6.8, yy), (1.6, 3.0, h + 1.0), 0.0, col, P["white"], P["roof"])
 
 
-def _block_k(spec_b, col, P):
+def _block_k(spec_b, col, P, assets):
     poly = spec_b["polygonXY_m"]
     h = float(spec_b["height_m"])
     fh = h / 5.0
@@ -334,10 +393,21 @@ def _block_k(spec_b, col, P):
             z = fh * i + 1.9
             b.add(P["glass"], ((sx - 1.42, sy, z), (0.06, 1.8, 1.1), (0.0, 0.0, 0.0)))
         b.flush(f"BlockK_CornerStair_{tag}_Slits", col)
-    add_box("BlockK_RoofWaterTank", (53.0, 215.0), (2.6, 2.6, 2.0), h, col, P["white"], P["roof"])
+
+    roof_z = h + 0.14
+    assets.place("rooftop_water_tank", "BlockK_RoofTank_01", (52.4, 214.0, roof_z), -1.9, col)
+    assets.place("rooftop_water_tank", "BlockK_RoofTank_02", (52.6, 218.2, roof_z), -1.9, col)
+    assets.place("solar_water_heater", "BlockK_SolarHeater_01", (52.8, 224.0, roof_z), -1.9, col)
+    for lvl in (1, 2, 3):
+        zc = lvl * fh + 2.25
+        for ti, tt in enumerate((8.0, 20.0, 32.0, 42.0)):
+            ax, ay = east.pt(tt, 0.20)
+            assets.place("ac_outdoor_unit", f"BlockK_E_AC_L{lvl}_{ti:02d}", (ax, ay, zc), east.yaw, col)
+    assets.place("water_dispenser", "BlockK_WaterDispenser_01", west_a.pt(12.0, 0.85) + (0.0,), west_a.yaw, col)
+    assets.place("water_dispenser", "BlockK_WaterDispenser_02", west_b.pt(10.0, 0.85) + (0.0,), west_b.yaw, col)
 
 
-def _blue_shed(col, P):
+def _blue_shed(col, P, assets):
     xc, y0, y1, w = 43.2, 190.0, 220.0, 2.8
     x0, x1 = xc - w * 0.5, xc + w * 0.5
     poly = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
@@ -355,16 +425,36 @@ def _blue_shed(col, P):
     bay_len = (y1 - y0) / bays
     for i in range(bays):
         yc = y0 + bay_len * (i + 0.5)
-        b.add(P["iron"], ((x0 - 0.05, yc, 2.45), (0.08, bay_len - 0.3, 0.08), (0.0, 0.0, 0.0)))
-        b.add(P["iron"], ((x0 - 0.05, yc, 0.08), (0.08, bay_len - 0.3, 0.08), (0.0, 0.0, 0.0)))
+        b.add(P["frame"], ((x0 - 0.05, yc, 2.45), (0.10, bay_len - 0.24, 0.10), (0.0, 0.0, 0.0)))
+        b.add(P["frame"], ((x0 - 0.05, yc, 0.08), (0.10, bay_len - 0.24, 0.10), (0.0, 0.0, 0.0)))
         for k, off_y in enumerate((-0.55, 0.55)):
-            b.add(P["panel"], ((x0 - 0.1 - 0.05 * k, yc + off_y, 1.25), (0.05, bay_len * 0.5, 2.3), (0.0, 0.0, 0.0)))
-        b.add(P["iron"], ((x0 - 0.02, yc - bay_len * 0.5 + 0.1, 1.45), (0.10, 0.10, 2.9), (0.0, 0.0, 0.0)))
-    b.add(P["iron"], ((x0 - 0.02, y1 - 0.1, 1.45), (0.10, 0.10, 2.9), (0.0, 0.0, 0.0)))
+            b.add(P["panel"], ((x0 - 0.1 - 0.05 * k, yc + off_y, 1.25), (0.05, bay_len * 0.48, 2.26), (0.0, 0.0, 0.0)))
+            b.add(P["frame"], ((x0 - 0.12 - 0.05 * k, yc + off_y, 1.25), (0.06, 0.06, 2.34), (0.0, 0.0, 0.0)))
+        b.add(P["frame"], ((x0 - 0.02, yc - bay_len * 0.5 + 0.1, 1.45), (0.12, 0.12, 2.9), (0.0, 0.0, 0.0)))
+    b.add(P["frame"], ((x0 - 0.02, y1 - 0.1, 1.45), (0.12, 0.12, 2.9), (0.0, 0.0, 0.0)))
     b.flush("BlueShed_Detail", col)
+    assets.place("ac_outdoor_unit", "BlueShed_AC_South", (xc, y0 - 0.20, 2.15), 0.0, col)
+    assets.place("ac_outdoor_unit", "BlueShed_AC_North", (xc, y1 + 0.20, 2.15), 180.0, col)
 
 
-def build(spec, buildings, cols, mats):
+def _san_m_props(col, assets):
+    for i, yy in enumerate((192.0, 207.0, 222.0)):
+        assets.place("vnpt_stone_bench", f"CourtM_Bench_W_{i:02d}", (9.2, yy, 0.0), -90.0, col)
+        assets.place("vnpt_stone_bench", f"CourtM_Bench_E_{i:02d}", (40.3, yy, 0.0), 90.0, col)
+    assets.place("trash_bin_dual", "CourtM_Trash_S", (13.8, 182.2, 0.0), 0.0, col)
+    assets.place("trash_bin_dual", "CourtM_Trash_N", (37.2, 231.2, 0.0), 180.0, col)
+    for tag, lx, ly, yaw in (
+        ("SW", 11.4, 185.0, -90.0),
+        ("NW", 11.4, 229.0, -90.0),
+        ("SE", 39.2, 185.0, 90.0),
+        ("NE", 39.2, 229.0, 90.0),
+    ):
+        assets.place("saigon_street_lamp", f"CourtM_Lamp_{tag}", (lx, ly, 0.0), yaw, col)
+
+
+def build(spec, buildings, cols, mats, assets=None):
+    if assets is None:
+        assets = AssetLibrary(mats)
     col = cols["05_Zone5_North_BlockH_CourtM"]
     P = {
         "white": _pick(mats, "mat_wall_block_b_white", "mat_wall_cream_white"),
@@ -381,10 +471,15 @@ def build(spec, buildings, cols, mats):
         "red": _pick(mats, "mat_sign_red_header"),
         "boardwhite": _pick(mats, "mat_court_line_white", "mat_pillar_white"),
         "net": _pick(mats, "mat_canopy_ribbed_white", "mat_pillar_white"),
+        "sign_h": _pick(mats, "mat_sign_letter_h", "mat_wall_hcmus_yellow"),
+        "bougainvillea": _pick(mats, "mat_bougainvillea", "mat_sign_red_header"),
+        "foliage": _pick(mats, "mat_foliage_canopy", "mat_roof_steel_green"),
+        "wood": _pick(mats, "mat_wood_olive_shutter", "mat_bark_trunk"),
     }
-    _block_h(buildings["bldg_block_h_south"], col, P)
+    _block_h(buildings["bldg_block_h_south"], col, P, assets)
     _west_wing(buildings["bldg_north_westwing"], col, P)
-    _block_k(buildings["bldg_north_eastwing_k"], col, P)
-    _blue_shed(col, P)
+    _block_k(buildings["bldg_north_eastwing_k"], col, P, assets)
+    _blue_shed(col, P, assets)
     _hoop("CourtM_Hoop_South", 25.5, 183.3, 1.0, col, P["iron"], P["boardwhite"], P["red"], P["net"])
     _hoop("CourtM_Hoop_North", 25.5, 230.7, -1.0, col, P["iron"], P["boardwhite"], P["red"], P["net"])
+    _san_m_props(col, assets)

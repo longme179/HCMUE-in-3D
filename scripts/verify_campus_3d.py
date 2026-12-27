@@ -7,6 +7,7 @@ import json
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+import numpy as np
 from PIL import Image
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -22,6 +23,12 @@ EXTRA_EXPECTED_RENDERS: list[tuple[str, list[int]]] = [
     ("10_san_m_thth_colonial_ij.png", [1600, 1000]),
 ]
 
+HERO_CYCLES_RENDERS: list[tuple[str, list[int]]] = [
+    ("hero_01_block_a_cycles.png", [1280, 800]),
+    ("hero_02_central_plaza_cycles.png", [1280, 800]),
+    ("hero_03_library_g_baobab_cycles.png", [1280, 800]),
+]
+
 
 def main() -> int:
     errors: list[str] = []
@@ -30,13 +37,14 @@ def main() -> int:
     spec_path = DATA_DIR / "hcmue_campus_3d_spec.json"
     inv_path = DATA_DIR / "scene_inventory.json"
     readme_path = REPO_ROOT / "README.md"
+    glb_path = MODELS_DIR / "hcmue_campus_3d.glb"
 
     for req in (
         spec_path,
         inv_path,
         readme_path,
         MODELS_DIR / "hcmue_campus_3d.blend",
-        MODELS_DIR / "hcmue_campus_3d.glb",
+        glb_path,
         MODELS_DIR / "hcmue_campus_3d.fbx",
         MODELS_DIR / "hcmue_campus_3d.obj",
         MODELS_DIR / "hcmue_campus_3d.mtl",
@@ -48,6 +56,12 @@ def main() -> int:
 
     if (MODELS_DIR / "hcmue_campus_3d.blend1").exists():
         errors.append("Stale Blender backup file hcmue_campus_3d.blend1 exists")
+    else:
+        checks_passed += 1
+
+    glb_mb = glb_path.stat().st_size / (1024 * 1024) if glb_path.is_file() else 999.0
+    if glb_mb > 45.0:
+        errors.append(f"GLB exceeds 45 MB repository budget ({glb_mb:.2f} MB)")
     else:
         checks_passed += 1
 
@@ -66,8 +80,33 @@ def main() -> int:
         checks_passed += 1
 
     b = inv["bounds_m"]
-    if not (39.5 <= b["zMax"] <= 40.5 and 272.0 <= b["yMax"] <= 277.0 and 174.5 <= b["xMax"] <= 180.5):
-        errors.append(f"Unexpected 3D scene bounds (expected zMax<=40.5, yMax~274.4, xMax~175-180): {b}")
+    if not (0.0 <= b["zMin"] <= 0.1 and 39.5 <= b["zMax"] <= 40.5 and 272.0 <= b["yMax"] <= 277.0 and 174.5 <= b["xMax"] <= 180.5):
+        errors.append(f"Unexpected 3D scene bounds (expected zMin>=0, zMax<=40.5, yMax~274.5, xMax~175.5): {b}")
+    else:
+        checks_passed += 1
+
+    uv_pct = float(inv.get("uv_coverage_pct", 0.0))
+    if uv_pct < 99.0:
+        errors.append(f"UV coverage below 99% ({uv_pct}%)")
+    else:
+        checks_passed += 1
+
+    packed_imgs = int(inv.get("packed_image_count", 0))
+    tex_mats = int(inv.get("textured_material_count", 0))
+    if packed_imgs < 30 or tex_mats < 50:
+        errors.append(f"Insufficient PBR textures packed (images={packed_imgs}, textured_mats={tex_mats})")
+    else:
+        checks_passed += 1
+
+    asset_stats = inv.get("asset_library_stats", {})
+    placed_assets = int(asset_stats.get("placed_instances", 0))
+    unique_meshes = int(inv.get("unique_mesh_datablocks", 0))
+    total_meshes = int(inv.get("total_mesh_objects", 0))
+    if placed_assets < 500 or not (0 < unique_meshes < total_meshes):
+        errors.append(
+            f"Instanced asset density or sharing check failed "
+            f"(placed={placed_assets}, unique_meshes={unique_meshes}, total_meshes={total_meshes})"
+        )
     else:
         checks_passed += 1
 
@@ -92,7 +131,6 @@ def main() -> int:
         else:
             checks_passed += 1
 
-    total_meshes = inv.get("total_mesh_objects", 0)
     total_polys = inv.get("total_polygons", 0)
     if total_meshes < 150 or total_polys < 15000:
         errors.append(f"Scene mesh/polygon richness too low for detailed architecture (meshes={total_meshes}, polys={total_polys})")
@@ -120,13 +158,13 @@ def main() -> int:
         (cam["render_file"], list(cam["resolution"])) for cam in spec["cameras"]
     ]
     seen_files = {fname for fname, _ in expected_renders}
-    for fname, res in EXTRA_EXPECTED_RENDERS:
+    for fname, res in EXTRA_EXPECTED_RENDERS + HERO_CYCLES_RENDERS:
         if fname not in seen_files:
             expected_renders.append((fname, res))
             seen_files.add(fname)
 
-    if len(expected_renders) < 10:
-        errors.append(f"Expected at least 10 rendered views, configured {len(expected_renders)}")
+    if len(expected_renders) < 13:
+        errors.append(f"Expected at least 13 rendered views (10 EEVEE + 3 Cycles hero), configured {len(expected_renders)}")
     else:
         checks_passed += 1
 
@@ -139,14 +177,21 @@ def main() -> int:
             w, h = im.size
             if [w, h] != expected_res:
                 errors.append(f"Render {rp.name} size {w}x{h} != expected {expected_res}")
-            extrema = im.convert("RGB").getextrema()
-            span = sum(hi - lo for lo, hi in extrema)
-            if span < 60:
-                errors.append(f"Render {rp.name} appears blank/flat (color span={span})")
+                continue
+            arr = np.asarray(im.convert("RGB"), dtype=np.float32)
+            luma = 0.2126 * arr[..., 0] + 0.7152 * arr[..., 1] + 0.0722 * arr[..., 2]
+            mean_l = float(np.mean(luma))
+            std_l = float(np.std(luma))
+            if not (45.0 <= mean_l <= 225.0) or std_l < 16.0:
+                errors.append(f"Render {rp.name} exposure/contrast out of bounds (mean={mean_l:.1f}, std={std_l:.1f})")
             else:
                 checks_passed += 1
 
-    print(f"CAMPUS_3D_AUDIT: passed={checks_passed} errors={len(errors)} meshes={inv['total_mesh_objects']} polys={inv['total_polygons']} bounds={b}")
+    print(
+        f"CAMPUS_3D_AUDIT: passed={checks_passed} errors={len(errors)} "
+        f"meshes={total_meshes} unique_meshes={unique_meshes} polys={total_polys} "
+        f"uv_pct={uv_pct} packed_imgs={packed_imgs} glb_mb={glb_mb:.2f} bounds={b}"
+    )
     for err in errors:
         print(f"  ERROR: {err}")
     return 0 if not errors else 1
