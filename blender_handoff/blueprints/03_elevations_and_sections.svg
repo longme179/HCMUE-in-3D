@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1180" viewBox="0 0 1900 1180">
+<rect width="1900" height="1180" fill="#0F172A"/>
+<rect x="20" y="20" width="1860" height="1140" rx="8" fill="#F8FAFC" stroke="#1E293B" stroke-width="2"/>
+<text x="45" y="58" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="bold" fill="#0F172A">HCMUE ARCHITECTURAL ELEVATIONS &amp; LONGITUDINAL SECTION (1:1 METRIC HEIGHTS)</text>
+<text x="45" y="83" font-family="DejaVu Sans, sans-serif" font-size="12.5" fill="#475569">Top: South Front Elevation along 280 An Duong Vuong | Bottom: North-South Longitudinal Section from Y=0m to Y=274.7m</text>
+<text x="45" y="108" font-family="DejaVu Sans, sans-serif" font-size="14.5" font-weight="bold" fill="#1E293B">A. SOUTH FRONT ELEVATION (VIEWING NORTH FROM 280 AN DUONG VUONG)</text>
+<line x1="95" y1="520.0" x2="1820" y2="520.0" stroke="#CBD5E1" stroke-width="0.8" stroke-dasharray="4,3"/>
+<text x="88" y="516.0" text-anchor="end" font-family="DejaVu Sans Mono, monospace" font-size="10.5" fill="#475569">+0m</text>
+<line x1="95" y1="473.0" x2="1820" y2="473.0" stroke="#CBD5E1" stroke-width="0.8" stroke-dasharray="4,3"/>
+<text x="88" y="477.0" text-anchor="end" font-family="DejaVu Sans Mono, monospace" font-size="10.5" fill="#475569">+5m</text>
+<line x1="95" y1="426.0" x2="1820" y2="426.0" stroke="#CBD5E1" stroke-width="0.8" stroke-dasharray="4,3"/>
+<text x="88" y="430.0" text-anchor="end" font-family="DejaVu Sans Mono, monospace" font-size="10.5" fill="#475569">+10m</text>
+<line x1="95" y1="379.0" x2="1820" y2="379.0" stroke="#CBD5E1" stroke-width="0.8" stroke-dasharray="4,3"/>
+<text x="88" y="383.0" text-anchor="end" font-family="DejaVu Sans Mono, monospace" font-size="10.5" fill="#475569">+15m</text>
+<line x1="95" y1="332.0" x2="1820" y2="332.0" stroke="#CBD5E1" stroke-width="0.8" stroke-dasharray="4,3"/>
+<text x="88" y="336.0" text-anchor="end" font-family="DejaVu Sans Mono, monospace" font-size="10.5" fill="#475569">+20m</text>
+<line x1="95" y1="285.0" x2="1820" y2="285.0" stroke="#CBD5E1" stroke-width="0.8" stroke-dasharray="4,3"/>
+<text x="88" y="289.0" text-anchor="end" font-family="DejaVu Sans Mono, monospace" font-size="10.5" fill="#475569">+25m</text>
+<line x1="95" y1="238.0" x2="1820" y2="238.0" stroke="#CBD5E1" stroke-width="0.8" stroke-dasharray="4,3"/>
+<text x="88" y="242.0" text-anchor="end" font-family="DejaVu Sans Mono, monospace" font-size="10.5" fill="#475569">+30m</text>
+<line x1="95" y1="191.0" x2="1820" y2="191.0" stroke="#CBD5E1" stroke-width="0.8" stroke-dasharray="4,3"/>
+<text x="88" y="195.0" text-anchor="end" font-family="DejaVu Sans Mono, monospace" font-size="10.5" fill="#475569">+35m</text>
+<line x1="95" y1="144.0" x2="1820" y2="144.0" stroke="#CBD5E1" stroke-width="0.8" stroke-dasharray="4,3"/>
+<text x="88" y="148.0" text-anchor="end" font-family="DejaVu Sans Mono, monospace" font-size="10.5" fill="#475569">+40m</text>
+<rect x="671.0" y="142.1" width="172.0" height="377.9" fill="#DBEAFE" fill-opacity="0.55" stroke="#1D4ED8" stroke-width="1.3" stroke-dasharray="5,3"/>
+<g>
+  <rect x="686.2" y="111.6" width="141.6" height="19.8" rx="3.5" fill="#FFFFFF" fill-opacity="0.93" stroke="#1D4ED8" stroke-width="0.9"/>
+  <text x="757.0" y="124.8" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="9.5" font-weight="bold" fill="#1D4ED8">LIBRARY G (+40.2m, BG)</text>
+</g>
+<rect x="1137.0" y="148.7" width="596.0" height="371.3" fill="#BAE6FD" fill-opacity="0.65" stroke="#0369A1" stroke-width="1.5" stroke-dasharray="5,3"/>
+<g>
+  <rect x="1334.8" y="118.1" width="200.5" height="19.8" rx="3.5" fill="#FFFFFF" fill-opacity="0.93" stroke="#0369A1" stroke-width="0.9"/>
+  <text x="1435.0" y="131.3" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="9.5" font-weight="bold" fill="#0369A1">BLOCK C GLASS TOWER (+39.5m, BG)</text>
+</g>
+<rect x="294.0" y="481.0" width="1182.0" height="39.0" fill="#D97757" stroke="#7C2D12" stroke-width="1.6"/>
+<rect x="294.0" y="316.0" width="1182.0" height="165.0" fill="#F8FAFC" stroke="#334155" stroke-width="1.8"/>
+<polygon points="298.0,316.0 315.0,276.5 1455.0,276.5 1472.0,316.0" fill="#334155" stroke="#0F172A" stroke-width="1.6"/>
+<polygon points="745.0,316.0 765.0,264.3 1005.0,264.3 1025.0,316.0" fill="#1E293B" stroke="#0F172A" stroke-width="1.8"/>
+<rect x="448.0" y="316.0" width="67.0" height="165.0" fill="#38BDF8" fill-opacity="0.72" stroke="#0369A1" stroke-width="1.6"/>
+<rect x="450.0" y="290.6" width="63.0" height="25.4" fill="#334155" stroke="#0F172A" stroke-width="1.4"/>
+<rect x="1255.0" y="316.0" width="67.0" height="165.0" fill="#38BDF8" fill-opacity="0.72" stroke="#0369A1" stroke-width="1.6"/>
+<rect x="1257.0" y="290.6" width="63.0" height="25.4" fill="#334155" stroke="#0F172A" stroke-width="1.4"/>
+<rect x="760.5" y="347.5" width="11.0" height="133.5" fill="#FFFFFF" stroke="#475569" stroke-width="1.3"/>
+<rect x="798.5" y="347.5" width="11.0" height="133.5" fill="#FFFFFF" stroke="#475569" stroke-width="1.3"/>
+<rect x="836.5" y="347.5" width="11.0" height="133.5" fill="#FFFFFF" stroke="#475569" stroke-width="1.3"/>
+<rect x="922.5" y="347.5" width="11.0" height="133.5" fill="#FFFFFF" stroke="#475569" stroke-width="1.3"/>
+<rect x="960.5" y="347.5" width="11.0" height="133.5" fill="#FFFFFF" stroke="#475569" stroke-width="1.3"/>
+<rect x="998.5" y="347.5" width="11.0" height="133.5" fill="#FFFFFF" stroke="#475569" stroke-width="1.3"/>
+<rect x="800.0" y="481.0" width="170.0" height="39.0" fill="#FCA5A5" stroke="#991B1B" stroke-width="1.5"/>
+<rect x="124.0" y="479.9" width="106.0" height="40.1" fill="#F1F5F9" stroke="#334155" stroke-width="1.5"/>
+<rect x="1490.0" y="480.5" width="140.0" height="39.5" fill="#E0F2FE" stroke="#0369A1" stroke-width="1.5"/>
+<line x1="80" y1="520.0" x2="1830" y2="520.0" stroke="#0F172A" stroke-width="2.5"/>
+<g>
+  <rect x="671.3" y="229.6" width="427.4" height="20.5" rx="3.5" fill="#FFFFFF" fill-opacity="0.93" stroke="#7C2D12" stroke-width="0.9"/>
+  <text x="885.0" y="243.4" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="10.0" font-weight="bold" fill="#0F172A">BLOCK A CENTRAL MANSARD CAP (+27.2m) | WINGS (+25.9m) | L1 (+4.15m)</text>
+</g>
+<g>
+  <rect x="127.4" y="446.7" width="99.3" height="18.8" rx="3.5" fill="#FFFFFF" fill-opacity="0.93" stroke="#334155" stroke-width="0.9"/>
+  <text x="177.0" y="459.2" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="8.8" font-weight="bold" fill="#0F172A">BOOKSHOP (+4.3m)</text>
+</g>
+<g>
+  <rect x="1513.1" y="446.7" width="93.8" height="18.8" rx="3.5" fill="#FFFFFF" fill-opacity="0.93" stroke="#0369A1" stroke-width="0.9"/>
+  <text x="1560.0" y="459.2" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="8.8" font-weight="bold" fill="#0369A1">FLC CN1 (+4.2m)</text>
+</g>
+<text x="45" y="612" font-family="DejaVu Sans, sans-serif" font-size="14.5" font-weight="bold" fill="#1E293B">B. NORTH-SOUTH LONGITUDINAL SECTION (280 ADV Y=0m -&gt; BLOCK I Y=274.7m)</text>
+<line x1="95" y1="1060.0" x2="1830" y2="1060.0" stroke="#CBD5E1" stroke-width="0.8" stroke-dasharray="4,3"/>
+<text x="88" y="1056.0" text-anchor="end" font-family="DejaVu Sans Mono, monospace" font-size="10.5" fill="#475569">+0m</text>
+<line x1="95" y1="1016.0" x2="1830" y2="1016.0" stroke="#CBD5E1" stroke-width="0.8" stroke-dasharray="4,3"/>
+<text x="88" y="1020.0" text-anchor="end" font-family="DejaVu Sans Mono, monospace" font-size="10.5" fill="#475569">+5m</text>
+<line x1="95" y1="972.0" x2="1830" y2="972.0" stroke="#CBD5E1" stroke-width="0.8" stroke-dasharray="4,3"/>
+<text x="88" y="976.0" text-anchor="end" font-family="DejaVu Sans Mono, monospace" font-size="10.5" fill="#475569">+10m</text>
+<line x1="95" y1="928.0" x2="1830" y2="928.0" stroke="#CBD5E1" stroke-width="0.8" stroke-dasharray="4,3"/>
+<text x="88" y="932.0" text-anchor="end" font-family="DejaVu Sans Mono, monospace" font-size="10.5" fill="#475569">+15m</text>
+<line x1="95" y1="884.0" x2="1830" y2="884.0" stroke="#CBD5E1" stroke-width="0.8" stroke-dasharray="4,3"/>
+<text x="88" y="888.0" text-anchor="end" font-family="DejaVu Sans Mono, monospace" font-size="10.5" fill="#475569">+20m</text>
+<line x1="95" y1="840.0" x2="1830" y2="840.0" stroke="#CBD5E1" stroke-width="0.8" stroke-dasharray="4,3"/>
+<text x="88" y="844.0" text-anchor="end" font-family="DejaVu Sans Mono, monospace" font-size="10.5" fill="#475569">+25m</text>
+<line x1="95" y1="796.0" x2="1830" y2="796.0" stroke="#CBD5E1" stroke-width="0.8" stroke-dasharray="4,3"/>
+<text x="88" y="800.0" text-anchor="end" font-family="DejaVu Sans Mono, monospace" font-size="10.5" fill="#475569">+30m</text>
+<line x1="95" y1="752.0" x2="1830" y2="752.0" stroke="#CBD5E1" stroke-width="0.8" stroke-dasharray="4,3"/>
+<text x="88" y="756.0" text-anchor="end" font-family="DejaVu Sans Mono, monospace" font-size="10.5" fill="#475569">+35m</text>
+<line x1="95" y1="708.0" x2="1830" y2="708.0" stroke="#CBD5E1" stroke-width="0.8" stroke-dasharray="4,3"/>
+<text x="88" y="712.0" text-anchor="end" font-family="DejaVu Sans Mono, monospace" font-size="10.5" fill="#475569">+40m</text>
+<line x1="145.0" y1="640" x2="145.0" y2="1072.0" stroke="#CBD5E1" stroke-width="0.7" stroke-dasharray="3,3"/>
+<text x="145.0" y="1088.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10" fill="#475569">Y=0m</text>
+<line x1="262.0" y1="640" x2="262.0" y2="1072.0" stroke="#CBD5E1" stroke-width="0.7" stroke-dasharray="3,3"/>
+<text x="262.0" y="1088.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10" fill="#475569">Y=20m</text>
+<line x1="379.0" y1="640" x2="379.0" y2="1072.0" stroke="#CBD5E1" stroke-width="0.7" stroke-dasharray="3,3"/>
+<text x="379.0" y="1088.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10" fill="#475569">Y=40m</text>
+<line x1="496.0" y1="640" x2="496.0" y2="1072.0" stroke="#CBD5E1" stroke-width="0.7" stroke-dasharray="3,3"/>
+<text x="496.0" y="1088.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10" fill="#475569">Y=60m</text>
+<line x1="613.0" y1="640" x2="613.0" y2="1072.0" stroke="#CBD5E1" stroke-width="0.7" stroke-dasharray="3,3"/>
+<text x="613.0" y="1088.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10" fill="#475569">Y=80m</text>
+<line x1="730.0" y1="640" x2="730.0" y2="1072.0" stroke="#CBD5E1" stroke-width="0.7" stroke-dasharray="3,3"/>
+<text x="730.0" y="1088.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10" fill="#475569">Y=100m</text>
+<line x1="847.0" y1="640" x2="847.0" y2="1072.0" stroke="#CBD5E1" stroke-width="0.7" stroke-dasharray="3,3"/>
+<text x="847.0" y="1088.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10" fill="#475569">Y=120m</text>
+<line x1="964.0" y1="640" x2="964.0" y2="1072.0" stroke="#CBD5E1" stroke-width="0.7" stroke-dasharray="3,3"/>
+<text x="964.0" y="1088.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10" fill="#475569">Y=140m</text>
+<line x1="1081.0" y1="640" x2="1081.0" y2="1072.0" stroke="#CBD5E1" stroke-width="0.7" stroke-dasharray="3,3"/>
+<text x="1081.0" y="1088.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10" fill="#475569">Y=160m</text>
+<line x1="1198.0" y1="640" x2="1198.0" y2="1072.0" stroke="#CBD5E1" stroke-width="0.7" stroke-dasharray="3,3"/>
+<text x="1198.0" y="1088.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10" fill="#475569">Y=180m</text>
+<line x1="1315.0" y1="640" x2="1315.0" y2="1072.0" stroke="#CBD5E1" stroke-width="0.7" stroke-dasharray="3,3"/>
+<text x="1315.0" y="1088.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10" fill="#475569">Y=200m</text>
+<line x1="1432.0" y1="640" x2="1432.0" y2="1072.0" stroke="#CBD5E1" stroke-width="0.7" stroke-dasharray="3,3"/>
+<text x="1432.0" y="1088.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10" fill="#475569">Y=220m</text>
+<line x1="1549.0" y1="640" x2="1549.0" y2="1072.0" stroke="#CBD5E1" stroke-width="0.7" stroke-dasharray="3,3"/>
+<text x="1549.0" y="1088.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10" fill="#475569">Y=240m</text>
+<line x1="1666.0" y1="640" x2="1666.0" y2="1072.0" stroke="#CBD5E1" stroke-width="0.7" stroke-dasharray="3,3"/>
+<text x="1666.0" y="1088.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10" fill="#475569">Y=260m</text>
+<line x1="1783.0" y1="640" x2="1783.0" y2="1072.0" stroke="#CBD5E1" stroke-width="0.7" stroke-dasharray="3,3"/>
+<text x="1783.0" y="1088.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10" fill="#475569">Y=280m</text>
+<rect x="400.6" y="712.4" width="138.1" height="347.6" fill="#BAE6FD" fill-opacity="0.45" stroke="#0369A1" stroke-width="1.3" stroke-dasharray="4,3"/>
+<g>
+  <rect x="413.5" y="683.5" width="112.4" height="19.0" rx="3.5" fill="#FFFFFF" fill-opacity="0.93" stroke="#0369A1" stroke-width="0.9"/>
+  <text x="469.7" y="696.2" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="9.0" font-weight="bold" fill="#0369A1">BLOCK C (39.5m, E)</text>
+</g>
+<rect x="1518.6" y="894.6" width="224.1" height="165.4" fill="#E2E8F0" fill-opacity="0.45" stroke="#64748B" stroke-width="1.2" stroke-dasharray="4,3"/>
+<g>
+  <rect x="1574.1" y="865.7" width="112.4" height="19.0" rx="3.5" fill="#FFFFFF" fill-opacity="0.93" stroke="#64748B" stroke-width="0.9"/>
+  <text x="1630.3" y="878.4" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="9.0" font-weight="bold" fill="#475569">BLOCK J (18.8m, W)</text>
+</g>
+<rect x="240.4" y="820.6" width="142.2" height="239.4" fill="#E2E8F0" stroke="#7C2D12" stroke-width="1.8"/>
+<rect x="240.4" y="1023.9" width="142.2" height="36.1" fill="#CBD5E1" fill-opacity="0.65" stroke="#7C2D12" stroke-width="1.2"/>
+<g>
+  <rect x="262.9" y="788.1" width="97.6" height="19.3" rx="3.5" fill="#FFFFFF" fill-opacity="0.93" stroke="#7C2D12" stroke-width="0.9"/>
+  <text x="311.7" y="801.0" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="9.2" font-weight="bold" fill="#7C2D12">BLOCK A (27.2m)</text>
+</g>
+<rect x="537.5" y="824.2" width="187.2" height="235.8" fill="#F1F5F9" stroke="#334155" stroke-width="1.8"/>
+<rect x="537.5" y="1023.9" width="187.2" height="36.1" fill="#CBD5E1" fill-opacity="0.65" stroke="#334155" stroke-width="1.2"/>
+<g>
+  <rect x="582.4" y="791.6" width="97.6" height="19.3" rx="3.5" fill="#FFFFFF" fill-opacity="0.93" stroke="#334155" stroke-width="0.9"/>
+  <text x="631.1" y="804.5" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="9.2" font-weight="bold" fill="#334155">BLOCK B (26.8m)</text>
+</g>
+<rect x="797.9" y="706.2" width="172.0" height="353.8" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.8"/>
+<rect x="797.9" y="1023.9" width="172.0" height="36.1" fill="#CBD5E1" fill-opacity="0.65" stroke="#1D4ED8" stroke-width="1.2"/>
+<g>
+  <rect x="835.1" y="673.7" width="97.6" height="19.3" rx="3.5" fill="#FFFFFF" fill-opacity="0.93" stroke="#1D4ED8" stroke-width="0.9"/>
+  <text x="883.9" y="686.6" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="9.2" font-weight="bold" fill="#1D4ED8">TOWER G (40.2m)</text>
+</g>
+<rect x="1089.2" y="926.2" width="98.3" height="133.8" fill="#F8FAFC" stroke="#475569" stroke-width="1.8"/>
+<g>
+  <rect x="1089.5" y="893.7" width="97.6" height="19.3" rx="3.5" fill="#FFFFFF" fill-opacity="0.93" stroke="#475569" stroke-width="0.9"/>
+  <text x="1138.3" y="906.6" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="9.2" font-weight="bold" fill="#475569">BLOCK H (15.2m)</text>
+</g>
+<rect x="1523.3" y="950.0" width="73.7" height="110.0" fill="#FDE047" stroke="#991B1B" stroke-width="1.8"/>
+<g>
+  <rect x="1508.5" y="979.9" width="103.3" height="19.3" rx="3.5" fill="#FFFFFF" fill-opacity="0.93" stroke="#991B1B" stroke-width="0.9"/>
+  <text x="1560.1" y="992.8" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="9.2" font-weight="bold" fill="#991B1B">THTH COL (12.5m)</text>
+</g>
+<rect x="1682.4" y="957.9" width="67.9" height="102.1" fill="#FEF9C3" stroke="#854D0E" stroke-width="1.8"/>
+<g>
+  <rect x="1667.5" y="925.4" width="97.6" height="19.3" rx="3.5" fill="#FFFFFF" fill-opacity="0.93" stroke="#854D0E" stroke-width="0.9"/>
+  <text x="1716.3" y="938.3" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="9.2" font-weight="bold" fill="#854D0E">BLOCK I (11.6m)</text>
+</g>
+<polygon points="190.6,1060.0 240.4,1023.5 240.4,1060.0" fill="#FCA5A5" stroke="#991B1B" stroke-width="1.4"/>
+<rect x="520.0" y="1056.0" width="17.5" height="4.0" fill="#F59E0B"/>
+<line x1="1203.8" y1="1058.0" x2="1508.0" y2="1058.0" stroke="#2563EB" stroke-width="6"/>
+<g>
+  <rect x="1285.2" y="1030.1" width="141.6" height="19.8" rx="3.5" fill="#FFFFFF" fill-opacity="0.93" stroke="#2563EB" stroke-width="0.9"/>
+  <text x="1355.9" y="1043.3" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="9.5" font-weight="bold" fill="#1D4ED8">SAN M BLUE COURT (52m)</text>
+</g>
+<line x1="80" y1="1060.0" x2="1835" y2="1060.0" stroke="#0F172A" stroke-width="2.5"/>
+</svg>

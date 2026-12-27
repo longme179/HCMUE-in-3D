@@ -1,0 +1,390 @@
+#!/usr/bin/env python3
+"""Zone 5: Block H, North West Wing, Block K, Court M props, East blue equipment shed."""
+
+from __future__ import annotations
+
+import math
+
+import bmesh
+
+from lib_arch import (
+    add_balustrade_strip,
+    add_batched_boxes,
+    add_box,
+    add_cylinder,
+    add_extruded_polygon,
+    add_pitched_roof_from_polygon,
+    add_polyline_fence,
+    add_window_facade_strip,
+    link_mesh_obj,
+)
+
+
+def _pick(mats, *names):
+    for n in names:
+        if n in mats:
+            return mats[n]
+    return next(iter(mats.values()))
+
+
+class _Edge:
+    def __init__(self, p0, p1):
+        self.p0 = (float(p0[0]), float(p0[1]))
+        self.p1 = (float(p1[0]), float(p1[1]))
+        dx = self.p1[0] - self.p0[0]
+        dy = self.p1[1] - self.p0[1]
+        self.length = math.hypot(dx, dy)
+        self.ux = dx / self.length
+        self.uy = dy / self.length
+        self.nx = self.uy
+        self.ny = -self.ux
+        self.yaw = math.degrees(math.atan2(dy, dx))
+        self.nyaw = self.yaw - 90.0
+
+    def pt(self, t, n=0.0):
+        return (self.p0[0] + self.ux * t + self.nx * n, self.p0[1] + self.uy * t + self.ny * n)
+
+    def sub(self, t0, t1):
+        return _Edge(self.pt(t0), self.pt(t1))
+
+    def off(self, n):
+        return _Edge(self.pt(0.0, n), self.pt(self.length, n))
+
+
+class _Batch:
+    def __init__(self):
+        self.groups = {}
+
+    def add(self, mat, box):
+        self.groups.setdefault(mat.name, (mat, []))[1].append(box)
+
+    def along(self, mat, e, t0, t1, n, z, sn, sz):
+        x, y = e.pt((t0 + t1) * 0.5, n)
+        self.add(mat, ((x, y, z), (t1 - t0, sn, sz), (0.0, 0.0, e.yaw)))
+
+    def perp(self, mat, e, t, n, z, len_n, wid_t, sz, ry=0.0):
+        x, y = e.pt(t, n)
+        self.add(mat, ((x, y, z), (len_n, wid_t, sz), (0.0, ry, e.nyaw)))
+
+    def post(self, mat, e, t, n, z0, z1, s):
+        x, y = e.pt(t, n)
+        self.add(mat, ((x, y, (z0 + z1) * 0.5), (s, s, z1 - z0), (0.0, 0.0, e.yaw)))
+
+    def flush(self, name, col):
+        for i, (mat, boxes) in enumerate(self.groups.values()):
+            add_batched_boxes(f"{name}_{i}_{mat.name}", boxes, col, mat)
+        self.groups = {}
+
+
+def _corridor(name, e, zs, floor_h, depth, col, slab, rail, post_mat, post_sp=3.6, rail_h=1.05, x_braced=False):
+    b = _Batch()
+    for z in zs:
+        b.along(slab, e, 0.0, e.length, depth * 0.5, z - 0.13, depth, 0.26)
+        b.along(slab, e, 0.0, e.length, depth, z + 0.05, 0.14, 0.12)
+        n_posts = max(2, int(e.length / post_sp) + 1)
+        for i in range(n_posts):
+            t = e.length * i / (n_posts - 1)
+            b.post(post_mat, e, t, depth - 0.12, z, z + floor_h - 0.26, 0.24)
+        b.along(post_mat, e, 0.0, e.length, depth - 0.12, z + floor_h - 0.13, 0.30, 0.26)
+        add_balustrade_strip(
+            f"{name}_Rail_{int(z * 10)}", e.pt(0.0, depth - 0.12), e.pt(e.length, depth - 0.12),
+            z, rail_h, 1.2, col, rail, x_braced=x_braced,
+        )
+    b.flush(f"{name}_Corridor", col)
+
+
+def _parapet(name, poly, z, col, mat, h=0.95, th=0.26):
+    pts = [list(p) for p in poly]
+    if pts[0] != pts[-1]:
+        pts.append(pts[0])
+    add_polyline_fence(f"{name}_Parapet", pts, h, th, col, mat, z_min=z)
+
+
+def _floor_bands(name, e, zs, col, mat, n=0.06):
+    b = _Batch()
+    for z in zs:
+        b.along(mat, e, 0.0, e.length, n, max(0.09, z), 0.14, 0.18)
+    b.flush(f"{name}_Bands", col)
+
+
+def _vertical_arch(name, e, t, n, z_spring, r_out, r_in, thick, col, mat, segs=14):
+    bm = bmesh.new()
+    outer = []
+    inner = []
+    for i in range(segs + 1):
+        a = math.pi * i / segs
+        outer.append((math.cos(a) * r_out, math.sin(a) * r_out))
+        inner.append((math.cos(a) * r_in, math.sin(a) * r_in))
+    cx, cy = e.pt(t, n)
+    nx, ny = e.nx, e.ny
+
+    def v(u, w, s):
+        return bm.verts.new((cx + e.ux * u + nx * s, cy + e.uy * u + ny * s, z_spring + w))
+
+    for i in range(segs):
+        quad_pts = [(outer[i], 0), (outer[i + 1], 0), (inner[i + 1], 0), (inner[i], 0)]
+        front = [v(p[0], p[1], thick * 0.5) for p, _ in quad_pts]
+        back = [v(p[0], p[1], -thick * 0.5) for p, _ in quad_pts]
+        bm.faces.new(front)
+        bm.faces.new(list(reversed(back)))
+        bm.faces.new((front[0], back[0], back[1], front[1]))
+        bm.faces.new((front[2], back[2], back[3], front[3]))
+        bm.faces.new((front[1], back[1], back[2], front[2]))
+        bm.faces.new((front[3], back[3], back[0], front[0]))
+    link_mesh_obj(name, bm, col, [mat])
+
+
+def _fire_escape(col, iron, grate):
+    cx, cy, w = 55.45, 169.5, 2.0
+    ymin, ymax = cy - 2.6, cy + 2.6
+    storey, land, top = 3.8, 1.2, 15.2
+    steps = 20
+    b = _Batch()
+    for lvl in range(0, 5):
+        z = lvl * storey
+        for ya, yb in ((ymin, ymin + land), (ymax - land, ymax)):
+            b.add(grate, ((cx, (ya + yb) * 0.5, z + (0.04 if lvl == 0 else -0.04)), (w, yb - ya, 0.08), (0.0, 0.0, 0.0)))
+            if lvl > 0:
+                b.add(iron, ((cx, (ya + yb) * 0.5, z - 0.16), (0.12, yb - ya, 0.16), (0.0, 0.0, 0.0)))
+                b.add(iron, ((cx - w * 0.45, (ya + yb) * 0.5, z - 0.16), (0.12, yb - ya, 0.16), (0.0, 0.0, 0.0)))
+                b.add(iron, ((cx + w * 0.45, (ya + yb) * 0.5, z - 0.16), (0.12, yb - ya, 0.16), (0.0, 0.0, 0.0)))
+        if lvl == 0:
+            continue
+        rail_z = z + 0.95
+        for ya, yb in ((ymin, ymin + land), (ymax - land, ymax)):
+            ym = (ya + yb) * 0.5
+            b.add(iron, ((cx + w * 0.5, ym, rail_z), (0.06, yb - ya, 0.06), (0.0, 0.0, 0.0)))
+            b.add(iron, ((cx + w * 0.5, ym, z + 0.5), (0.04, yb - ya, 0.04), (0.0, 0.0, 0.0)))
+        for ye in (ymin, ymax):
+            b.add(iron, ((cx, ye, rail_z), (w, 0.06, 0.06), (0.0, 0.0, 0.0)))
+            b.add(iron, ((cx, ye, z + 0.5), (w, 0.04, 0.04), (0.0, 0.0, 0.0)))
+        for yy in (ymin + 0.05, ymin + land, ymax - land, ymax - 0.05):
+            b.add(iron, ((cx + w * 0.5, yy, z + 0.5), (0.06, 0.06, 1.0), (0.0, 0.0, 0.0)))
+    for k in range(4):
+        z0 = k * storey
+        up_north = k % 2 == 0
+        ya = ymin + land if up_north else ymax - land
+        yb = ymax - land if up_north else ymin + land
+        run = abs(yb - ya)
+        rise = storey / steps
+        for i in range(steps):
+            y = ya + (yb - ya) * (i + 0.5) / steps
+            b.add(grate, ((cx, y, z0 + rise * (i + 1) - 0.03), (w - 0.16, run / steps + 0.02, 0.05), (0.0, 0.0, 0.0)))
+        ang = math.degrees(math.atan2(storey, run))
+        sign = 1.0 if up_north else -1.0
+        slen = math.hypot(run, storey)
+        ymid = (ya + yb) * 0.5
+        for sx in (-1.0, 1.0):
+            str_z = z0 + storey * 0.5 + (0.04 if k == 0 else -0.10)
+            b.add(iron, ((cx + sx * (w * 0.5 - 0.04), ymid, str_z), (0.07, slen - 0.12, 0.18), (sign * ang, 0.0, 0.0)))
+            b.add(iron, ((cx + sx * (w * 0.5 - 0.02), ymid, z0 + storey * 0.5 + 0.92), (0.05, slen, 0.05), (sign * ang, 0.0, 0.0)))
+            b.add(iron, ((cx + sx * (w * 0.5 - 0.02), ymid, z0 + storey * 0.5 + 0.45), (0.035, slen, 0.035), (sign * ang, 0.0, 0.0)))
+            for i in range(0, steps + 1, 4):
+                y = ya + (yb - ya) * i / steps
+                zt = z0 + rise * i
+                b.add(iron, ((cx + sx * (w * 0.5 - 0.02), y, zt + 0.5), (0.05, 0.05, 0.95), (0.0, 0.0, 0.0)))
+    for sx in (-1.0, 1.0):
+        for ye in (ymin + 0.1, ymax - 0.1):
+            b.add(iron, ((cx + sx * (w * 0.5 - 0.06), ye, (top + 1.0) * 0.5), (0.14, 0.14, top + 1.0), (0.0, 0.0, 0.0)))
+    for k in range(4):
+        z0 = k * storey
+        z_bot = 0.12 if k == 0 else z0
+        dz = (z0 + storey) - z_bot
+        ang = math.degrees(math.atan2(dz, ymax - ymin - 0.2))
+        dlen = math.hypot(ymax - ymin - 0.2, dz)
+        b.add(iron, ((cx + w * 0.5 - 0.06, cy, z_bot + dz * 0.5), (0.06, dlen - 0.08, 0.06), (ang, 0.0, 0.0)))
+        b.add(iron, ((cx + w * 0.5 - 0.06, cy, z_bot + dz * 0.5), (0.06, dlen - 0.08, 0.06), (-ang, 0.0, 0.0)))
+        for sx in (-1.0, 1.0):
+            b.add(iron, ((cx + sx * (w * 0.5 - 0.06), cy, z0 + 0.1), (0.1, ymax - ymin, 0.1), (0.0, 0.0, 0.0)))
+    b.add(iron, ((cx, cy, top + 0.05), (w + 0.1, ymax - ymin, 0.10), (0.0, 0.0, 0.0)))
+    for ya, yb in ((ymin, ymin + land), (ymax - land, ymax)):
+        b.add(iron, ((cx - w * 0.5 - 0.1, (ya + yb) * 0.5, 0.5 * (top)), (0.06, 0.06, 0.06), (0.0, 0.0, 0.0)))
+    b.flush("BlockH_FireEscape", col)
+
+
+def _hoop(name, x, y_pole, direction, col, pole_mat, board_mat, rim_mat, net_mat):
+    add_box(f"{name}_Base", (x, y_pole), (0.9, 0.9, 0.35), 0.0, col, pole_mat)
+    add_cylinder(f"{name}_Pole", (x, y_pole), 0.11, 0.35, 3.55, 12, col, pole_mat)
+    arm_len = 1.5
+    ya = y_pole + direction * arm_len
+    rim_y = ya + direction * 0.45
+    b = _Batch()
+    b.add(pole_mat, ((x, y_pole + direction * arm_len * 0.5, 3.5), (0.09, arm_len, 0.09), (0.0, 0.0, 0.0)))
+    b.add(pole_mat, ((x, y_pole + direction * arm_len * 0.5, 3.0), (0.06, arm_len * 0.8, 0.06), (0.0, 0.0, 0.0)))
+    b.add(board_mat, ((x, ya + direction * 0.03, 3.45), (1.8, 0.06, 1.05), (0.0, 0.0, 0.0)))
+    b.add(rim_mat, ((x, ya + direction * 0.035, 3.35), (0.59, 0.07, 0.45), (0.0, 0.0, 0.0)))
+    for i in range(16):
+        a = math.radians(i * 22.5)
+        b.add(rim_mat, ((x + math.cos(a) * 0.23, rim_y + math.sin(a) * 0.23, 3.05), (0.12, 0.05, 0.05), (0.0, 0.0, math.degrees(a) + 90.0)))
+    b.flush(f"{name}_Head", col)
+    add_cylinder(f"{name}_Net", (x, rim_y), 0.22, 2.6, 3.04, 12, col, net_mat, top_radius=0.11)
+
+
+def _wing_facade(name, e, zs, floor_h, col, frame, glass, spacing=3.0, win_w=1.6, win_h=1.5, off=0.04):
+    add_window_facade_strip(name, e.p0, e.p1, zs, win_h, win_w, spacing, 0.95, off, col, frame, glass)
+
+
+def _block_h(spec_b, col, P):
+    poly = spec_b["polygonXY_m"]
+    h = float(spec_b["height_m"])
+    fh = h / 4.0
+    zs_up = [fh, fh * 2, fh * 3]
+    zs_all = [0.0, fh, fh * 2, fh * 3]
+    add_extruded_polygon("BlockH_Mass", poly, 0.0, h, col, P["white"], P["roof"])
+    south = _Edge((12.08, 162.68), (54.21, 161.38))
+    north = _Edge((54.61, 176.83), (12.49, 178.13))
+    west = _Edge((12.49, 178.13), (12.08, 162.68))
+    east = _Edge((54.21, 161.38), (54.61, 176.83))
+    for tag, e in (("S", south), ("N", north)):
+        _corridor(f"BlockH_{tag}", e, zs_up, fh, 1.8, col, P["concrete"], P["iron"], P["white"])
+        _wing_facade(f"BlockH_{tag}_Win", e, zs_all, fh, col, P["frame"], P["glass"], 3.0, 1.7, 1.5)
+        _floor_bands(f"BlockH_{tag}", e, [0.0], col, P["concrete"])
+    _wing_facade("BlockH_W_Win", west.sub(2.0, west.length - 6.0), [fh, fh * 2, fh * 3], fh, col, P["frame"], P["glass"], 3.2, 1.6, 1.4)
+    _wing_facade("BlockH_E_Win", east.sub(1.5, east.length - 1.5), [fh, fh * 2, fh * 3], fh, col, P["frame"], P["glass"], 3.4, 1.4, 1.4)
+    _parapet("BlockH", poly, h, col, P["white"])
+    add_box("BlockH_RoofSlab", (33.3, 169.8), (41.0, 15.2, 0.12), h, col, P["roof"], rot_xyz_deg=(0.0, 0.0, -1.76))
+    add_box("BlockH_RoofStairHead", (52.0, 169.6), (3.2, 4.2, 2.6), h, col, P["white"], P["roof"])
+
+    b = _Batch()
+    for t in (1.0, 27.0, 40.0):
+        b.along(P["yellow"], south, t, t + 2.2, 0.08, 1.2, 0.12, 2.1)
+    for tt in (10.0, 18.0, 34.0):
+        b.along(P["frame"], south, tt - 1.0, tt + 1.0, 0.07, 1.1, 0.10, 2.2)
+        b.along(P["glass"], south, tt - 0.85, tt + 0.85, 0.12, 1.1, 0.04, 2.0)
+    b.flush("BlockH_S_Doors", col)
+    gate_t = 24.0
+    ax, ay = south.pt(gate_t, 0.45)
+    for s in (-1.0, 1.0):
+        px, py = south.pt(gate_t + s * 1.55, 0.45)
+        add_box(f"BlockH_YellowArch_Pier_{int(s)}", (px, py), (0.4, 0.5, 2.2), 0.0, col, P["yellow"], rot_xyz_deg=(0.0, 0.0, south.yaw))
+    _vertical_arch("BlockH_YellowArch_Ring", south, gate_t, 0.45, 2.2, 1.75, 1.35, 0.5, col, P["yellow"])
+    bx, by = south.pt(8.0, 3.4)
+    add_box("BlockH_SecurityBooth_Body", (bx, by), (2.4, 2.2, 2.4), 0.0, col, P["blue"], P["blue"], rot_xyz_deg=(0.0, 0.0, south.yaw))
+    add_box("BlockH_SecurityBooth_Roof", (bx, by), (3.0, 2.8, 0.15), 2.4, col, P["roof"], rot_xyz_deg=(0.0, 0.0, south.yaw))
+    bs = _Batch()
+    be = _Edge(south.pt(6.8, 2.3), south.pt(9.2, 2.3))
+    bs.along(P["glass"], be, 0.15, 2.25, 0.02, 1.4, 0.05, 1.0)
+    bs.along(P["frame"], be, 0.1, 2.3, 0.0, 1.95, 0.12, 0.10)
+    bs.flush("BlockH_SecurityBooth_Win", col)
+
+    bw = _Batch()
+    bw.perp(P["blue"], west, 7.7, 1.1, 3.35, 2.2, 10.0, 0.14, ry=-12.0)
+    for tt in (2.7, 12.7):
+        bw.post(P["iron"], west, tt, 2.1, 0.0, 3.1, 0.12)
+    bw.along(P["blue"], west, 2.7, 12.7, 2.15, 2.95, 0.12, 0.2)
+    for tt in (4.2, 8.0, 11.0):
+        bw.along(P["yellow"], west, tt, tt + 0.55, 0.12, 8.5, 0.16, 3.2)
+    bw.along(P["yellow"], west, 4.2, 11.55, 0.12, 8.5, 0.16, 0.55)
+    bw.flush("BlockH_West_Awning_H", col)
+    bw2 = _Batch()
+    for t0, t1 in ((5.4, 6.0), (8.4, 9.0)):
+        bw2.along(P["yellow"], west, t0, t1, 0.14, 7.0, 0.16, 3.4)
+    bw2.along(P["yellow"], west, 5.4, 9.0, 0.14, 7.0, 0.16, 0.6)
+    bw2.along(P["blue"], west, 3.0, 12.0, 0.13, 3.9, 0.10, 0.8)
+    bw2.flush("BlockH_West_HSign", col)
+    _fire_escape(col, P["iron"], P["grate"])
+    b = _Batch()
+    for i in range(18):
+        t = 14.0 + i * 2.35
+        sx = t + (0.28 if i % 2 else -0.22)
+        sy = 179.3 + (0.25 if i % 3 == 0 else (-0.18 if i % 3 == 1 else 0.0))
+        b.add(P["concrete"], ((sx, sy, 0.05), (1.0, 0.62, 0.10), (0.0, 0.0, (i * 13) % 11 - 5.0)))
+    b.flush("BlockH_NorthStrip_SteppingStones", col)
+
+
+def _west_wing(spec_b, col, P):
+    poly = spec_b["polygonXY_m"]
+    h = float(spec_b["height_m"])
+    fh = h / 3.0
+    add_extruded_polygon("NorthWestWing_Mass", poly, 0.0, h, col, P["grey"], P["roof"])
+    east = _Edge((5.37, 184.72), (5.97, 233.75))
+    west = _Edge((-3.17, 233.9), (-3.78, 184.87))
+    _corridor("NorthWestWing_E", east.sub(1.0, east.length - 1.0), [fh, fh * 2], fh, 1.7, col, P["concrete"], P["iron"], P["white"], 3.4)
+    _wing_facade("NorthWestWing_E_Win", east, [0.0, fh, fh * 2], fh, col, P["frame"], P["glass"], 3.2, 1.7, 1.5)
+    _wing_facade("NorthWestWing_W_Win", west, [0.0, fh, fh * 2], fh, col, P["frame"], P["glass"], 3.6, 1.5, 1.3)
+    _floor_bands("NorthWestWing_E", east, [0.0], col, P["concrete"])
+    _parapet("NorthWestWing", poly, h, col, P["grey"])
+    add_box("NorthWestWing_Roof", (1.3, 209.3), (8.2, 47.0, 0.14), h, col, P["roof"], rot_xyz_deg=(0.0, 0.0, -1.2))
+    for yy in (186.2, 232.2):
+        add_box(f"NorthWestWing_Stairwell_{int(yy)}", (6.8, yy), (1.6, 3.0, h + 1.0), 0.0, col, P["white"], P["roof"])
+
+
+def _block_k(spec_b, col, P):
+    poly = spec_b["polygonXY_m"]
+    h = float(spec_b["height_m"])
+    fh = h / 5.0
+    zs_up = [fh * i for i in range(1, 5)]
+    zs_all = [fh * i for i in range(0, 5)]
+    add_extruded_polygon("BlockK_Mass", poly, 0.0, h, col, P["white"], P["roof"])
+    west_a = _Edge((47.04, 205.21), (46.35, 182.75))
+    west_b = _Edge((48.05, 232.71), (47.29, 208.17))
+    for tag, e, t0, t1 in (("A", west_a, 3.2, west_a.length - 0.4), ("B", west_b, 0.6, west_b.length - 3.4)):
+        _corridor(f"BlockK_W{tag}", e.sub(t0, t1), zs_up, fh, 1.5, col, P["concrete"], P["iron"], P["white"], 3.0, 1.1)
+        _wing_facade(f"BlockK_W{tag}_Win", e, zs_all, fh, col, P["frame"], P["glass"], 3.0, 1.5, 1.5)
+    east = _Edge((57.91, 182.34), (59.45, 232.31))
+    _wing_facade("BlockK_E_Win", east, zs_all, fh, col, P["frame"], P["glass"], 3.4, 1.4, 1.4, 0.04)
+    south = _Edge((46.35, 182.75), (57.91, 182.34))
+    _wing_facade("BlockK_S_Win", south, zs_all, fh, col, P["frame"], P["glass"], 3.2, 1.4, 1.4)
+    _parapet("BlockK", poly, h, col, P["white"])
+    add_box("BlockK_Roof", (53.0, 207.5), (11.0, 49.5, 0.14), h, col, P["roof"], rot_xyz_deg=(0.0, 0.0, -1.9))
+    for tag, (sx, sy) in (("S", (44.9, 184.4)), ("N", (46.2, 230.4))):
+        add_box(f"BlockK_CornerStair_{tag}", (sx, sy), (2.8, 3.4, h + 0.9), 0.0, col, P["white"], P["roof"])
+        b = _Batch()
+        for i in range(5):
+            z = fh * i + 1.9
+            b.add(P["glass"], ((sx - 1.42, sy, z), (0.06, 1.8, 1.1), (0.0, 0.0, 0.0)))
+        b.flush(f"BlockK_CornerStair_{tag}_Slits", col)
+    add_box("BlockK_RoofWaterTank", (53.0, 215.0), (2.6, 2.6, 2.0), h, col, P["white"], P["roof"])
+
+
+def _blue_shed(col, P):
+    xc, y0, y1, w = 43.2, 190.0, 220.0, 2.8
+    x0, x1 = xc - w * 0.5, xc + w * 0.5
+    poly = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
+    add_extruded_polygon("BlueShed_Body", poly, 0.0, 2.9, col, P["blue"], P["blue"])
+    add_pitched_roof_from_polygon("BlueShed_Roof", poly, 2.9, 3.6, col, P["blue"], hip_inset_ratio=0.0, overhang_m=0.12)
+    b = _Batch()
+    ang = math.degrees(math.atan2(0.7, w * 0.5))
+    y = y0 + 0.2
+    while y < y1:
+        b.add(P["iron"], ((xc - 0.7, y, 3.3), (1.55, 0.04, 0.05), (0.0, -ang, 0.0)))
+        b.add(P["iron"], ((xc + 0.7, y, 3.3), (1.55, 0.04, 0.05), (0.0, ang, 0.0)))
+        y += 0.42
+    b.add(P["iron"], ((xc, (y0 + y1) * 0.5, 3.62), (0.14, y1 - y0, 0.10), (0.0, 0.0, 0.0)))
+    bays = 6
+    bay_len = (y1 - y0) / bays
+    for i in range(bays):
+        yc = y0 + bay_len * (i + 0.5)
+        b.add(P["iron"], ((x0 - 0.05, yc, 2.45), (0.08, bay_len - 0.3, 0.08), (0.0, 0.0, 0.0)))
+        b.add(P["iron"], ((x0 - 0.05, yc, 0.08), (0.08, bay_len - 0.3, 0.08), (0.0, 0.0, 0.0)))
+        for k, off_y in enumerate((-0.55, 0.55)):
+            b.add(P["panel"], ((x0 - 0.1 - 0.05 * k, yc + off_y, 1.25), (0.05, bay_len * 0.5, 2.3), (0.0, 0.0, 0.0)))
+        b.add(P["iron"], ((x0 - 0.02, yc - bay_len * 0.5 + 0.1, 1.45), (0.10, 0.10, 2.9), (0.0, 0.0, 0.0)))
+    b.add(P["iron"], ((x0 - 0.02, y1 - 0.1, 1.45), (0.10, 0.10, 2.9), (0.0, 0.0, 0.0)))
+    b.flush("BlueShed_Detail", col)
+
+
+def build(spec, buildings, cols, mats):
+    col = cols["05_Zone5_North_BlockH_CourtM"]
+    P = {
+        "white": _pick(mats, "mat_wall_block_b_white", "mat_wall_cream_white"),
+        "grey": _pick(mats, "mat_wall_light_grey"),
+        "roof": _pick(mats, "mat_roof_concrete_grey"),
+        "concrete": _pick(mats, "mat_wall_cool_concrete", "mat_roof_concrete_grey"),
+        "iron": _pick(mats, "mat_metal_iron_black"),
+        "grate": _pick(mats, "mat_metal_iron_black"),
+        "frame": _pick(mats, "mat_pillar_white", "mat_wall_cream_white"),
+        "glass": _pick(mats, "mat_glass_dark_curtain", "mat_glass_block_c_blue"),
+        "yellow": _pick(mats, "mat_wall_hcmus_yellow"),
+        "blue": _pick(mats, "mat_metal_shed_blue"),
+        "panel": _pick(mats, "mat_glass_stair_blue", "mat_metal_shed_blue"),
+        "red": _pick(mats, "mat_sign_red_header"),
+        "boardwhite": _pick(mats, "mat_court_line_white", "mat_pillar_white"),
+        "net": _pick(mats, "mat_canopy_ribbed_white", "mat_pillar_white"),
+    }
+    _block_h(buildings["bldg_block_h_south"], col, P)
+    _west_wing(buildings["bldg_north_westwing"], col, P)
+    _block_k(buildings["bldg_north_eastwing_k"], col, P)
+    _blue_shed(col, P)
+    _hoop("CourtM_Hoop_South", 25.5, 183.3, 1.0, col, P["iron"], P["boardwhite"], P["red"], P["net"])
+    _hoop("CourtM_Hoop_North", 25.5, 230.7, -1.0, col, P["iron"], P["boardwhite"], P["red"], P["net"])

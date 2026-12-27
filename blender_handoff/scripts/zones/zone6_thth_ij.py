@@ -1,0 +1,508 @@
+#!/usr/bin/env python3
+"""Zone 6: THTH French Colonial Red-Roof, Block J (5F), Block I (3F), NW Canteen, SW Alley, Flagpole."""
+
+from __future__ import annotations
+
+import math
+
+import bmesh
+
+from lib_arch import (
+    add_balustrade_strip,
+    add_batched_boxes,
+    add_botanical_tree,
+    add_box,
+    add_classical_column,
+    add_curved_prism,
+    add_cylinder,
+    add_extruded_polygon,
+    add_pitched_roof_from_polygon,
+    add_polyline_fence,
+    add_stepped_stair_flight,
+    add_window_facade_strip,
+    link_mesh_obj,
+)
+
+
+def _pick(mats, *names):
+    for n in names:
+        if n in mats:
+            return mats[n]
+    return next(iter(mats.values()))
+
+
+class _Edge:
+    def __init__(self, p0, p1):
+        self.p0 = (float(p0[0]), float(p0[1]))
+        self.p1 = (float(p1[0]), float(p1[1]))
+        dx = self.p1[0] - self.p0[0]
+        dy = self.p1[1] - self.p0[1]
+        self.length = math.hypot(dx, dy)
+        self.ux = dx / self.length
+        self.uy = dy / self.length
+        self.nx = self.uy
+        self.ny = -self.ux
+        self.yaw = math.degrees(math.atan2(dy, dx))
+        self.nyaw = self.yaw - 90.0
+
+    def pt(self, t, n=0.0):
+        return (self.p0[0] + self.ux * t + self.nx * n, self.p0[1] + self.uy * t + self.ny * n)
+
+    def sub(self, t0, t1):
+        return _Edge(self.pt(t0), self.pt(t1))
+
+
+class _Batch:
+    def __init__(self):
+        self.groups = {}
+
+    def add(self, mat, box):
+        self.groups.setdefault(mat.name, (mat, []))[1].append(box)
+
+    def along(self, mat, e, t0, t1, n, z, sn, sz, rx=0.0):
+        x, y = e.pt((t0 + t1) * 0.5, n)
+        self.add(mat, ((x, y, z), (t1 - t0, sn, sz), (rx, 0.0, e.yaw)))
+
+    def perp(self, mat, e, t, n, z, len_n, wid_t, sz, ry=0.0):
+        x, y = e.pt(t, n)
+        self.add(mat, ((x, y, z), (len_n, wid_t, sz), (0.0, ry, e.nyaw)))
+
+    def post(self, mat, e, t, n, z0, z1, s):
+        x, y = e.pt(t, n)
+        self.add(mat, ((x, y, (z0 + z1) * 0.5), (s, s, z1 - z0), (0.0, 0.0, e.yaw)))
+
+    def flush(self, name, col):
+        for i, (mat, boxes) in enumerate(self.groups.values()):
+            add_batched_boxes(f"{name}_{i}_{mat.name}", boxes, col, mat)
+        self.groups = {}
+
+
+def _parapet(name, poly, z, col, mat, h=0.90, th=0.24):
+    pts = [list(p) for p in poly]
+    if pts[0] != pts[-1]:
+        pts.append(pts[0])
+    add_polyline_fence(f"{name}_Parapet", pts, h, th, col, mat, z_min=z)
+
+
+def _vertical_arch(name, e, t, n, z_spring, r_out, r_in, thick, col, mat, segs=14):
+    bm = bmesh.new()
+    outer = []
+    inner = []
+    for i in range(segs + 1):
+        a = math.pi * i / segs
+        outer.append((math.cos(a) * r_out, math.sin(a) * r_out))
+        inner.append((math.cos(a) * r_in, math.sin(a) * r_in))
+    cx, cy = e.pt(t, n)
+    nx, ny = e.nx, e.ny
+
+    def v(u, w, s):
+        return bm.verts.new((cx + e.ux * u + nx * s, cy + e.uy * u + ny * s, z_spring + w))
+
+    for i in range(segs):
+        quad_pts = [outer[i], outer[i + 1], inner[i + 1], inner[i]]
+        front = [v(p[0], p[1], thick * 0.5) for p in quad_pts]
+        back = [v(p[0], p[1], -thick * 0.5) for p in quad_pts]
+        bm.faces.new(front)
+        bm.faces.new(list(reversed(back)))
+        bm.faces.new((front[0], back[0], back[1], front[1]))
+        bm.faces.new((front[2], back[2], back[3], front[3]))
+        bm.faces.new((front[1], back[1], back[2], front[2]))
+        bm.faces.new((front[3], back[3], back[0], front[0]))
+    link_mesh_obj(name, bm, col, [mat])
+
+
+def _colonial_facade_shutters(name, e, floor_zs, col, P, bay_spacing=3.4, win_w=1.25, win_h=1.75):
+    add_window_facade_strip(
+        f"{name}_Win", e.p0, e.p1, floor_zs, win_h, win_w, bay_spacing, 0.85, 0.05, col, P["white"], P["glass"]
+    )
+    count = max(1, int((e.length - 0.8) / bay_spacing))
+    start_t = (e.length - (count - 1) * bay_spacing) * 0.5
+    b = _Batch()
+    for fz in floor_zs:
+        zc = fz + 0.85 + win_h * 0.5
+        for i in range(count):
+            t = start_t + i * bay_spacing
+            for side in (-1.0, 1.0):
+                st = t + side * (win_w * 0.5 + 0.28)
+                b.along(P["olive"], e, st - 0.24, st + 0.24, 0.11, zc, 0.07, win_h)
+            b.along(P["white"], e, t - win_w * 0.68, t + win_w * 0.68, 0.14, zc + win_h * 0.5 + 0.12, 0.20, 0.14)
+    b.flush(f"{name}_Shutters", col)
+
+
+def _colonial_veranda_and_eaves(name, e, col, P, floor_h=3.26, veranda_d=1.65):
+    b = _Batch()
+    n_cols = max(4, int(e.length / 3.4) + 1)
+    col_ts = [0.6 + (e.length - 1.2) * i / (n_cols - 1) for i in range(n_cols)]
+
+    for lvl in (0, 1, 2):
+        z0 = lvl * floor_h
+        if lvl > 0:
+            b.along(P["concrete"], e, 0.0, e.length, veranda_d * 0.5, z0 - 0.12, veranda_d, 0.24)
+            add_balustrade_strip(
+                f"{name}_Rail_L{lvl}",
+                e.pt(0.2, veranda_d - 0.12),
+                e.pt(e.length - 0.2, veranda_d - 0.12),
+                z0,
+                0.98,
+                1.15,
+                col,
+                P["white"],
+                x_braced=False,
+            )
+        else:
+            b.along(P["concrete"], e, 0.0, e.length, veranda_d * 0.5, 0.12, veranda_d, 0.24)
+
+        for ct in col_ts:
+            b.post(P["ochre"], e, ct, veranda_d - 0.16, z0 + (0.24 if lvl == 0 else 0.0), z0 + floor_h - 0.18, 0.28)
+            b.along(P["white"], e, ct - 0.20, ct + 0.20, veranda_d - 0.16, z0 + floor_h - 0.22, 0.36, 0.12)
+        b.along(P["ochre"], e, 0.0, e.length, veranda_d - 0.16, z0 + floor_h - 0.10, 0.30, 0.22)
+
+        eave_z = z0 + floor_h - 0.10
+        eave_proj = 1.15
+        b.along(P["red_tile"], e, -0.2, e.length + 0.2, veranda_d + eave_proj * 0.42, eave_z - 0.18, eave_proj, 0.12, rx=20.0)
+        b.along(P["white"], e, -0.2, e.length + 0.2, veranda_d + eave_proj * 0.90, eave_z - 0.38, 0.08, 0.14)
+        for ct in col_ts:
+            b.perp(P["iron"], e, ct, veranda_d + eave_proj * 0.42, eave_z - 0.56, 1.05, 0.06, 0.06, ry=-38.0)
+
+    b.flush(f"{name}_VerandaEaves", col)
+
+
+def _thth_colonial(spec_b, col, P):
+    poly = spec_b["polygonXY_m"]
+    z_eave = 9.8
+    z_ridge = 12.5
+    fh = z_eave / 3.0
+
+    add_extruded_polygon("THTH_Colonial_Mass", poly, 0.0, z_eave, col, P["ochre"], P["concrete"])
+    add_pitched_roof_from_polygon(
+        "THTH_Colonial_HipRoof", poly, z_eave, z_ridge, col, P["red_tile"], hip_inset_ratio=0.22, overhang_m=0.8
+    )
+
+    xs = [p[0] for p in poly]
+    ys = [p[1] for p in poly]
+    cx, cy = (min(xs) + max(xs)) * 0.5, (min(ys) + max(ys)) * 0.5
+    w, d = max(xs) - min(xs), max(ys) - min(ys)
+    ridge_len = max(1.0, (w + 1.6) - (d + 1.6) * 0.44)
+    add_box("THTH_Colonial_RidgeCap", (cx, cy), (ridge_len + 0.4, 0.34, 0.26), z_ridge - 0.06, col, P["red_tile"], rot_xyz_deg=(0.0, 0.0, -1.45))
+
+    south = _Edge((11.6, 236.72), (56.16, 235.6))
+    north = _Edge((56.4, 247.08), (11.83, 248.21))
+    west = _Edge((11.83, 248.21), (11.6, 236.72))
+    east = _Edge((56.16, 235.6), (56.4, 247.08))
+
+    floor_zs = [0.24, fh, fh * 2.0]
+    _colonial_veranda_and_eaves("THTH_Colonial_S", south, col, P, fh)
+    _colonial_veranda_and_eaves("THTH_Colonial_N", north, col, P, fh)
+    _colonial_facade_shutters("THTH_Colonial_S", south, floor_zs, col, P)
+    _colonial_facade_shutters("THTH_Colonial_N", north, floor_zs, col, P)
+    _colonial_facade_shutters("THTH_Colonial_W", west, floor_zs, col, P, bay_spacing=3.5, win_w=1.15, win_h=1.65)
+    _colonial_facade_shutters("THTH_Colonial_E", east, floor_zs, col, P, bay_spacing=3.5, win_w=1.15, win_h=1.65)
+
+    pt_t = south.length * 0.5
+    px, py = south.pt(pt_t, 2.35)
+    add_curved_prism("THTH_SouthPorch_Base", (px, py), 3.2, 2.1, 0.0, 0.32, 180.0, 360.0, 16, col, P["concrete"])
+    add_curved_prism("THTH_SouthPorch_Canopy", (px, py), 3.4, 2.25, 3.25, 3.55, 180.0, 360.0, 16, col, P["ochre"], P["red_tile"])
+    add_curved_prism("THTH_SouthPorch_TileCap", (px, py), 3.55, 2.35, 3.55, 4.15, 180.0, 360.0, 16, col, P["red_tile"])
+    for side in (-2.4, -1.1, 1.1, 2.4):
+        cx_p, cy_p = south.pt(pt_t + side, 3.55 if abs(side) < 1.5 else 2.85)
+        add_classical_column(f"THTH_SouthPorch_Col_{int(side * 10)}", (cx_p, cy_p), 0.16, 0.32, 3.25, col, P["white"], P["ochre"])
+    _vertical_arch("THTH_SouthPorch_Arch", south, pt_t, 3.45, 2.15, 1.35, 1.05, 0.34, col, P["ochre"])
+    add_stepped_stair_flight("THTH_SouthPorch_Steps", px, 3.0, py - 2.1, py - 3.1, 0.32, 0.0, 3, col, P["concrete"])
+
+    b_bench = _Batch()
+    for t in (5.0, 11.5, 18.0, 26.5, 33.0, 39.5):
+        b_bench.along(P["stone_bench"], north, t - 0.85, t + 0.85, 0.95, 0.52, 0.48, 0.08)
+        for leg in (-0.65, 0.65):
+            b_bench.along(P["stone_bench"], north, t + leg - 0.08, t + leg + 0.08, 0.95, 0.24, 0.42, 0.48)
+    b_bench.flush("THTH_NorthVeranda_StoneBenches", col)
+
+    tree_spec = spec_b.get("heritage_tree") or {}
+    tx, ty = tree_spec.get("center_xy", [34.0, 231.0])
+    add_cylinder("THTH_HeritageTree_Curb", (tx, ty), 1.85, 0.0, 0.42, 20, col, P["stone_bench"])
+    add_botanical_tree("THTH_HeritageTree", (tx, ty), 0.60, 5.2, 13.0, col, P["bark"], P["foliage"], seed=61)
+
+
+def _mobile_hoop(name, x, y_base, direction, col, P):
+    add_box(f"{name}_Base", (x, y_base), (1.1, 1.5, 0.45), 0.0, col, P["blue"], P["iron"])
+    add_cylinder(f"{name}_Pole", (x, y_base - direction * 0.2), 0.08, 0.45, 3.45, 10, col, P["iron"])
+    yb = y_base + direction * 1.05
+    yr = yb + direction * 0.40
+    b = _Batch()
+    b.add(P["iron"], ((x, y_base + direction * 0.42, 3.35), (0.08, 1.30, 0.08), (0.0, 0.0, 0.0)))
+    b.add(P["board_white"], ((x, yb, 3.40), (1.80, 0.06, 1.05), (0.0, 0.0, 0.0)))
+    b.add(P["red"], ((x, yb + direction * 0.035, 3.32), (0.58, 0.04, 0.44), (0.0, 0.0, 0.0)))
+    for i in range(14):
+        a = math.radians(i * (360.0 / 14.0))
+        b.add(P["red"], ((x + math.cos(a) * 0.22, yr + math.sin(a) * 0.22, 3.05), (0.11, 0.04, 0.04), (0.0, 0.0, math.degrees(a) + 90.0)))
+    b.flush(f"{name}_Head", col)
+    add_cylinder(f"{name}_Net", (x, yr), 0.21, 2.62, 3.04, 12, col, P["net"], top_radius=0.11)
+
+
+def _wall_hoop(name, x, y_wall, direction, col, P):
+    yb = y_wall + direction * 0.95
+    yr = yb + direction * 0.40
+    b = _Batch()
+    for sx in (-0.55, 0.55):
+        b.add(P["iron"], ((x + sx, y_wall + direction * 0.48, 3.55), (0.07, 0.96, 0.07), (0.0, 0.0, 0.0)))
+        b.add(P["iron"], ((x + sx, y_wall + direction * 0.48, 3.15), (0.06, 1.02, 0.06), (direction * 22.0, 0.0, 0.0)))
+    b.add(P["board_white"], ((x, yb, 3.45), (1.80, 0.07, 1.05), (0.0, 0.0, 0.0)))
+    b.add(P["red"], ((x, yb + direction * 0.04, 3.36), (0.58, 0.04, 0.44), (0.0, 0.0, 0.0)))
+    for i in range(14):
+        a = math.radians(i * (360.0 / 14.0))
+        b.add(P["red"], ((x + math.cos(a) * 0.22, yr + math.sin(a) * 0.22, 3.05), (0.11, 0.04, 0.04), (0.0, 0.0, math.degrees(a) + 90.0)))
+    b.flush(f"{name}_Assembly", col)
+    add_cylinder(f"{name}_Net", (x, yr), 0.21, 2.62, 3.04, 12, col, P["net"], top_radius=0.11)
+
+
+def _block_j(spec_b, col, P):
+    poly = spec_b["polygonXY_m"]
+    h = float(spec_b["height_m"])
+    g_h = float(spec_b.get("ground_floor_h_m", 3.8))
+    ufh = (h - g_h) / 4.0
+    zs_up = [g_h + i * ufh for i in range(4)]
+    zs_all = [0.0] + zs_up
+
+    add_extruded_polygon("BlockJ_Mass", poly, 0.0, h, col, P["offwhite"], P["roof"])
+    _parapet("BlockJ", poly, h, col, P["offwhite"], h=0.95, th=0.26)
+
+    east = _Edge((7.9, 234.77), (8.29, 272.9))
+    west = _Edge((-2.75, 273.07), (-3.16, 234.94))
+
+    add_window_facade_strip("BlockJ_W_Win", west.p0, west.p1, zs_all, 1.45, 1.75, 3.2, 0.95, 0.05, col, P["white"], P["glass"])
+
+    south_wing = east.sub(0.5, 15.6)
+    north_wing = east.sub(22.6, east.length - 0.5)
+    b = _Batch()
+    for tag, wing in (("S", south_wing), ("N", north_wing)):
+        add_window_facade_strip(f"BlockJ_E_{tag}_Win", wing.p0, wing.p1, zs_all, 1.50, 1.70, 3.1, 0.95, 0.05, col, P["white"], P["glass"])
+        for z in zs_up:
+            b.along(P["concrete"], wing, 0.0, wing.length, 0.85, z - 0.12, 1.70, 0.24)
+            b.along(P["offwhite"], wing, 0.0, wing.length, 1.62, z + 0.38, 0.18, 0.76)
+            for rz in (z + 0.88, z + 1.02, z + 1.16):
+                b.along(P["iron"], wing, 0.08, wing.length - 0.08, 1.62, rz, 0.05, 0.04)
+            n_cols = max(3, int(wing.length / 3.8) + 1)
+            for i in range(n_cols):
+                t = wing.length * i / (n_cols - 1)
+                b.post(P["offwhite"], wing, t, 1.60, z, z + ufh - 0.18, 0.24)
+            for blade in range(6):
+                bz = z + ufh * 0.50 + blade * 0.27
+                b.along(P["louver"], wing, 0.12, wing.length - 0.12, 1.66, bz, 0.22, 0.06, rx=22.0)
+    b.flush("BlockJ_EastCorridors_Louvers", col)
+
+    core = spec_b.get("east_stair_core", {"center_xy": [9.0, 253.9], "size_xyz": [2.6, 6.4, 18.8]})
+    cx, cy = core["center_xy"]
+    cw, cd, ch = core["size_xyz"]
+    add_box("BlockJ_StairCore_Main", (cx, cy), (cw, cd, ch + 1.6), 0.0, col, P["offwhite"], P["roof"])
+
+    for idx, z_bal in enumerate((zs_up[1], zs_up[2]), start=2):
+        add_curved_prism(f"BlockJ_StairCore_CurvedBal_L{idx}", (cx + cw * 0.45, cy), 1.45, 2.6, z_bal - 0.14, z_bal + 0.06, -90.0, 90.0, 14, col, P["white"])
+        add_curved_prism(f"BlockJ_StairCore_CurvedRail_L{idx}", (cx + cw * 0.45, cy), 1.42, 2.55, z_bal + 0.06, z_bal + 1.05, -88.0, 88.0, 14, col, P["offwhite"])
+
+    z_l4 = zs_up[3]
+    add_box("BlockJ_StairCore_L4_GlassBlock", (cx + cw * 0.5 + 0.04, cy), (0.14, 4.2, 2.2), z_l4 + 0.8, col, P["glass_blue"])
+    bg = _Batch()
+    for iy in range(-3, 4):
+        bg.add(P["white"], ((cx + cw * 0.5 + 0.11, cy + iy * 0.6, z_l4 + 1.9), (0.06, 0.06, 2.25), (0.0, 0.0, 0.0)))
+    for iz in range(5):
+        bg.add(P["white"], ((cx + cw * 0.5 + 0.11, cy, z_l4 + 0.8 + iz * 0.55), (0.06, 4.25, 0.06), (0.0, 0.0, 0.0)))
+    # 3D letter 'J' on East stair core crown
+    jx = cx + cw * 0.5 + 0.14
+    jz = ch + 0.65
+    bg.add(P["red"], ((jx, cy + 0.25, jz + 0.10), (0.12, 0.22, 1.15), (0.0, 0.0, 0.0)))
+    bg.add(P["red"], ((jx, cy + 0.05, jz + 0.62), (0.12, 0.72, 0.20), (0.0, 0.0, 0.0)))
+    bg.add(P["red"], ((jx, cy - 0.05, jz - 0.42), (0.12, 0.65, 0.20), (0.0, 0.0, 0.0)))
+    bg.add(P["red"], ((jx, cy - 0.30, jz - 0.24), (0.12, 0.20, 0.38), (0.0, 0.0, 0.0)))
+    # Dark folding iron accordion gate at ground floor stair core entrance
+    for ig in range(11):
+        gy = cy - 1.55 + ig * 0.31
+        bg.add(P["iron"], ((cx + cw * 0.5 + 0.06, gy, 0.75 + 1.25), (0.07, 0.06, 2.50), (0.0, 0.0, 0.0)))
+    bg.add(P["iron"], ((cx + cw * 0.5 + 0.06, cy, 0.75 + 2.48), (0.09, 3.25, 0.08), (0.0, 0.0, 0.0)))
+    bg.flush("BlockJ_StairCore_L4_Mullions_Sign_Gate", col)
+
+    add_box("BlockJ_LobbyPorch_Slab", (cx + cw * 0.5 + 0.9, cy), (1.8, 6.2, 0.75), 0.0, col, P["white"])
+    add_box("BlockJ_LobbyPorch_Canopy", (cx + cw * 0.5 + 1.1, cy), (2.2, 6.6, 0.24), 3.45, col, P["offwhite"], P["roof"])
+    add_box("BlockJ_RedLED_MarqueeHousing", (cx + cw * 0.5 + 2.20, cy), (0.14, 5.0, 0.46), 3.34, col, P["iron"])
+    add_box("BlockJ_RedLED_Marquee", (cx + cw * 0.5 + 2.26, cy), (0.06, 4.7, 0.26), 3.44, col, P["red"])
+
+    step_x0 = cx + cw * 0.5 + 1.8
+    step_x1 = step_x0 + 1.5
+    b_steps = _Batch()
+    for i in range(5):
+        frac = (i + 1) / 5.0
+        sx = step_x0 + (step_x1 - step_x0) * (1.0 - frac + 0.1)
+        sh = 0.75 * frac
+        b_steps.add(P["white"], ((sx, cy, sh * 0.5), ((step_x1 - step_x0) / 5.0 + 0.04, 3.8, sh), (0.0, 0.0, 0.0)))
+    b_steps.flush("BlockJ_Entry_5Steps", col)
+
+    for sy in (cy - 2.95, cy + 2.95):
+        add_balustrade_strip(
+            f"BlockJ_PorchRail_{'S' if sy < cy else 'N'}",
+            (cx + cw * 0.5 + 0.05, sy),
+            (cx + cw * 0.5 + 1.75, sy),
+            0.75,
+            0.95,
+            0.45,
+            col,
+            P["white"],
+        )
+
+    dx, dy, dz = cx + cw * 0.5 + 1.05, cy + 2.25, 0.75
+    b_drum = _Batch()
+    for s in (-1.0, 1.0):
+        b_drum.add(P["bark"], ((dx, dy + s * 0.32, dz + 0.42), (0.08, 0.08, 0.92), (0.0, 26.0, 0.0)))
+        b_drum.add(P["bark"], ((dx, dy + s * 0.32, dz + 0.42), (0.08, 0.08, 0.92), (0.0, -26.0, 0.0)))
+    b_drum.add(P["bark"], ((dx, dy, dz + 0.28), (0.48, 0.68, 0.07), (0.0, 0.0, 0.0)))
+    b_drum.flush("BlockJ_SchoolDrum_Stand", col)
+
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=18, radius1=0.36, radius2=0.36, depth=0.78)
+    from mathutils import Euler
+    bmesh.ops.transform(bm, matrix=Euler((math.radians(90.0), 0.0, 0.0), "XYZ").to_matrix().to_4x4(), verts=bm.verts)
+    bmesh.ops.translate(bm, vec=(dx, dy, dz + 0.95), verts=bm.verts)
+    for f in bm.faces:
+        if abs(f.normal.y) > 0.75:
+            f.material_index = 1
+    link_mesh_obj("BlockJ_RedSchoolDrum", bm, col, [P["red"], P["cream"]])
+
+
+def _block_i(spec_b, col, P):
+    poly = spec_b["polygonXY_m"]
+    h = float(spec_b["height_m"])
+    g_h = float(spec_b.get("ground_floor_h_m", 3.8))
+    ufh = (h - g_h) / 2.0
+    zs_up = [g_h, g_h + ufh]
+    zs_all = [0.0] + zs_up
+
+    add_extruded_polygon("BlockI_Mass", poly, 0.0, h, col, P["block_i"], P["roof"])
+    _parapet("BlockI", poly, h, col, P["block_i"], h=0.85, th=0.24)
+
+    south = _Edge((10.37, 263.42), (61.32, 262.81))
+    north = _Edge((61.4, 273.82), (14.96, 274.37))
+
+    add_window_facade_strip("BlockI_S_Win", south.p0, south.p1, zs_all, 1.50, 1.75, 3.2, 0.95, 0.05, col, P["white"], P["glass"])
+    add_window_facade_strip("BlockI_N_Win", north.p0, north.p1, zs_all, 1.35, 1.60, 3.5, 1.00, 0.05, col, P["white"], P["glass"])
+
+    cor_d = 1.75
+    b = _Batch()
+    for lvl, z in enumerate(zs_up, start=1):
+        b.along(P["concrete"], south, 0.0, south.length, cor_d * 0.5, z - 0.12, cor_d, 0.24)
+        n_cols = max(6, int(south.length / 4.2) + 1)
+        for i in range(n_cols):
+            t = south.length * i / (n_cols - 1)
+            b.post(P["block_i"], south, t, cor_d - 0.14, z, z + ufh - 0.18, 0.24)
+        b.along(P["block_i"], south, 0.0, south.length, cor_d - 0.14, z + ufh - 0.12, 0.26, 0.22)
+        add_balustrade_strip(
+            f"BlockI_S_XRail_L{lvl}",
+            south.pt(0.2, cor_d - 0.12),
+            south.pt(south.length - 0.2, cor_d - 0.12),
+            z,
+            1.05,
+            1.45,
+            col,
+            P["iron"],
+            x_braced=True,
+        )
+    b.along(P["blue"], south, 5.5, 6.7, 0.10, g_h + 2.35, 0.06, 0.36)
+    b.flush("BlockI_SouthCorridors", col)
+
+    bp = _Batch()
+    for t in (8.0, 15.0, 22.0, 31.0, 39.0, 46.0):
+        bp.along(P["brick"], south, t - 1.3, t + 1.3, 0.65, 0.30, 0.80, 0.60)
+        bp.along(P["foliage"], south, t - 1.1, t + 1.1, 0.65, 0.72, 0.62, 0.42)
+    for t in (11.5, 18.5, 26.5, 35.0, 42.5):
+        bp.along(P["bark"], south, t - 0.85, t + 0.85, 1.55, 0.46, 0.44, 0.07)
+        bp.along(P["bark"], south, t - 0.85, t + 0.85, 1.32, 0.76, 0.07, 0.36)
+        for leg in (-0.70, 0.70):
+            bp.along(P["iron"], south, t + leg - 0.04, t + leg + 0.04, 1.55, 0.23, 0.42, 0.46)
+    bp.flush("BlockI_Ground_Planters_Benches", col)
+
+    wx, wy = south.pt(23.6, cor_d)
+    _wall_hoop("BlockI_WallMountedHoop", wx, wy, -1.0, col, P)
+
+
+def _nw_canteen(col, P):
+    cx, cy = 12.0, 260.4
+    w, d, h_wall = 5.4, 4.2, 3.0
+    x0, x1 = cx - w * 0.5, cx + w * 0.5
+    y0, y1 = cy - d * 0.5, cy + d * 0.5
+    poly = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
+    add_extruded_polygon("THTH_NWCanteen_Body", poly, 0.0, h_wall, col, P["ochre"], P["concrete"])
+    add_pitched_roof_from_polygon("THTH_NWCanteen_RedRoof", poly, h_wall, 4.15, col, P["red_tile"], hip_inset_ratio=0.18, overhang_m=0.45)
+
+    b = _Batch()
+    b.add(P["red"], ((cx, y0 - 0.08, h_wall - 0.28), (3.6, 0.08, 0.46), (0.0, 0.0, 0.0)))
+    b.add(P["white"], ((cx, y0 - 0.15, 0.95), (3.4, 0.55, 0.95), (0.0, 0.0, 0.0)))
+    b.add(P["glass"], ((cx, y0 - 0.04, 1.85), (3.2, 0.06, 1.05), (0.0, 0.0, 0.0)))
+    b.flush("THTH_NWCanteen_Counter_Sign", col)
+
+    for idx, (ux, uy) in enumerate(((16.2, 260.4), (16.2, 257.6), (12.8, 256.8)), start=1):
+        add_cylinder(f"THTH_Canteen_UmbrellaPole_{idx}", (ux, uy), 0.04, 0.0, 2.35, 8, col, P["iron"])
+        add_cylinder(f"THTH_Canteen_UmbrellaCanopyRed_{idx}", (ux, uy), 1.25, 2.15, 2.52, 8, col, P["red"], top_radius=0.06)
+        add_cylinder(f"THTH_Canteen_UmbrellaCanopyWhite_{idx}", (ux, uy), 1.15, 2.14, 2.48, 4, col, P["white"], top_radius=0.06)
+        add_box(f"THTH_Canteen_Table_{idx}", (ux, uy), (1.05, 0.72, 0.72), 0.0, col, P["blue"])
+        bs = _Batch()
+        for sx in (-0.72, 0.72):
+            bs.add(P["blue"], ((ux + sx, uy, 0.23), (0.34, 0.34, 0.46), (0.0, 0.0, 0.0)))
+        bs.flush(f"THTH_Canteen_Stools_{idx}", col)
+
+
+def _sw_covered_alley(col, P):
+    cx, cy = 9.95, 241.8
+    w, length, h = 2.4, 13.0, 3.2
+    add_box("THTH_SWAlley_Canopy", (cx, cy), (w, length, 0.14), h, col, P["canopy"], rot_xyz_deg=(0.0, 4.0, 0.0))
+    b = _Batch()
+    for i in range(6):
+        y = cy - length * 0.5 + 0.4 + (length - 0.8) * i / 5.0
+        b.add(P["iron"], ((cx - w * 0.44, y, h * 0.5), (0.09, 0.09, h), (0.0, 0.0, 0.0)))
+        b.add(P["iron"], ((cx + w * 0.44, y, h * 0.5), (0.09, 0.09, h), (0.0, 0.0, 0.0)))
+        b.add(P["iron"], ((cx, y, h - 0.08), (w - 0.1, 0.08, 0.08), (0.0, 0.0, 0.0)))
+    b.add(P["iron"], ((cx - w * 0.44, cy, h - 0.08), (0.08, length, 0.08), (0.0, 0.0, 0.0)))
+    b.add(P["iron"], ((cx + w * 0.44, cy, h - 0.08), (0.08, length, 0.08), (0.0, 0.0, 0.0)))
+    b.flush("THTH_SWAlley_SteelFrame", col)
+
+
+def _flagpole(col, P):
+    fx, fy = 34.0, 255.5
+    add_box("THTH_Flagpole_PedestalBase", (fx, fy), (1.5, 1.5, 0.42), 0.0, col, P["stone_bench"])
+    add_box("THTH_Flagpole_PedestalUpper", (fx, fy), (0.95, 0.95, 0.38), 0.42, col, P["white"])
+    add_cylinder("THTH_Flagpole_Mast", (fx, fy), 0.075, 0.80, 10.0, 12, col, P["white"], top_radius=0.04)
+    add_cylinder("THTH_Flagpole_Finial", (fx, fy), 0.09, 10.0, 10.18, 10, col, P["gold"], top_radius=0.02)
+    add_box("THTH_Flagpole_RedFlag", (fx + 0.95, fy), (1.85, 0.05, 1.22), 8.65, col, P["red"])
+    add_box("THTH_Flagpole_GoldStar", (fx + 0.95, fy), (0.38, 0.07, 0.38), 9.07, col, P["gold"], rot_xyz_deg=(0.0, 45.0, 0.0))
+
+
+def build(spec, buildings, cols, mats):
+    col = cols["06_Zone6_THTH_BlockI_J"]
+    P = {
+        "ochre": _pick(mats, "mat_wall_colonial_ochre", "mat_wall_hcmus_yellow"),
+        "red_tile": _pick(mats, "mat_roof_colonial_red_tile", "mat_roof_terracotta_tile"),
+        "olive": _pick(mats, "mat_wood_olive_shutter", "mat_roof_steel_green"),
+        "offwhite": _pick(mats, "mat_wall_warm_cream", "mat_wall_block_i_cream", "mat_wall_light_grey"),
+        "white": _pick(mats, "mat_pillar_white", "mat_wall_cream_white"),
+        "cream": _pick(mats, "mat_wall_cream_white", "mat_wall_block_i_cream"),
+        "block_i": _pick(mats, "mat_wall_block_i_cream", "mat_wall_warm_cream"),
+        "roof": _pick(mats, "mat_roof_concrete_grey"),
+        "concrete": _pick(mats, "mat_wall_cool_concrete", "mat_roof_concrete_grey"),
+        "louver": _pick(mats, "mat_wall_louver_charcoal", "mat_roof_concrete_grey"),
+        "iron": _pick(mats, "mat_metal_iron_black"),
+        "glass": _pick(mats, "mat_glass_dark_curtain", "mat_glass_block_c_blue"),
+        "glass_blue": _pick(mats, "mat_glass_stair_blue", "mat_glass_block_c_blue"),
+        "red": _pick(mats, "mat_sign_red_header", "mat_stairs_red_runner"),
+        "blue": _pick(mats, "mat_bleacher_blue", "mat_metal_shed_blue"),
+        "brick": _pick(mats, "mat_wall_terracotta_canteen", "mat_wall_terracotta"),
+        "bark": _pick(mats, "mat_bark_trunk"),
+        "foliage": _pick(mats, "mat_foliage_canopy"),
+        "stone_bench": _pick(mats, "mat_stone_bench", "mat_pillar_white"),
+        "gold": _pick(mats, "mat_gold_frieze", "mat_wall_hcmus_yellow"),
+        "canopy": _pick(mats, "mat_canopy_ribbed_white", "mat_pillar_white"),
+        "board_white": _pick(mats, "mat_court_line_white", "mat_pillar_white"),
+        "net": _pick(mats, "mat_canopy_ribbed_white", "mat_pillar_white"),
+    }
+
+    _thth_colonial(buildings["bldg_thth_colonial_mid"], col, P)
+    _block_j(buildings["bldg_block_j_thth"], col, P)
+    _block_i(buildings["bldg_block_i"], col, P)
+    _mobile_hoop("THTH_Colonial_MobileHoop", 34.0, 250.2, 1.0, col, P)
+    _nw_canteen(col, P)
+    _sw_covered_alley(col, P)
+    _flagpole(col, P)
