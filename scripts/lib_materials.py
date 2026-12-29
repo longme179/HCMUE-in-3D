@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Procedural PBR texture generator, Vietnamese signage atlas, and Blender 5.2 material/lighting setup."""
+"""Photo-scanned CC0 PBR material loader, Vietnamese signage atlas, and Saigon lighting setup."""
 
 from __future__ import annotations
 
@@ -13,18 +13,57 @@ from mathutils import Euler
 from PIL import Image, ImageDraw, ImageFont
 
 TEXTURES_DIR = Path(__file__).resolve().parents[1] / "models" / "textures"
+PBR_DIR = TEXTURES_DIR / "pbr"
 
 FONT_SANS_CANDIDATES = [
     "/usr/share/fonts/dejavu-sans-fonts/DejaVuSans-Bold.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
     "/usr/share/fonts/gnu-free/FreeSansBold.ttf",
+    "/usr/share/fonts/truetype/freefont/FreeSansBold.ttf",
     "/usr/share/fonts/liberation-sans-fonts/LiberationSans-Bold.ttf",
+    "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
     "/usr/share/fonts/noto/NotoSans-Bold.ttf",
 ]
 FONT_SERIF_CANDIDATES = [
     "/usr/share/fonts/gnu-free/FreeSerifBold.ttf",
+    "/usr/share/fonts/truetype/freefont/FreeSerifBold.ttf",
     "/usr/share/fonts/dejavu-serif-fonts/DejaVuSerif-Bold.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf",
     "/usr/share/fonts/dejavu-sans-fonts/DejaVuSans-Bold.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
 ]
+
+PBR_SET_NAMES = (
+    "plaster_stucco",
+    "concrete_weathered",
+    "asphalt_road",
+    "terrazzo_paver",
+    "granite_marble",
+    "clay_roof_tiles",
+    "slate_roof",
+    "corrugated_metal",
+    "terracotta_brick",
+    "wood_planks",
+    "tree_bark_smooth",
+    "tree_bark_rough",
+    "foliage_grass",
+)
+
+PBR_TUNING: dict[str, dict[str, float]] = {
+    "plaster_stucco": {"sat": 0.35, "val": 1.18, "mix": 0.72, "nor": 0.42, "r_spread": 0.14, "weather": 0.34},
+    "concrete_weathered": {"sat": 0.25, "val": 1.65, "mix": 0.56, "nor": 0.55, "r_spread": 0.16, "weather": 0.36},
+    "asphalt_road": {"sat": 0.35, "val": 1.35, "mix": 0.72, "nor": 0.65, "r_spread": 0.16, "weather": 0.32},
+    "terrazzo_paver": {"sat": 0.35, "val": 1.25, "mix": 0.68, "nor": 0.50, "r_spread": 0.15, "weather": 0.26},
+    "granite_marble": {"sat": 0.25, "val": 1.75, "mix": 0.52, "nor": 0.45, "r_spread": 0.18, "weather": 0.18},
+    "clay_roof_tiles": {"sat": 0.90, "val": 1.45, "mix": 0.70, "nor": 0.80, "r_spread": 0.16, "weather": 0.28},
+    "slate_roof": {"sat": 0.45, "val": 1.55, "mix": 0.68, "nor": 0.78, "r_spread": 0.18, "weather": 0.26},
+    "corrugated_metal": {"sat": 0.30, "val": 1.22, "mix": 0.68, "nor": 0.68, "r_spread": 0.18, "weather": 0.20},
+    "terracotta_brick": {"sat": 0.80, "val": 1.42, "mix": 0.68, "nor": 0.75, "r_spread": 0.15, "weather": 0.30},
+    "wood_planks": {"sat": 0.65, "val": 1.32, "mix": 0.70, "nor": 0.62, "r_spread": 0.16, "weather": 0.22},
+    "tree_bark_smooth": {"sat": 0.75, "val": 1.50, "mix": 0.74, "nor": 0.82, "r_spread": 0.14, "weather": 0.25},
+    "tree_bark_rough": {"sat": 0.75, "val": 1.50, "mix": 0.74, "nor": 0.85, "r_spread": 0.14, "weather": 0.25},
+    "foliage_grass": {"sat": 0.85, "val": 1.35, "mix": 0.72, "nor": 0.65, "r_spread": 0.15, "weather": 0.18},
+}
 
 
 def _pick_font_path(candidates: list[str]) -> str:
@@ -39,7 +78,14 @@ def _load_font(size: int, serif: bool = False) -> ImageFont.FreeTypeFont:
     return ImageFont.truetype(path, size)
 
 
-def _fit_font(draw: ImageDraw.ImageDraw, text: str, max_w: int, start_size: int, min_size: int = 12, serif: bool = False) -> ImageFont.FreeTypeFont:
+def _fit_font(
+    draw: ImageDraw.ImageDraw,
+    text: str,
+    max_w: int,
+    start_size: int,
+    min_size: int = 12,
+    serif: bool = False,
+) -> ImageFont.FreeTypeFont:
     size = start_size
     while size >= min_size:
         font = _load_font(size, serif=serif)
@@ -50,158 +96,123 @@ def _fit_font(draw: ImageDraw.ImageDraw, text: str, max_w: int, start_size: int,
     return _load_font(min_size, serif=serif)
 
 
-def _tileable_fbm(rng: np.random.Generator, size: int, sigmas: list[tuple[float, float]]) -> np.ndarray:
-    acc = np.zeros((size, size), dtype=np.float32)
-    freqs = np.fft.fftfreq(size)
-    fy, fx = np.meshgrid(freqs, freqs, indexing="ij")
-    r2 = fx * fx + fy * fy
-    for sigma, weight in sigmas:
-        white = rng.standard_normal((size, size)).astype(np.float32)
-        spectrum = np.fft.fft2(white)
-        filt = np.exp(-2.0 * (math.pi ** 2) * r2 * (sigma ** 2))
-        layer = np.fft.ifft2(spectrum * filt).real
-        std = float(np.std(layer)) or 1.0
-        acc += (layer / std) * weight
-    acc -= float(np.min(acc))
-    hi = float(np.max(acc)) or 1.0
-    return acc / hi
+def _generate_interior_room_atlas(rng: np.random.Generator, path: Path) -> Path:
+    sz = 1024
+    grid = 4
+    cell = sz // grid
+    img = Image.new("RGB", (sz, sz), (28, 34, 38))
+    draw = ImageDraw.Draw(img)
 
+    wall_palettes = [
+        (178, 174, 162),
+        (156, 168, 164),
+        (184, 172, 150),
+        (142, 152, 158),
+    ]
+    light_colors = [
+        (248, 250, 240),
+        (255, 240, 206),
+        (224, 242, 255),
+    ]
 
-def _save_png(arr: np.ndarray, path: Path, mode: str = "RGB") -> Path:
-    img = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), mode=mode)
-    img.save(path, format="PNG", optimize=True)
+    for row in range(grid):
+        for col in range(grid):
+            x0, y0 = col * cell, row * cell
+            x1, y1 = x0 + cell, y0 + cell
+            lit = rng.random() > 0.28
+            dim = float(rng.uniform(0.68, 1.0)) if lit else float(rng.uniform(0.28, 0.46))
+            base_w = wall_palettes[(row * grid + col) % len(wall_palettes)]
+
+            ceil_h = int(cell * 0.22)
+            floor_y = y0 + int(cell * 0.78)
+            ceil_col = tuple(int(c * dim * 0.85) for c in (195, 198, 202))
+            wall_col = tuple(int(c * dim) for c in base_w)
+            floor_col = tuple(int(c * dim * 0.65) for c in (98, 94, 88))
+
+            draw.rectangle([x0, y0, x1, y0 + ceil_h], fill=ceil_col)
+            draw.rectangle([x0, y0 + ceil_h, x1, floor_y], fill=wall_col)
+            draw.rectangle([x0, floor_y, x1, y1], fill=floor_col)
+
+            for gx in range(x0 + 32, x1, 48):
+                draw.line([(gx, y0), (gx, y0 + ceil_h)], fill=tuple(int(c * 0.82) for c in ceil_col), width=1)
+
+            if lit:
+                lc = light_colors[(row + col) % len(light_colors)]
+                for lx0, lx1 in ((x0 + 28, x0 + cell // 2 - 12), (x0 + cell // 2 + 12, x1 - 28)):
+                    draw.rectangle([lx0, y0 + 14, lx1, y0 + 26], fill=lc)
+                    glow = tuple(min(255, int(c * 0.85)) for c in lc)
+                    draw.rectangle([lx0 - 4, y0 + 26, lx1 + 4, y0 + 32], fill=glow)
+
+            room_kind = (row * 3 + col) % 3
+            if room_kind == 0:
+                bx0, by0 = x0 + 36, y0 + ceil_h + 18
+                bx1, by1 = x1 - 36, y0 + ceil_h + 74
+                board_col = tuple(int(c * dim) for c in (42, 76, 58))
+                frame_col = tuple(int(c * dim) for c in (122, 86, 52))
+                draw.rectangle([bx0, by0, bx1, by1], fill=board_col, outline=frame_col, width=3)
+            elif room_kind == 1:
+                shelf_col = tuple(int(c * dim) for c in (96, 68, 44))
+                sx0, sy0 = x0 + 20, y0 + ceil_h + 14
+                sx1, sy1 = x0 + int(cell * 0.52), floor_y - 4
+                draw.rectangle([sx0, sy0, sx1, sy1], fill=shelf_col)
+                book_cols = [(146, 52, 46), (48, 84, 132), (176, 146, 64), (54, 112, 74), (192, 186, 174)]
+                for sy in range(sy0 + 16, sy1 - 8, 22):
+                    draw.rectangle([sx0 + 3, sy, sx1 - 3, sy + 4], fill=tuple(int(c * 0.7) for c in shelf_col))
+                    bx = sx0 + 6
+                    while bx < sx1 - 12:
+                        bw = int(rng.integers(6, 14))
+                        bc = tuple(int(c * dim) for c in book_cols[int(rng.integers(0, len(book_cols)))])
+                        draw.rectangle([bx, sy - 14, min(bx + bw, sx1 - 5), sy], fill=bc)
+                        bx += bw + 2
+            else:
+                cab_col = tuple(int(c * dim) for c in (118, 124, 130))
+                draw.rectangle([x1 - 76, y0 + ceil_h + 26, x1 - 22, floor_y - 2], fill=cab_col, outline=(52, 56, 62), width=2)
+                for dy in range(y0 + ceil_h + 48, floor_y - 10, 26):
+                    draw.line([(x1 - 74, dy), (x1 - 24, dy)], fill=(64, 68, 74), width=2)
+
+            desk_col = tuple(int(c * dim) for c in (128, 84, 48))
+            leg_col = tuple(int(c * dim) for c in (42, 46, 52))
+            for dk in range(2):
+                dx0 = x0 + 22 + dk * 112
+                dx1 = min(dx0 + 92, x1 - 18)
+                dy_top = floor_y - 18
+                draw.rectangle([dx0, dy_top, dx1, dy_top + 9], fill=desk_col)
+                draw.rectangle([dx0 + 6, dy_top + 9, dx0 + 12, y1 - 8], fill=leg_col)
+                draw.rectangle([dx1 - 12, dy_top + 9, dx1 - 6, y1 - 8], fill=leg_col)
+
+            blind_side = (row + col) % 3
+            blind_col = tuple(int(c * (0.72 + 0.25 * dim)) for c in (212, 214, 206))
+            blind_shadow = tuple(int(c * 0.78) for c in blind_col)
+            if blind_side == 0:
+                bw = int(cell * rng.uniform(0.22, 0.42))
+                for bx in range(x0, x0 + bw, 9):
+                    draw.rectangle([bx, y0, bx + 6, y1], fill=blind_col)
+                    draw.rectangle([bx + 6, y0, bx + 9, y1], fill=blind_shadow)
+            elif blind_side == 1:
+                bw = int(cell * rng.uniform(0.20, 0.38))
+                for bx in range(x1 - bw, x1, 9):
+                    draw.rectangle([bx, y0, bx + 6, y1], fill=blind_col)
+                    draw.rectangle([bx + 6, y0, bx + 9, y1], fill=blind_shadow)
+            else:
+                bh = int(cell * rng.uniform(0.24, 0.44))
+                for by in range(y0, y0 + bh, 8):
+                    draw.rectangle([x0, by, x1, by + 5], fill=blind_col)
+                    draw.rectangle([x0, by + 5, x1, by + 8], fill=blind_shadow)
+
+            draw.rectangle([x0, y0, x1 - 1, y1 - 1], outline=(24, 30, 34), width=5)
+
+    arr = np.asarray(img, dtype=np.float32)
+    yy, xx = np.meshgrid(np.linspace(0.0, 1.0, cell), np.linspace(0.0, 1.0, cell), indexing="ij")
+    vig = 0.76 + 0.24 * np.sin(math.pi * xx) * np.sin(math.pi * yy)
+    vig_full = np.tile(vig, (grid, grid))[..., None]
+    arr = np.clip(arr * vig_full, 0, 255).astype(np.uint8)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(arr, mode="RGB").save(path, format="JPEG", quality=85, optimize=True)
     return path
 
 
-def _save_gray(norm: np.ndarray, path: Path) -> Path:
-    return _save_png(norm * 255.0, path, mode="L")
-
-
-def _tint_rgb(base_rgb: tuple[float, float, float], mod: np.ndarray, strength: float = 0.22) -> np.ndarray:
-    centered = (mod - 0.5) * 2.0 * strength
-    out = np.empty((*mod.shape, 3), dtype=np.float32)
-    for c in range(3):
-        out[..., c] = np.clip(base_rgb[c] * (1.0 + centered), 0.0, 1.0) * 255.0
-    return out
-
-
-def _generate_surface_textures(rng: np.random.Generator, out_dir: Path) -> dict[str, Path]:
+def _generate_breeze_block(path: Path) -> Path:
     sz = 512
-    paths: dict[str, Path] = {}
-    yy, xx = np.meshgrid(np.linspace(0.0, 1.0, sz, endpoint=False), np.linspace(0.0, 1.0, sz, endpoint=False), indexing="ij")
-
-    stucco = _tileable_fbm(rng, sz, [(14.0, 0.45), (5.0, 0.35), (1.8, 0.20)])
-    paths["stucco_plaster"] = _save_png(_tint_rgb((0.96, 0.96, 0.95), stucco, 0.08), out_dir / "stucco_plaster.png")
-    paths["stucco_bump"] = _save_gray(stucco, out_dir / "stucco_bump.png")
-
-    rows = 16
-    cols = 8
-    ry = yy * rows
-    row_idx = np.floor(ry).astype(np.int32)
-    fy = ry - row_idx
-    rx = (xx * cols + (row_idx % 2) * 0.5) % cols
-    col_idx = np.floor(rx).astype(np.int32)
-    fx = rx - col_idx
-    mortar = ((fy < 0.08) | (fy > 0.95) | (fx < 0.04) | (fx > 0.97)).astype(np.float32)
-    brick_hash = rng.uniform(0.84, 1.08, size=(rows, cols)).astype(np.float32)
-    brick_var = brick_hash[row_idx % rows, col_idx % cols]
-    fine = _tileable_fbm(rng, sz, [(3.5, 0.6), (1.2, 0.4)])
-    brick_h = np.clip((1.0 - mortar) * (0.75 + 0.25 * fine) + mortar * 0.12, 0.0, 1.0)
-    brick_rgb = np.empty((sz, sz, 3), dtype=np.float32)
-    for c, base in enumerate((0.92, 0.72, 0.62)):
-        body = base * brick_var * (0.90 + 0.18 * fine)
-        mort_c = (0.78, 0.75, 0.70)[c]
-        brick_rgb[..., c] = (body * (1.0 - mortar) + mort_c * mortar) * 255.0
-    paths["terracotta_brick"] = _save_png(brick_rgb, out_dir / "terracotta_brick.png")
-    paths["terracotta_bump"] = _save_gray(brick_h, out_dir / "terracotta_bump.png")
-
-    slate_rows = 16
-    slate_cols = 12
-    sry = yy * slate_rows
-    srow = np.floor(sry).astype(np.int32)
-    sfy = sry - srow
-    srx = (xx * slate_cols + (srow % 2) * 0.5) % slate_cols
-    scol = np.floor(srx).astype(np.int32)
-    sfx = srx - scol
-    seam = ((sfy < 0.06) | (sfx < 0.035)).astype(np.float32)
-    slate_var = rng.uniform(0.80, 1.06, size=(slate_rows, slate_cols)).astype(np.float32)[srow % slate_rows, scol % slate_cols]
-    slate_noise = _tileable_fbm(rng, sz, [(8.0, 0.5), (2.0, 0.5)])
-    slate_h = np.clip((1.0 - seam) * (0.45 + 0.35 * (1.0 - sfy) + 0.20 * slate_noise), 0.0, 1.0)
-    slate_rgb = _tint_rgb((0.78, 0.74, 0.68), np.clip(slate_var * (0.86 + 0.18 * slate_noise) * (1.0 - 0.38 * seam), 0.0, 1.0), 0.22)
-    paths["mansard_slate"] = _save_png(slate_rgb, out_dir / "mansard_slate.png")
-    paths["mansard_bump"] = _save_gray(slate_h, out_dir / "mansard_bump.png")
-
-    tile_ribs = 18
-    tile_courses = 10
-    rib_wave = 0.5 + 0.5 * np.cos(2.0 * math.pi * xx * tile_ribs)
-    course_f = (yy * tile_courses) % 1.0
-    course_idx = np.floor(yy * tile_courses).astype(np.int32)
-    course_var = rng.uniform(0.86, 1.06, size=(tile_courses, tile_ribs)).astype(np.float32)[
-        course_idx % tile_courses, np.floor(xx * tile_ribs).astype(np.int32) % tile_ribs
-    ]
-    lip = (course_f < 0.08).astype(np.float32)
-    clay_h = np.clip(rib_wave * 0.65 + (1.0 - course_f) * 0.35 - lip * 0.25, 0.0, 1.0)
-    clay_fine = _tileable_fbm(rng, sz, [(4.0, 0.6), (1.5, 0.4)])
-    clay_rgb = np.empty((sz, sz, 3), dtype=np.float32)
-    for c, base in enumerate((0.98, 0.54, 0.44)):
-        shade = (0.76 + 0.24 * clay_h) * course_var * (0.92 + 0.14 * clay_fine) * (1.0 - 0.24 * lip)
-        clay_rgb[..., c] = np.clip(base * shade, 0.0, 1.0) * 255.0
-    paths["colonial_clay_tile"] = _save_png(clay_rgb, out_dir / "colonial_clay_tile.png")
-    paths["colonial_clay_bump"] = _save_gray(clay_h, out_dir / "colonial_clay_bump.png")
-
-    corr_wave = 0.5 + 0.5 * np.sin(2.0 * math.pi * xx * 24.0)
-    corr_noise = _tileable_fbm(rng, sz, [(12.0, 0.6), (2.5, 0.4)])
-    corr_h = np.clip(corr_wave * 0.88 + corr_noise * 0.12, 0.0, 1.0)
-    corr_rgb = _tint_rgb((0.92, 0.94, 0.96), corr_h, 0.16)
-    paths["corrugated_metal"] = _save_png(corr_rgb, out_dir / "corrugated_metal.png")
-    paths["corrugated_bump"] = _save_gray(corr_h, out_dir / "corrugated_bump.png")
-
-    paver_n = 8
-    pfy = (yy * paver_n) % 1.0
-    pfx = (xx * paver_n) % 1.0
-    p_row = np.floor(yy * paver_n).astype(np.int32)
-    p_col = np.floor(xx * paver_n).astype(np.int32)
-    p_joint = ((pfy < 0.035) | (pfy > 0.98) | (pfx < 0.035) | (pfx > 0.98)).astype(np.float32)
-    p_var = rng.uniform(0.91, 1.05, size=(paver_n, paver_n)).astype(np.float32)[p_row % paver_n, p_col % paver_n]
-    speck = (rng.random((sz, sz)) > 0.92).astype(np.float32) * rng.uniform(-0.18, 0.14, size=(sz, sz)).astype(np.float32)
-    t_noise = _tileable_fbm(rng, sz, [(10.0, 0.5), (2.2, 0.5)])
-    t_val = np.clip(p_var * (0.93 + 0.10 * t_noise + speck) * (1.0 - 0.28 * p_joint), 0.0, 1.0)
-    paths["saigon_terrazzo"] = _save_png(_tint_rgb((0.94, 0.93, 0.90), t_val, 0.16), out_dir / "saigon_terrazzo.png")
-    paths["saigon_terrazzo_bump"] = _save_gray(np.clip((1.0 - p_joint) * (0.65 + 0.35 * t_noise), 0.0, 1.0), out_dir / "saigon_terrazzo_bump.png")
-
-    asphalt = _tileable_fbm(rng, sz, [(18.0, 0.45), (3.0, 0.30), (0.9, 0.25)])
-    grit = rng.uniform(-0.08, 0.08, size=(sz, sz)).astype(np.float32)
-    asphalt_h = np.clip(asphalt * 0.85 + 0.1 + grit, 0.0, 1.0)
-    paths["asphalt_road"] = _save_png(_tint_rgb((0.86, 0.86, 0.88), asphalt_h, 0.24), out_dir / "asphalt_road.png")
-    paths["asphalt_bump"] = _save_gray(asphalt_h, out_dir / "asphalt_bump.png")
-
-    gran_macro = _tileable_fbm(rng, sz, [(12.0, 0.5), (3.0, 0.5)])
-    gran_speck = rng.uniform(-0.18, 0.18, size=(sz, sz)).astype(np.float32)
-    gran_h = np.clip(0.55 + (gran_macro - 0.5) * 0.5 + gran_speck, 0.0, 1.0)
-    paths["granite_stone"] = _save_png(_tint_rgb((0.92, 0.91, 0.89), gran_h, 0.20), out_dir / "granite_stone.png")
-    paths["granite_bump"] = _save_gray(gran_h, out_dir / "granite_bump.png")
-
-    conc = _tileable_fbm(rng, sz, [(20.0, 0.55), (5.0, 0.25), (1.5, 0.20)])
-    exp_joint = (((yy * 4.0) % 1.0 < 0.014) | ((xx * 4.0) % 1.0 < 0.014)).astype(np.float32)
-    conc_val = np.clip((0.90 + 0.14 * conc) * (1.0 - 0.24 * exp_joint), 0.0, 1.0)
-    paths["concrete_slab"] = _save_png(_tint_rgb((0.94, 0.94, 0.94), conc_val, 0.14), out_dir / "concrete_slab.png")
-
-    court = _tileable_fbm(rng, sz, [(16.0, 0.45), (3.5, 0.30), (1.0, 0.25)])
-    paths["court_blue_acrylic"] = _save_png(_tint_rgb((0.92, 0.95, 1.0), court, 0.14), out_dir / "court_blue_acrylic.png")
-
-    wood_grain = _tileable_fbm(rng, sz, [(24.0, 0.4), (3.0, 0.6)])
-    wood_rings = 0.5 + 0.5 * np.sin(2.0 * math.pi * (yy * 14.0 + wood_grain * 0.65))
-    slat_gap = ((yy * 8.0) % 1.0 < 0.06).astype(np.float32)
-    wood_val = np.clip((0.78 + 0.22 * wood_rings) * (1.0 - 0.42 * slat_gap), 0.0, 1.0)
-    paths["wood_slats"] = _save_png(_tint_rgb((0.96, 0.88, 0.78), wood_val, 0.22), out_dir / "wood_slats.png")
-
-    grass_a = _tileable_fbm(rng, sz, [(14.0, 0.45), (4.0, 0.35), (1.1, 0.20)])
-    grass_rgb = np.empty((sz, sz, 3), dtype=np.float32)
-    grass_rgb[..., 0] = np.clip(0.70 + 0.26 * grass_a, 0.0, 1.0) * 255.0
-    grass_rgb[..., 1] = np.clip(0.84 + 0.16 * grass_a, 0.0, 1.0) * 255.0
-    grass_rgb[..., 2] = np.clip(0.62 + 0.18 * grass_a, 0.0, 1.0) * 255.0
-    paths["grass_foliage"] = _save_png(grass_rgb, out_dir / "grass_foliage.png")
-
     bb = Image.new("RGB", (sz, sz), (218, 92, 34))
     draw = ImageDraw.Draw(bb)
     cell = sz // 8
@@ -215,12 +226,8 @@ def _generate_surface_textures(rng: np.random.Generator, out_dir: Path) -> dict[
             draw.ellipse([x0 + pad, y0 + pad, x1 - pad, y1 - pad], fill=(54, 34, 28), outline=(190, 76, 26), width=3)
             draw.polygon([(mx, y0 + 6), (x1 - 6, my), (mx, y1 - 6), (x0 + 6, my)], outline=(244, 128, 62), width=3)
             draw.ellipse([mx - 8, my - 8, mx + 8, my + 8], fill=(228, 102, 42))
-    bb_path = out_dir / "breeze_block_orange.png"
-    bb.save(bb_path, format="PNG", optimize=True)
-    paths["breeze_block_orange"] = bb_path
-
-    paths["sanh_a_compass_medallion"] = _generate_compass_medallion(out_dir / "sanh_a_compass_medallion.png")
-    return paths
+    bb.save(path, format="PNG", optimize=True)
+    return path
 
 
 def _generate_compass_medallion(path: Path) -> Path:
@@ -479,17 +486,39 @@ def _generate_signage_textures(out_dir: Path) -> dict[str, Path]:
     return paths
 
 
+def _collect_pbr_paths(pbr_dir: Path) -> dict[str, Path]:
+    paths: dict[str, Path] = {}
+    for set_name in PBR_SET_NAMES:
+        for channel in ("diff", "nor", "rough"):
+            candidate = pbr_dir / f"{set_name}_{channel}.jpg"
+            if candidate.is_file():
+                paths[f"{set_name}_{channel}"] = candidate
+    hdri = pbr_dir / "saigon_sky.hdr"
+    if hdri.is_file():
+        paths["saigon_sky_hdri"] = hdri
+    return paths
+
+
 def generate_all_textures(out_dir: Path = TEXTURES_DIR) -> dict[str, Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
+    pbr_dir = out_dir / "pbr"
+    pbr_dir.mkdir(parents=True, exist_ok=True)
+
     rng = np.random.default_rng(280)
-    paths = _generate_surface_textures(rng, out_dir)
+    paths = _collect_pbr_paths(pbr_dir)
+    paths["interior_room_atlas"] = _generate_interior_room_atlas(rng, pbr_dir / "interior_room_atlas.jpg")
+    paths["breeze_block_orange"] = _generate_breeze_block(out_dir / "breeze_block_orange.png")
+    paths["sanh_a_compass_medallion"] = _generate_compass_medallion(out_dir / "sanh_a_compass_medallion.png")
     paths.update(_generate_signage_textures(out_dir))
     return paths
 
 
 def _load_image_cached(path: Path, non_color: bool = False) -> bpy.types.Image:
     img = bpy.data.images.load(str(path), check_existing=True)
-    img.colorspace_settings.name = "Non-Color" if non_color else "sRGB"
+    if non_color:
+        img.colorspace_settings.name = "Non-Color"
+    elif path.suffix.lower() not in (".hdr", ".exr"):
+        img.colorspace_settings.name = "sRGB"
     return img
 
 
@@ -498,58 +527,441 @@ def _is_glass_material(name: str) -> bool:
     return any(tok in lname for tok in ("glass", "rotunda", "window", "polycarb", "poly_cyan", "canopy_glass"))
 
 
-def _select_surface_preset(name: str) -> tuple[str, str | None, float, float]:
+def _is_foliage_material(name: str) -> bool:
     lname = name.lower()
-    if "asphalt" in lname or "campus_drive" in lname:
-        return ("asphalt_road", "asphalt_bump", 0.30, 0.28)
+    return "foliage" in lname or "vine" in lname
+
+
+def _select_pbr_set(name: str) -> tuple[str, float]:
+    lname = name.lower()
+    if "asphalt" in lname or "campus_drive" in lname or "court_line" in lname or "line_yellow" in lname:
+        return ("asphalt_road", 0.30)
     if "sidewalk" in lname:
-        return ("saigon_terrazzo", "saigon_terrazzo_bump", 0.62, 0.22)
+        return ("terrazzo_paver", 0.58)
     if "canteen_patio" in lname:
-        return ("saigon_terrazzo", "saigon_terrazzo_bump", 0.72, 0.20)
+        return ("terrazzo_paver", 0.68)
     if "marble" in lname or "granite" in lname or "stone_bench" in lname:
-        return ("granite_stone", "granite_bump", 0.55, 0.14)
+        return ("granite_marble", 0.52)
     if "court_blue" in lname:
-        return ("court_blue_acrylic", None, 0.45, 0.0)
-    if "grass" in lname or "foliage" in lname or "vine" in lname:
-        return ("grass_foliage", None, 0.55, 0.0)
+        return ("concrete_weathered", 0.42)
+    if "grass" in lname:
+        return ("foliage_grass", 0.55)
     if "terracotta" in lname and "roof" not in lname:
-        return ("terracotta_brick", "terracotta_bump", 0.65, 0.26)
+        return ("terracotta_brick", 0.62)
     if "red_runner" in lname:
-        return ("terracotta_brick", "terracotta_bump", 0.75, 0.18)
+        return ("terracotta_brick", 0.72)
     if "mansard" in lname:
-        return ("mansard_slate", "mansard_bump", 0.50, 0.32)
-    if "colonial_red_tile" in lname or ("roof_terracotta_tile" in lname):
-        return ("colonial_clay_tile", "colonial_clay_bump", 0.58, 0.35)
+        return ("slate_roof", 0.48)
+    if "colonial_red_tile" in lname or "roof_terracotta_tile" in lname:
+        return ("clay_roof_tiles", 0.56)
     if "steel_green" in lname or "shed_blue" in lname or "ribbed" in lname:
-        return ("corrugated_metal", "corrugated_bump", 0.60, 0.28)
+        return ("corrugated_metal", 0.58)
     if "orange_lattice" in lname:
-        return ("breeze_block_orange", None, 0.72, 0.0)
-    if "wood" in lname or "bark" in lname:
-        return ("wood_slats", None, 0.55, 0.0)
-    if "concrete" in lname or "slab" in lname:
-        return ("concrete_slab", "stucco_bump", 0.32, 0.16)
-    return ("stucco_plaster", "stucco_bump", 0.42, 0.14)
+        return ("breeze_block_orange", 0.72)
+    if "bark" in lname:
+        return ("tree_bark_smooth", 0.65)
+    if "wood" in lname or "table_maroon" in lname:
+        return ("wood_planks", 0.55)
+    if "concrete" in lname or "slab" in lname or "curb" in lname or "louver" in lname:
+        return ("concrete_weathered", 0.34)
+    return ("plaster_stucco", 0.42)
 
 
 def _clear_and_init_bsdf(mat: bpy.types.Material) -> tuple[bpy.types.NodeTree, bpy.types.Node, bpy.types.Node]:
+    if hasattr(mat, "use_nodes"):
+        mat.use_nodes = True
     nt = mat.node_tree
     nt.nodes.clear()
     out = nt.nodes.new("ShaderNodeOutputMaterial")
-    out.location = (600, 0)
+    out.location = (760, 0)
     bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
-    bsdf.location = (260, 0)
+    bsdf.location = (420, 0)
     nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
     return nt, bsdf, out
 
 
-def _add_tex_coord_mapping(nt: bpy.types.NodeTree, uv_scale: float) -> bpy.types.Node:
+def _add_tex_coord_mapping(nt: bpy.types.NodeTree, uv_scale: tuple[float, float, float] | float) -> tuple[bpy.types.Node, bpy.types.Node]:
     tc = nt.nodes.new("ShaderNodeTexCoord")
-    tc.location = (-780, 0)
+    tc.location = (-920, 0)
     mp = nt.nodes.new("ShaderNodeMapping")
-    mp.location = (-560, 0)
-    mp.inputs["Scale"].default_value = (uv_scale, uv_scale, uv_scale)
+    mp.location = (-700, 0)
+    if isinstance(uv_scale, (int, float)):
+        mp.inputs["Scale"].default_value = (float(uv_scale), float(uv_scale), float(uv_scale))
+    else:
+        mp.inputs["Scale"].default_value = uv_scale
     nt.links.new(tc.outputs["UV"], mp.inputs["Vector"])
-    return mp
+    return tc, mp
+
+
+def _attach_saigon_weathering(
+    nt: bpy.types.NodeTree,
+    tc: bpy.types.Node,
+    color_socket: bpy.types.NodeSocket,
+    strength: float,
+    ao_dist: float = 1.1,
+) -> bpy.types.NodeSocket:
+    if strength <= 0.0:
+        return color_socket
+
+    ao = nt.nodes.new("ShaderNodeAmbientOcclusion")
+    ao.location = (-120, 360)
+    ao.samples = 8
+    ao.inputs["Distance"].default_value = ao_dist
+
+    noise = nt.nodes.new("ShaderNodeTexNoise")
+    noise.location = (-360, 360)
+    noise.inputs["Scale"].default_value = 0.42
+    noise.inputs["Detail"].default_value = 4.0
+    noise.inputs["Roughness"].default_value = 0.65
+    nt.links.new(tc.outputs["Object"], noise.inputs["Vector"])
+
+    n_range = nt.nodes.new("ShaderNodeMapRange")
+    n_range.location = (-120, 520)
+    n_range.inputs["From Min"].default_value = 0.25
+    n_range.inputs["From Max"].default_value = 0.80
+    n_range.inputs["To Min"].default_value = 0.82
+    n_range.inputs["To Max"].default_value = 1.02
+    nt.links.new(noise.outputs["Fac"], n_range.inputs["Value"])
+
+    mul_w = nt.nodes.new("ShaderNodeMath")
+    mul_w.location = (60, 420)
+    mul_w.operation = "MULTIPLY"
+    mul_w.use_clamp = True
+    nt.links.new(ao.outputs["AO"], mul_w.inputs[0])
+    nt.links.new(n_range.outputs["Result"], mul_w.inputs[1])
+
+    grime_mix = nt.nodes.new("ShaderNodeMix")
+    grime_mix.location = (220, 180)
+    grime_mix.data_type = "RGBA"
+    grime_mix.blend_type = "MULTIPLY"
+    grime_mix.inputs["Factor"].default_value = strength
+    nt.links.new(color_socket, grime_mix.inputs["A"])
+    nt.links.new(mul_w.outputs["Value"], grime_mix.inputs["B"])
+    return grime_mix.outputs["Result"]
+
+
+def _build_glass_material(
+    mat: bpy.types.Material,
+    name: str,
+    rgba: list[float],
+    roughness: float,
+    metallic: float,
+    tex_paths: dict[str, Path],
+) -> None:
+    nt, bsdf, _ = _clear_and_init_bsdf(mat)
+    lname = name.lower()
+    is_canopy = "canopy" in lname or "poly_cyan" in lname
+
+    sky_tint = (
+        max(0.04, rgba[0] * 0.72),
+        max(0.08, rgba[1] * 0.84),
+        max(0.10, rgba[2] * 0.94),
+        1.0,
+    )
+
+    if is_canopy or "interior_room_atlas" not in tex_paths:
+        tc, _ = _add_tex_coord_mapping(nt, 1.0)
+        lw = nt.nodes.new("ShaderNodeLayerWeight")
+        lw.location = (-220, 220)
+        lw.inputs["Blend"].default_value = 0.25
+
+        mix_f = nt.nodes.new("ShaderNodeMix")
+        mix_f.location = (80, 160)
+        mix_f.data_type = "RGBA"
+        mix_f.blend_type = "MIX"
+        nt.links.new(lw.outputs["Fresnel"], mix_f.inputs["Factor"])
+        mix_f.inputs["A"].default_value = (rgba[0] * 0.85, rgba[1] * 0.92, rgba[2] * 0.96, 1.0)
+        mix_f.inputs["B"].default_value = (0.68, 0.84, 0.96, 1.0)
+        nt.links.new(mix_f.outputs["Result"], bsdf.inputs["Base Color"])
+
+        noise = nt.nodes.new("ShaderNodeTexNoise")
+        noise.location = (-220, -140)
+        noise.inputs["Scale"].default_value = 8.0
+        nt.links.new(tc.outputs["Object"], noise.inputs["Vector"])
+
+        rmap = nt.nodes.new("ShaderNodeMapRange")
+        rmap.location = (60, -140)
+        rmap.inputs["To Min"].default_value = 0.04
+        rmap.inputs["To Max"].default_value = 0.12 if "poly" in lname else 0.08
+        nt.links.new(noise.outputs["Fac"], rmap.inputs["Value"])
+        nt.links.new(rmap.outputs["Result"], bsdf.inputs["Roughness"])
+
+        bsdf.inputs["Metallic"].default_value = max(0.08, metallic)
+        bsdf.inputs["IOR"].default_value = 1.48
+        if "Specular IOR Level" in bsdf.inputs:
+            bsdf.inputs["Specular IOR Level"].default_value = 0.85
+        if "Coat Weight" in bsdf.inputs:
+            bsdf.inputs["Coat Weight"].default_value = 0.65
+        if "Coat Roughness" in bsdf.inputs:
+            bsdf.inputs["Coat Roughness"].default_value = 0.03
+        bsdf.inputs["Alpha"].default_value = min(0.78, max(0.48, float(rgba[3])))
+        return
+
+    tc, mp = _add_tex_coord_mapping(nt, (0.09, 0.11, 0.10))
+
+    atlas = nt.nodes.new("ShaderNodeTexImage")
+    atlas.location = (-420, 160)
+    atlas.image = _load_image_cached(tex_paths["interior_room_atlas"], non_color=False)
+    nt.links.new(mp.outputs["Vector"], atlas.inputs["Vector"])
+
+    tint_mix = nt.nodes.new("ShaderNodeMix")
+    tint_mix.location = (-120, 160)
+    tint_mix.data_type = "RGBA"
+    tint_mix.blend_type = "MULTIPLY"
+    tint_mix.inputs["Factor"].default_value = 0.62
+    nt.links.new(atlas.outputs["Color"], tint_mix.inputs["A"])
+    tint_mix.inputs["B"].default_value = (
+        min(1.0, rgba[0] * 1.35 + 0.18),
+        min(1.0, rgba[1] * 1.35 + 0.22),
+        min(1.0, rgba[2] * 1.35 + 0.24),
+        1.0,
+    )
+
+    lw = nt.nodes.new("ShaderNodeLayerWeight")
+    lw.location = (-120, 360)
+    lw.inputs["Blend"].default_value = 0.28
+
+    fresnel_mix = nt.nodes.new("ShaderNodeMix")
+    fresnel_mix.location = (160, 180)
+    fresnel_mix.data_type = "RGBA"
+    fresnel_mix.blend_type = "MIX"
+    nt.links.new(lw.outputs["Fresnel"], fresnel_mix.inputs["Factor"])
+    nt.links.new(tint_mix.outputs["Result"], fresnel_mix.inputs["A"])
+    fresnel_mix.inputs["B"].default_value = sky_tint
+    nt.links.new(fresnel_mix.outputs["Result"], bsdf.inputs["Base Color"])
+
+    noise = nt.nodes.new("ShaderNodeTexNoise")
+    noise.location = (-420, -160)
+    noise.inputs["Scale"].default_value = 4.5
+    noise.inputs["Detail"].default_value = 3.0
+    nt.links.new(tc.outputs["Object"], noise.inputs["Vector"])
+
+    rmap = nt.nodes.new("ShaderNodeMapRange")
+    rmap.location = (-120, -160)
+    rmap.inputs["To Min"].default_value = 0.04
+    rmap.inputs["To Max"].default_value = 0.08
+    nt.links.new(noise.outputs["Fac"], rmap.inputs["Value"])
+    nt.links.new(rmap.outputs["Result"], bsdf.inputs["Roughness"])
+
+    bsdf.inputs["Metallic"].default_value = max(0.18, min(0.32, metallic + 0.06))
+    bsdf.inputs["IOR"].default_value = 1.48
+    if "Specular IOR Level" in bsdf.inputs:
+        bsdf.inputs["Specular IOR Level"].default_value = 0.88
+    if "Coat Weight" in bsdf.inputs:
+        bsdf.inputs["Coat Weight"].default_value = 0.65
+    if "Coat Roughness" in bsdf.inputs:
+        bsdf.inputs["Coat Roughness"].default_value = 0.03
+
+    nt.links.new(atlas.outputs["Color"], bsdf.inputs["Emission Color"])
+    bsdf.inputs["Emission Strength"].default_value = 0.14
+    bsdf.inputs["Alpha"].default_value = min(0.94, max(0.84, float(rgba[3]) + 0.10))
+
+
+def _build_foliage_material(
+    mat: bpy.types.Material,
+    name: str,
+    rgba: list[float],
+    roughness: float,
+    tex_paths: dict[str, Path],
+) -> None:
+    nt, bsdf, _ = _clear_and_init_bsdf(mat)
+    is_vine = "vine" in name.lower()
+    tc, mp = _add_tex_coord_mapping(nt, 1.8 if is_vine else 1.4)
+
+    macro_noise = nt.nodes.new("ShaderNodeTexNoise")
+    macro_noise.location = (-520, 260)
+    macro_noise.inputs["Scale"].default_value = 2.2 if is_vine else 1.25
+    macro_noise.inputs["Detail"].default_value = 5.0
+    macro_noise.inputs["Roughness"].default_value = 0.62
+    nt.links.new(tc.outputs["Object"], macro_noise.inputs["Vector"])
+
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.location = (-240, 260)
+    elems = ramp.color_ramp.elements
+    elems[0].position = 0.24
+    elems[0].color = (0.05, 0.20, 0.05, 1.0)
+    elems[1].position = 0.78
+    elems[1].color = (0.30, 0.54, 0.14, 1.0) if not is_vine else (0.26, 0.58, 0.16, 1.0)
+    mid = ramp.color_ramp.elements.new(0.52)
+    mid.color = (max(0.08, rgba[0] * 0.88), max(0.28, rgba[1] * 0.90), max(0.08, rgba[2] * 0.72), 1.0)
+    nt.links.new(macro_noise.outputs["Fac"], ramp.inputs["Fac"])
+
+    color_out = ramp.outputs["Color"]
+    if "foliage_grass_diff" in tex_paths:
+        diff_tex = nt.nodes.new("ShaderNodeTexImage")
+        diff_tex.location = (-440, 20)
+        diff_tex.image = _load_image_cached(tex_paths["foliage_grass_diff"], non_color=False)
+        nt.links.new(mp.outputs["Vector"], diff_tex.inputs["Vector"])
+
+        hsv = nt.nodes.new("ShaderNodeHueSaturation")
+        hsv.location = (-180, 20)
+        hsv.inputs["Saturation"].default_value = 0.85
+        hsv.inputs["Value"].default_value = 1.45
+        nt.links.new(diff_tex.outputs["Color"], hsv.inputs["Color"])
+
+        mix_c = nt.nodes.new("ShaderNodeMix")
+        mix_c.location = (60, 140)
+        mix_c.data_type = "RGBA"
+        mix_c.blend_type = "MULTIPLY"
+        mix_c.inputs["Factor"].default_value = 0.45
+        nt.links.new(color_out, mix_c.inputs["A"])
+        nt.links.new(hsv.outputs["Color"], mix_c.inputs["B"])
+        color_out = mix_c.outputs["Result"]
+
+    nt.links.new(color_out, bsdf.inputs["Base Color"])
+
+    if "foliage_grass_rough" in tex_paths:
+        r_tex = nt.nodes.new("ShaderNodeTexImage")
+        r_tex.location = (-440, -200)
+        r_tex.image = _load_image_cached(tex_paths["foliage_grass_rough"], non_color=True)
+        nt.links.new(mp.outputs["Vector"], r_tex.inputs["Vector"])
+
+        rmap = nt.nodes.new("ShaderNodeMapRange")
+        rmap.location = (-120, -200)
+        rmap.inputs["To Min"].default_value = 0.46
+        rmap.inputs["To Max"].default_value = min(0.84, roughness)
+        nt.links.new(r_tex.outputs["Color"], rmap.inputs["Value"])
+        nt.links.new(rmap.outputs["Result"], bsdf.inputs["Roughness"])
+    else:
+        bsdf.inputs["Roughness"].default_value = 0.64
+
+    if "foliage_grass_nor" in tex_paths:
+        n_tex = nt.nodes.new("ShaderNodeTexImage")
+        n_tex.location = (-440, -440)
+        n_tex.image = _load_image_cached(tex_paths["foliage_grass_nor"], non_color=True)
+        nt.links.new(mp.outputs["Vector"], n_tex.inputs["Vector"])
+
+        nmap = nt.nodes.new("ShaderNodeNormalMap")
+        nmap.location = (-100, -440)
+        nmap.inputs["Strength"].default_value = 0.62
+        nt.links.new(n_tex.outputs["Color"], nmap.inputs["Color"])
+        nt.links.new(nmap.outputs["Normal"], bsdf.inputs["Normal"])
+
+    if "Subsurface Weight" in bsdf.inputs:
+        bsdf.inputs["Subsurface Weight"].default_value = 0.24
+    if "Subsurface Scale" in bsdf.inputs:
+        bsdf.inputs["Subsurface Scale"].default_value = 0.04
+    bsdf.inputs["Metallic"].default_value = 0.0
+    bsdf.inputs["Alpha"].default_value = float(rgba[3])
+
+
+def _build_pbr_surface_material(
+    mat: bpy.types.Material,
+    name: str,
+    rgba: list[float],
+    roughness: float,
+    metallic: float,
+    tex_paths: dict[str, Path],
+) -> None:
+    nt, bsdf, _ = _clear_and_init_bsdf(mat)
+    pbr_set, uv_scale = _select_pbr_set(name)
+    tc, mp = _add_tex_coord_mapping(nt, uv_scale)
+
+    if pbr_set == "breeze_block_orange" and "breeze_block_orange" in tex_paths:
+        tex_node = nt.nodes.new("ShaderNodeTexImage")
+        tex_node.location = (-360, 120)
+        tex_node.image = _load_image_cached(tex_paths["breeze_block_orange"], non_color=False)
+        nt.links.new(mp.outputs["Vector"], tex_node.inputs["Vector"])
+        col_out = _attach_saigon_weathering(nt, tc, tex_node.outputs["Color"], strength=0.25, ao_dist=0.8)
+        nt.links.new(col_out, bsdf.inputs["Base Color"])
+        bsdf.inputs["Roughness"].default_value = roughness
+        bsdf.inputs["Metallic"].default_value = metallic
+        bsdf.inputs["Alpha"].default_value = float(rgba[3])
+        return
+
+    diff_key = f"{pbr_set}_diff"
+    nor_key = f"{pbr_set}_nor"
+    rough_key = f"{pbr_set}_rough"
+    tune = PBR_TUNING.get(pbr_set, PBR_TUNING["plaster_stucco"])
+
+    color_out: bpy.types.NodeSocket | None = None
+    if diff_key in tex_paths:
+        diff_tex = nt.nodes.new("ShaderNodeTexImage")
+        diff_tex.location = (-440, 140)
+        diff_tex.image = _load_image_cached(tex_paths[diff_key], non_color=False)
+        nt.links.new(mp.outputs["Vector"], diff_tex.inputs["Vector"])
+
+        tex_color = diff_tex.outputs["Color"]
+
+        if pbr_set == "tree_bark_smooth" and "tree_bark_rough_diff" in tex_paths:
+            rough_bark = nt.nodes.new("ShaderNodeTexImage")
+            rough_bark.location = (-440, 380)
+            rough_bark.image = _load_image_cached(tex_paths["tree_bark_rough_diff"], non_color=False)
+            nt.links.new(mp.outputs["Vector"], rough_bark.inputs["Vector"])
+
+            bark_noise = nt.nodes.new("ShaderNodeTexNoise")
+            bark_noise.location = (-440, 560)
+            bark_noise.inputs["Scale"].default_value = 1.6
+            nt.links.new(tc.outputs["Object"], bark_noise.inputs["Vector"])
+
+            bark_mix = nt.nodes.new("ShaderNodeMix")
+            bark_mix.location = (-220, 260)
+            bark_mix.data_type = "RGBA"
+            bark_mix.blend_type = "MIX"
+            nt.links.new(bark_noise.outputs["Fac"], bark_mix.inputs["Factor"])
+            nt.links.new(diff_tex.outputs["Color"], bark_mix.inputs["A"])
+            nt.links.new(rough_bark.outputs["Color"], bark_mix.inputs["B"])
+            tex_color = bark_mix.outputs["Result"]
+
+        hsv = nt.nodes.new("ShaderNodeHueSaturation")
+        hsv.location = (-160, 140)
+        hsv.inputs["Saturation"].default_value = tune["sat"]
+        hsv.inputs["Value"].default_value = tune["val"]
+        nt.links.new(tex_color, hsv.inputs["Color"])
+
+        mix = nt.nodes.new("ShaderNodeMix")
+        mix.location = (40, 140)
+        mix.data_type = "RGBA"
+        mix.blend_type = "MULTIPLY"
+        mix.inputs["Factor"].default_value = tune["mix"]
+        mix.inputs["A"].default_value = (rgba[0], rgba[1], rgba[2], 1.0)
+        nt.links.new(hsv.outputs["Color"], mix.inputs["B"])
+        color_out = mix.outputs["Result"]
+
+    lname = name.lower()
+    skip_weather = any(tok in lname for tok in ("gold", "car_", "motorbike", "bleacher", "lamp", "line_", "sign_"))
+    if color_out is not None:
+        if not skip_weather and tune["weather"] > 0.0:
+            ao_dist = 1.2 if "wall" in lname or "pillar" in lname else 0.7
+            color_out = _attach_saigon_weathering(nt, tc, color_out, strength=tune["weather"], ao_dist=ao_dist)
+        nt.links.new(color_out, bsdf.inputs["Base Color"])
+    else:
+        bsdf.inputs["Base Color"].default_value = (rgba[0], rgba[1], rgba[2], 1.0)
+
+    if rough_key in tex_paths:
+        r_tex = nt.nodes.new("ShaderNodeTexImage")
+        r_tex.location = (-440, -140)
+        r_tex.image = _load_image_cached(tex_paths[rough_key], non_color=True)
+        nt.links.new(mp.outputs["Vector"], r_tex.inputs["Vector"])
+
+        rmap = nt.nodes.new("ShaderNodeMapRange")
+        rmap.location = (-100, -140)
+        rmap.clamp = True
+        spread = tune["r_spread"]
+        rmap.inputs["To Min"].default_value = max(0.06, roughness - spread)
+        rmap.inputs["To Max"].default_value = min(0.98, roughness + spread)
+        nt.links.new(r_tex.outputs["Color"], rmap.inputs["Value"])
+        nt.links.new(rmap.outputs["Result"], bsdf.inputs["Roughness"])
+    else:
+        bsdf.inputs["Roughness"].default_value = roughness
+
+    if nor_key in tex_paths:
+        n_tex = nt.nodes.new("ShaderNodeTexImage")
+        n_tex.location = (-440, -400)
+        n_tex.image = _load_image_cached(tex_paths[nor_key], non_color=True)
+        nt.links.new(mp.outputs["Vector"], n_tex.inputs["Vector"])
+
+        nmap = nt.nodes.new("ShaderNodeNormalMap")
+        nmap.location = (-80, -400)
+        nmap.inputs["Strength"].default_value = 0.20 if skip_weather else tune["nor"]
+        nt.links.new(n_tex.outputs["Color"], nmap.inputs["Color"])
+        nt.links.new(nmap.outputs["Normal"], bsdf.inputs["Normal"])
+
+    bsdf.inputs["Metallic"].default_value = metallic
+    bsdf.inputs["Alpha"].default_value = float(rgba[3])
+    if "lamp_globe" in lname:
+        bsdf.inputs["Emission Color"].default_value = (1.0, 0.96, 0.84, 1.0)
+        bsdf.inputs["Emission Strength"].default_value = 0.45
 
 
 def _make_sign_material(name: str, img_path: Path, roughness: float = 0.42, emission_strength: float = 0.0) -> bpy.types.Material:
@@ -610,63 +1022,14 @@ def build_pbr_materials(
         mat.diffuse_color = (rgba[0], rgba[1], rgba[2], rgba[3])
         mat.roughness = roughness
         mat.metallic = metallic
-        nt, bsdf, _ = _clear_and_init_bsdf(mat)
 
         if _is_glass_material(name):
-            sky_tint = (
-                rgba[0] * 0.72,
-                rgba[1] * 0.80,
-                rgba[2] * 0.90,
-                1.0,
-            )
-            bsdf.inputs["Base Color"].default_value = sky_tint
-            bsdf.inputs["Roughness"].default_value = max(0.05, min(0.11, roughness))
-            bsdf.inputs["Metallic"].default_value = max(0.24, min(0.40, metallic + 0.12))
-            bsdf.inputs["IOR"].default_value = 1.52
-            if "Specular IOR Level" in bsdf.inputs:
-                bsdf.inputs["Specular IOR Level"].default_value = 0.82
-            if "Coat Weight" in bsdf.inputs:
-                bsdf.inputs["Coat Weight"].default_value = 0.35
-            bsdf.inputs["Alpha"].default_value = min(0.88, max(0.45, float(rgba[3])))
-            mats[name] = mat
-            continue
-
-        albedo_key, bump_key, uv_scale, bump_strength = _select_surface_preset(name)
-        mp = _add_tex_coord_mapping(nt, uv_scale)
-
-        tex_node = nt.nodes.new("ShaderNodeTexImage")
-        tex_node.location = (-320, 120)
-        tex_node.image = _load_image_cached(tex_paths[albedo_key], non_color=False)
-        nt.links.new(mp.outputs["Vector"], tex_node.inputs["Vector"])
-
-        if albedo_key == "breeze_block_orange":
-            nt.links.new(tex_node.outputs["Color"], bsdf.inputs["Base Color"])
+            _build_glass_material(mat, name, rgba, roughness, metallic, tex_paths)
+        elif _is_foliage_material(name):
+            _build_foliage_material(mat, name, rgba, roughness, tex_paths)
         else:
-            mix = nt.nodes.new("ShaderNodeMix")
-            mix.location = (-20, 120)
-            mix.data_type = "RGBA"
-            mix.blend_type = "MULTIPLY"
-            mix.inputs["Factor"].default_value = 0.78
-            mix.inputs["A"].default_value = (rgba[0], rgba[1], rgba[2], 1.0)
-            nt.links.new(tex_node.outputs["Color"], mix.inputs["B"])
-            nt.links.new(mix.outputs["Result"], bsdf.inputs["Base Color"])
+            _build_pbr_surface_material(mat, name, rgba, roughness, metallic, tex_paths)
 
-        if bump_key and bump_key in tex_paths and bump_strength > 0.0:
-            bump_tex = nt.nodes.new("ShaderNodeTexImage")
-            bump_tex.location = (-320, -180)
-            bump_tex.image = _load_image_cached(tex_paths[bump_key], non_color=True)
-            nt.links.new(mp.outputs["Vector"], bump_tex.inputs["Vector"])
-
-            bump = nt.nodes.new("ShaderNodeBump")
-            bump.location = (0, -180)
-            bump.inputs["Strength"].default_value = bump_strength
-            bump.inputs["Distance"].default_value = 0.03
-            nt.links.new(bump_tex.outputs["Color"], bump.inputs["Height"])
-            nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
-
-        bsdf.inputs["Roughness"].default_value = roughness
-        bsdf.inputs["Metallic"].default_value = metallic
-        bsdf.inputs["Alpha"].default_value = float(rgba[3])
         mats[name] = mat
 
     sign_keys = [
@@ -717,42 +1080,59 @@ def setup_saigon_lighting(scene: bpy.types.Scene, col: bpy.types.Collection) -> 
         bpy.data.objects.remove(existing_sun, do_unlink=True)
 
     sun_data = bpy.data.lights.new(name="Sun_Saigon_Morning", type="SUN")
-    sun_data.energy = 2.4
-    sun_data.color = (1.0, 0.95, 0.88)
-    sun_data.angle = math.radians(1.8)
+    sun_data.energy = 2.2
+    sun_data.color = (1.0, 0.95, 0.87)
+    sun_data.angle = math.radians(1.6)
     sun_obj = bpy.data.objects.new("Sun_Saigon_Morning", sun_data)
     sun_obj.location = (180.0, -70.0, 145.0)
     sun_obj.rotation_euler = Euler((math.radians(46.0), math.radians(16.0), math.radians(-30.0)), "XYZ")
     col.objects.link(sun_obj)
 
     world = bpy.data.worlds.get("HCMUE_Saigon_Sky") or bpy.data.worlds.new("HCMUE_Saigon_Sky")
+    if hasattr(world, "use_nodes"):
+        world.use_nodes = True
     scene.world = world
     nt = world.node_tree
     nt.nodes.clear()
 
     out = nt.nodes.new("ShaderNodeOutputWorld")
-    out.location = (520, 0)
+    out.location = (560, 0)
     bg = nt.nodes.new("ShaderNodeBackground")
-    bg.location = (280, 0)
-    bg.inputs["Strength"].default_value = 0.56
+    bg.location = (300, 0)
 
-    tc = nt.nodes.new("ShaderNodeTexCoord")
-    tc.location = (-460, 0)
-    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
-    sep.location = (-260, 0)
-    ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.location = (-20, 0)
-    elems = ramp.color_ramp.elements
-    elems[0].position = 0.0
-    elems[0].color = (0.64, 0.78, 0.92, 1.0)
-    elems[1].position = 0.42
-    elems[1].color = (0.24, 0.50, 0.86, 1.0)
-    e_hor = ramp.color_ramp.elements.new(0.06)
-    e_hor.color = (0.76, 0.86, 0.97, 1.0)
+    hdri_path = PBR_DIR / "saigon_sky.hdr"
+    if hdri_path.is_file():
+        tc = nt.nodes.new("ShaderNodeTexCoord")
+        tc.location = (-560, 0)
+        mp = nt.nodes.new("ShaderNodeMapping")
+        mp.location = (-340, 0)
+        mp.inputs["Rotation"].default_value = (0.0, 0.0, math.radians(-35.0))
+        env = nt.nodes.new("ShaderNodeTexEnvironment")
+        env.location = (-60, 0)
+        env.image = _load_image_cached(hdri_path, non_color=False)
+        bg.inputs["Strength"].default_value = 0.82
+        nt.links.new(tc.outputs["Generated"], mp.inputs["Vector"])
+        nt.links.new(mp.outputs["Vector"], env.inputs["Vector"])
+        nt.links.new(env.outputs["Color"], bg.inputs["Color"])
+    else:
+        bg.inputs["Strength"].default_value = 0.56
+        tc = nt.nodes.new("ShaderNodeTexCoord")
+        tc.location = (-460, 0)
+        sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+        sep.location = (-260, 0)
+        ramp = nt.nodes.new("ShaderNodeValToRGB")
+        ramp.location = (-20, 0)
+        elems = ramp.color_ramp.elements
+        elems[0].position = 0.0
+        elems[0].color = (0.64, 0.78, 0.92, 1.0)
+        elems[1].position = 0.42
+        elems[1].color = (0.24, 0.50, 0.86, 1.0)
+        e_hor = ramp.color_ramp.elements.new(0.06)
+        e_hor.color = (0.76, 0.86, 0.97, 1.0)
+        nt.links.new(tc.outputs["Generated"], sep.inputs["Vector"])
+        nt.links.new(sep.outputs["Z"], ramp.inputs["Fac"])
+        nt.links.new(ramp.outputs["Color"], bg.inputs["Color"])
 
-    nt.links.new(tc.outputs["Generated"], sep.inputs["Vector"])
-    nt.links.new(sep.outputs["Z"], ramp.inputs["Fac"])
-    nt.links.new(ramp.outputs["Color"], bg.inputs["Color"])
     nt.links.new(bg.outputs["Background"], out.inputs["Surface"])
 
     interior_lights = [
@@ -781,7 +1161,8 @@ def setup_saigon_lighting(scene: bpy.types.Scene, col: bpy.types.Collection) -> 
 
 
 def configure_eevee(scene: bpy.types.Scene) -> None:
-    scene.render.engine = "BLENDER_EEVEE"
+    engine_items = {item.identifier for item in scene.render.bl_rna.properties["engine"].enum_items}
+    scene.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in engine_items else "BLENDER_EEVEE"
     eevee = scene.eevee
     if hasattr(eevee, "taa_render_samples"):
         eevee.taa_render_samples = 32
@@ -791,7 +1172,7 @@ def configure_eevee(scene: bpy.types.Scene) -> None:
         eevee.shadow_ray_count = 2
     if hasattr(eevee, "use_raytracing"):
         eevee.use_raytracing = False
-    scene.view_settings.exposure = -0.48
+    scene.view_settings.exposure = -0.58
     scene.view_settings.gamma = 1.0
 
 
@@ -808,5 +1189,5 @@ def configure_cycles(scene: bpy.types.Scene, samples: int = 48) -> None:
     scene.cycles.transparent_max_bounces = 6
     if hasattr(scene.cycles, "use_denoising"):
         scene.cycles.use_denoising = True
-    scene.view_settings.exposure = -0.65
+    scene.view_settings.exposure = -0.78
     scene.view_settings.gamma = 1.0

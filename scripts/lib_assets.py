@@ -35,6 +35,8 @@ def _ensure_fallback_material(
     mat = bpy.data.materials.get(mat_name)
     if mat is None:
         mat = bpy.data.materials.new(mat_name)
+    if hasattr(mat, "use_nodes") and not mat.use_nodes:
+        mat.use_nodes = True
     bsdf = mat.node_tree.nodes.get("Principled BSDF") if mat.node_tree else None
     if bsdf is not None:
         bsdf.inputs["Base Color"].default_value = rgba
@@ -233,6 +235,174 @@ class _MeshBuilder:
             v.co = Vector((v.co.x * rx * j + c.x, v.co.y * ry * j + c.y, v.co.z * rz * j + c.z))
         faces = {f for v in verts for f in v.link_faces}
         self._tag_faces(faces, mat, smooth)
+
+    def add_leaf_tuft(
+        self,
+        center: Sequence[float],
+        rx: float,
+        ry: float,
+        rz: float,
+        mat: bpy.types.Material,
+        rot_deg: Sequence[float] = (0.0, 0.0, 0.0),
+        seed: int = 0,
+        sides: int = 7,
+        smooth: bool = True,
+    ) -> None:
+        rng = random.Random(seed)
+        c = Vector(center)
+        rot = Euler([math.radians(a) for a in rot_deg], "XYZ").to_matrix()
+
+        top_v = self.bm.verts.new(c + rot @ Vector((rng.uniform(-0.08, 0.08) * rx, rng.uniform(-0.08, 0.08) * ry, rz)))
+        bot_v = self.bm.verts.new(c + rot @ Vector((0.0, 0.0, -rz * 0.38)))
+        upper_ring: list[bmesh.types.BMVert] = []
+        outer_ring: list[bmesh.types.BMVert] = []
+
+        for i in range(sides):
+            ang = (2.0 * math.pi * i) / sides + rng.uniform(-0.14, 0.14)
+            ca, sa = math.cos(ang), math.sin(ang)
+            serrate = 1.08 if i % 2 == 0 else 0.78
+            r_out = serrate * rng.uniform(0.90, 1.12)
+            r_up = 0.56 * rng.uniform(0.90, 1.10)
+            z_up = rz * rng.uniform(0.52, 0.74)
+            z_out = rz * rng.uniform(-0.14, 0.12)
+            upper_ring.append(self.bm.verts.new(c + rot @ Vector((ca * rx * r_up, sa * ry * r_up, z_up))))
+            outer_ring.append(self.bm.verts.new(c + rot @ Vector((ca * rx * r_out, sa * ry * r_out, z_out))))
+
+        faces = []
+        for i in range(sides):
+            j = (i + 1) % sides
+            for tri_or_quad in (
+                (top_v, upper_ring[i], upper_ring[j]),
+                (upper_ring[i], outer_ring[i], outer_ring[j], upper_ring[j]),
+                (outer_ring[j], outer_ring[i], bot_v),
+            ):
+                try:
+                    faces.append(self.bm.faces.new(tri_or_quad))
+                except ValueError:
+                    pass
+        self._tag_faces(faces, mat, smooth)
+
+    def add_organic_trunk(
+        self,
+        points: Sequence[Sequence[float]],
+        radii: Sequence[float],
+        mat: bpy.types.Material,
+        segments: int = 12,
+        flute_count: int = 5,
+        flute_amp: float = 0.22,
+        flute_decay_rings: int = 3,
+        undulation: float = 0.04,
+        seed: int = 1,
+        cap: bool = True,
+        smooth: bool = True,
+    ) -> None:
+        if len(points) < 2:
+            return
+        rng = random.Random(seed)
+        pts = [Vector(p) for p in points]
+        rings: list[list[bmesh.types.BMVert]] = []
+        up_ref = Vector((0.0, 0.0, 1.0))
+        phase = rng.uniform(0.0, math.pi * 2.0)
+
+        for i, p in enumerate(pts):
+            if i == 0:
+                tangent = (pts[1] - pts[0]).normalized()
+            elif i == len(pts) - 1:
+                tangent = (pts[-1] - pts[-2]).normalized()
+            else:
+                tangent = (pts[i + 1] - pts[i - 1]).normalized()
+            if tangent.length < 1e-6:
+                tangent = up_ref
+            ref = Vector((1.0, 0.0, 0.0)) if abs(tangent.dot(up_ref)) > 0.92 else up_ref
+            binorm = tangent.cross(ref).normalized()
+            norm = binorm.cross(tangent).normalized()
+            r_base = max(0.004, radii[min(i, len(radii) - 1)])
+            flute_weight = max(0.0, 1.0 - (i / max(1, flute_decay_rings))) ** 1.4
+
+            ring = []
+            for s in range(segments):
+                ang = (2.0 * math.pi * s) / segments
+                flute = 1.0 + flute_amp * flute_weight * math.cos(flute_count * ang + phase)
+                bump = 1.0 + undulation * math.sin(3.0 * ang + i * 1.15 + phase) + rng.uniform(-undulation * 0.5, undulation * 0.5)
+                r = max(0.004, r_base * flute * bump)
+                offset = (norm * math.cos(ang) + binorm * math.sin(ang)) * r
+                ring.append(self.bm.verts.new(p + offset))
+            rings.append(ring)
+
+        faces = []
+        for i in range(len(rings) - 1):
+            r0, r1 = rings[i], rings[i + 1]
+            for s in range(segments):
+                sn = (s + 1) % segments
+                try:
+                    faces.append(self.bm.faces.new((r0[s], r0[sn], r1[sn], r1[s])))
+                except ValueError:
+                    pass
+        if cap:
+            try:
+                faces.append(self.bm.faces.new(list(reversed(rings[0]))))
+            except ValueError:
+                pass
+            try:
+                faces.append(self.bm.faces.new(rings[-1]))
+            except ValueError:
+                pass
+        self._tag_faces(faces, mat, smooth)
+
+    def add_palm_frond(
+        self,
+        origin: Sequence[float],
+        yaw_rad: float,
+        length: float,
+        arch_height: float,
+        droop: float,
+        leaflet_pairs: int,
+        frond_mat: bpy.types.Material,
+        rachis_mat: bpy.types.Material,
+    ) -> None:
+        orig = Vector(origin)
+        ca, sa = math.cos(yaw_rad), math.sin(yaw_rad)
+        fwd = Vector((ca, sa, 0.0))
+        side_dir = Vector((-sa, ca, 0.0))
+
+        steps = max(6, leaflet_pairs + 1)
+        spine: list[Vector] = []
+        rachis_r: list[float] = []
+        for i in range(steps + 1):
+            t = i / steps
+            dist = t * length
+            z = math.sin(t * math.pi * 0.70) * arch_height - (t ** 2.15) * droop
+            spine.append(orig + fwd * dist + Vector((0.0, 0.0, z)))
+            rachis_r.append(0.030 * (1.0 - 0.78 * t))
+        self.add_ring_tube(spine, rachis_r, rachis_mat, segments=5, cap=True, smooth=True)
+
+        blade_faces = []
+        for idx in range(1, steps):
+            t = idx / steps
+            if t < 0.12:
+                continue
+            p_base = spine[idx]
+            tang = (spine[min(steps, idx + 1)] - spine[max(0, idx - 1)]).normalized()
+            span = (0.14 + 0.50 * math.sin(min(1.0, (t - 0.08) / 0.92) * math.pi)) * (length / 3.0)
+            bw = 0.055 * (1.0 - 0.35 * t)
+            for sgn in (-1.0, 1.0):
+                leaf_dir = (side_dir * sgn * 0.84 + tang * 0.44 + Vector((0.0, 0.0, 0.22 - 0.32 * t))).normalized()
+                p_mid = p_base + leaf_dir * (span * 0.54) + Vector((0.0, 0.0, 0.05 * span))
+                p_tip = p_base + leaf_dir * span + Vector((0.0, 0.0, -0.26 * span))
+                v0 = self.bm.verts.new(p_base - tang * bw)
+                v1 = self.bm.verts.new(p_base + tang * bw)
+                v2 = self.bm.verts.new(p_mid + tang * (bw * 0.72))
+                v3 = self.bm.verts.new(p_mid - tang * (bw * 0.72))
+                v4 = self.bm.verts.new(p_tip)
+                try:
+                    blade_faces.append(self.bm.faces.new((v0, v1, v2, v3)))
+                except ValueError:
+                    pass
+                try:
+                    blade_faces.append(self.bm.faces.new((v3, v2, v4)))
+                except ValueError:
+                    pass
+        self._tag_faces(blade_faces, frond_mat, True)
 
     def add_ring_tube(
         self,
@@ -443,7 +613,7 @@ class _MeshBuilder:
         dark_mat: bpy.types.Material,
         spokes: int = 5,
         disc_side: float = 1.0,
-        segments: int = 18,
+        segments: int = 16,
     ) -> None:
         cx, cy, cz = float(center[0]), float(center[1]), float(center[2])
         hw = width * 0.5
@@ -682,7 +852,6 @@ class AssetLibrary:
             "placed_instances": self._placed_count,
         }
 
-
     def _build_motorbike(self, color: str, underbone: bool = False, sport: bool = False) -> bpy.types.Mesh:
         mb = _MeshBuilder()
         body_map = {
@@ -761,11 +930,9 @@ class AssetLibrary:
             y_front, y_rear = 0.64, -0.62
             spokes = 5
 
-        # Multi-segment profiled wheels with alloy spokes, hubs & front disc brake
-        mb.add_detailed_moto_wheel((0.0, y_front, r_wheel), r_wheel, w_front, tire_mat, rim_mat, dark_mat, spokes=spokes, disc_side=1.0, segments=18)
-        mb.add_detailed_moto_wheel((0.0, y_rear, r_wheel), r_wheel, w_rear, tire_mat, rim_mat, dark_mat, spokes=spokes, disc_side=0.0, segments=18)
+        mb.add_detailed_moto_wheel((0.0, y_front, r_wheel), r_wheel, w_front, tire_mat, rim_mat, dark_mat, spokes=spokes, disc_side=1.0, segments=16)
+        mb.add_detailed_moto_wheel((0.0, y_rear, r_wheel), r_wheel, w_rear, tire_mat, rim_mat, dark_mat, spokes=spokes, disc_side=0.0, segments=16)
 
-        # Front telescopic forks (dark lower sliders + chrome upper stanchions) & curved front fender
         fork_x = 0.074 if underbone else 0.084
         for sx in (-fork_x, fork_x):
             p_ax = (sx, y_front, r_wheel)
@@ -785,7 +952,6 @@ class AssetLibrary:
             steps=8,
         )
 
-        # Rear dark hugger mudguard + license plate assembly
         mb.add_curved_fender(
             (y_rear, r_wheel),
             radius=r_wheel + 0.032,
@@ -802,11 +968,10 @@ class AssetLibrary:
         mb.add_box((0.0, y_rear - 0.228, 0.56), (0.055, 0.014, 0.022), tail_mat, rot_deg=(20.0, 0.0, 0.0))
 
         if underbone:
-            # Honda Wave / Future: slim central nose + flared winged leg-shields + arched step-through + exposed engine
             apron_rings = [
                 _d_ring(0.42, 0.50, 0.34, 0.095, 0.45),
-                _d_ring(0.56, 0.55, 0.33, 0.135, 0.48),
-                _d_ring(0.72, 0.57, 0.35, 0.155, 0.46),
+                _d_ring(0.56, 0.56, 0.33, 0.138, 0.48),
+                _d_ring(0.72, 0.58, 0.35, 0.158, 0.46),
                 _d_ring(0.84, 0.52, 0.37, 0.125, 0.44),
             ]
             mb.add_loft_profiles(apron_rings, body_mat, smooth=True)
@@ -833,7 +998,6 @@ class AssetLibrary:
                 ]
                 mb.add_loft_profiles(wing, body_mat, smooth=True)
 
-            # Arched step-through backbone
             backbone = [
                 _hull_ring(0.35, 0.09, 0.44, 0.57),
                 _hull_ring(0.18, 0.085, 0.41, 0.53),
@@ -842,7 +1006,6 @@ class AssetLibrary:
             mb.add_loft_profiles(backbone, body_mat, smooth=True)
             mb.add_box((0.0, 0.18, 0.53), (0.12, 0.32, 0.05), plastic_mat, rot_deg=(-8.0, 0.0, 0.0))
 
-            # Exposed engine crankcase, horizontal cylinder & rider footpegs
             mb.add_box((0.0, 0.08, 0.31), (0.20, 0.24, 0.16), dark_mat)
             mb.add_cylinder((-0.115, 0.06, 0.30), (0.115, 0.06, 0.30), 0.068, 0.068, rim_mat, segments=10)
             mb.add_cylinder((0.0, 0.18, 0.34), (0.0, 0.33, 0.38), 0.062, 0.056, dark_mat, segments=8)
@@ -850,7 +1013,6 @@ class AssetLibrary:
             for sgn in (-1.0, 1.0):
                 mb.add_cylinder((sgn * 0.15, 0.05, 0.25), (sgn * 0.25, 0.05, 0.25), 0.021, 0.021, tire_mat, segments=6)
 
-            # Slim sculpted rear side body fairings
             rear_hull = [
                 _hull_ring(-0.02, 0.140, 0.38, 0.65),
                 _hull_ring(-0.22, 0.165, 0.44, 0.70),
@@ -860,13 +1022,11 @@ class AssetLibrary:
             ]
             mb.add_loft_profiles(rear_hull, body_mat, smooth=True)
 
-            # Enclosed chain guard (left) + twin chrome rear coil shocks
             mb.add_box((-0.11, -0.32, 0.30), (0.055, 0.58, 0.11), rim_mat, rot_deg=(4.0, 0.0, 0.0))
             for sgn in (-1.0, 1.0):
                 mb.add_cylinder((sgn * 0.112, y_rear + 0.02, r_wheel + 0.02), (sgn * 0.105, -0.45, 0.62), 0.020, 0.020, rim_mat, segments=8)
                 mb.add_cylinder((sgn * 0.112, y_rear + 0.02, r_wheel + 0.02), (sgn * 0.109, -0.52, 0.45), 0.025, 0.025, dark_mat, segments=8)
 
-            # Full-length right-side chrome exhaust pipe & muffler
             mb.add_ring_tube(
                 [(0.02, 0.24, 0.28), (0.12, 0.14, 0.21), (0.155, -0.08, 0.22), (0.168, -0.28, 0.25)],
                 [0.018, 0.019, 0.020, 0.024],
@@ -876,7 +1036,6 @@ class AssetLibrary:
             mb.add_cylinder((0.168, -0.26, 0.25), (0.185, -0.74, 0.36), 0.040, 0.048, rim_mat, segments=10)
             mb.add_cylinder((0.185, -0.74, 0.36), (0.188, -0.77, 0.367), 0.044, 0.026, dark_mat, segments=10)
         else:
-            # Scooter (Vision/Lead/Grande) or Sport Scooter (Air Blade/Vario)
             apron_w = 0.215 if sport else 0.228
             apron_rings = [
                 _d_ring(0.24, 0.49, 0.33, apron_w * 0.64, 0.40 if sport else 0.48),
@@ -886,9 +1045,7 @@ class AssetLibrary:
                 _d_ring(0.84, 0.51, 0.39, apron_w * 0.58, 0.44),
             ]
             mb.add_loft_profiles(apron_rings, body_mat, smooth=True)
-            # Matte dark inner leg-shield panel & glove pocket
             mb.add_tapered_box((0.0, 0.33, 0.56), (apron_w * 1.65, 0.07, 0.54), (apron_w * 1.38, 0.06, 0.50), plastic_mat, rot_deg=(-11.0, 0.0, 0.0))
-            # Front apron center V-garnish & DRL/turn-signal lenses
             mb.add_tapered_box((0.0, 0.595 if sport else 0.585, 0.65), (0.07, 0.03, 0.22), (0.11, 0.025, 0.18), plastic_mat, rot_deg=(-16.0, 0.0, 0.0))
             if sport:
                 for sgn in (-1.0, 1.0):
@@ -898,7 +1055,6 @@ class AssetLibrary:
                 for sgn in (-1.0, 1.0):
                     mb.add_box((sgn * 0.125, 0.575, 0.67), (0.055, 0.03, 0.105), amber_mat, rot_deg=(-15.0, 0.0, sgn * 22.0))
 
-            # Step-through floorboard + painted lower side skirts (+ center tunnel on sport)
             mb.add_box((0.0, 0.12, 0.255), (0.37, 0.48, 0.055), plastic_mat)
             for sy in (0.02, 0.12, 0.22):
                 mb.add_box((0.0, sy, 0.285), (0.32, 0.022, 0.008), dark_mat)
@@ -914,7 +1070,6 @@ class AssetLibrary:
                 mb.add_loft_profiles(tunnel, body_mat, smooth=True)
                 mb.add_box((0.0, 0.14, 0.44), (0.10, 0.34, 0.04), plastic_mat)
 
-            # Sculpted side body panels tapering cleanly into rear tail
             rear_w = 0.205 if sport else 0.225
             rear_hull = [
                 _hull_ring(-0.02, rear_w * 0.78, 0.28, 0.64),
@@ -926,7 +1081,6 @@ class AssetLibrary:
             ]
             mb.add_loft_profiles(rear_hull, body_mat, smooth=True)
 
-            # CVT transmission cover & airbox (left) + rear suspension shock(s)
             mb.add_cylinder((-0.115, -0.22, 0.26), (-0.110, y_rear, r_wheel), 0.062, 0.052, dark_mat, segments=10)
             mb.add_box((-0.125, -0.44, 0.37), (0.09, 0.28, 0.13), plastic_mat)
             shock_xs = (-0.108, 0.108) if sport else (-0.105,)
@@ -934,7 +1088,6 @@ class AssetLibrary:
                 mb.add_cylinder((sx, y_rear + 0.03, r_wheel + 0.03), (sx, -0.46, 0.57), 0.020, 0.020, rim_mat, segments=8)
                 mb.add_cylinder((sx, y_rear + 0.03, r_wheel + 0.03), (sx, -0.52, 0.42), 0.026, 0.026, dark_mat, segments=8)
 
-            # Right-side exhaust header, matte muffler canister & chrome heat shield
             mb.add_ring_tube(
                 [(0.06, -0.08, 0.19), (0.16, -0.22, 0.21), (0.19, -0.34, 0.25)],
                 [0.018, 0.020, 0.025],
@@ -945,7 +1098,6 @@ class AssetLibrary:
             mb.add_cylinder((0.212, -0.73, 0.355), (0.218, -0.77, 0.366), 0.046, 0.028, rim_mat, segments=10)
             mb.add_box((0.256, -0.52, 0.305), (0.014, 0.30, 0.068), rim_mat, rot_deg=(15.0, 0.0, 3.0))
 
-        # Two-tier ergonomic padded black leather seat
         s_w = 0.145 if underbone else (0.162 if sport else 0.174)
         seat_rings = [
             _seat_ring(-0.02, s_w * 0.66, 0.65, 0.725),
@@ -957,7 +1109,6 @@ class AssetLibrary:
         ]
         mb.add_loft_profiles(seat_rings, seat_mat, smooth=True)
 
-        # Metallic chrome rear grab rail / rack
         gw = 0.135 if underbone else 0.155
         mb.add_ring_tube(
             [
@@ -976,24 +1127,26 @@ class AssetLibrary:
         for sgn in (-1.0, 1.0):
             mb.add_cylinder((sgn * gw * 0.88, -0.68, 0.71), (sgn * gw, -0.70, 0.785), 0.011, 0.011, rim_mat, segments=6)
 
-        # Angled steering column, handlebar cowl, speedometer & headlight bezel
         mb.add_cylinder((0.0, y_front - 0.17, 0.74), (0.0, 0.44, 0.91), 0.030, 0.026, dark_mat, segments=8)
-        mb.add_tapered_box((0.0, 0.45, 0.92), (0.32, 0.21, 0.15), (0.26, 0.17, 0.13), body_mat, rot_deg=(-8.0, 0.0, 0.0))
+        cowl_rings = [
+            _d_ring(0.845, 0.555, 0.365, 0.155, 0.55),
+            _d_ring(0.920, 0.565, 0.355, 0.168, 0.56),
+            _d_ring(0.990, 0.525, 0.380, 0.132, 0.52),
+        ]
+        mb.add_loft_profiles(cowl_rings, body_mat, smooth=True)
         mb.add_tapered_box((0.0, 0.39, 0.965), (0.20, 0.10, 0.055), (0.17, 0.08, 0.045), plastic_mat, rot_deg=(-22.0, 0.0, 0.0))
         if sport:
-            mb.add_tapered_box((0.0, 0.50, 1.01), (0.20, 0.04, 0.11), (0.14, 0.025, 0.10), dark_mat, rot_deg=(-28.0, 0.0, 0.0))
+            mb.add_tapered_box((0.0, 0.50, 1.02), (0.20, 0.04, 0.12), (0.14, 0.025, 0.10), dark_mat, rot_deg=(-28.0, 0.0, 0.0))
         else:
-            mb.add_box((0.0, 0.545, 0.925), (0.195, 0.036, 0.118), rim_mat, rot_deg=(-10.0, 0.0, 0.0))
-            mb.add_box((0.0, 0.556, 0.925), (0.176, 0.032, 0.100), head_mat, rot_deg=(-10.0, 0.0, 0.0))
+            mb.add_box((0.0, 0.552, 0.922), (0.195, 0.032, 0.116), rim_mat, rot_deg=(-10.0, 0.0, 0.0))
+            mb.add_box((0.0, 0.562, 0.922), (0.176, 0.028, 0.098), head_mat, rot_deg=(-10.0, 0.0, 0.0))
 
-        # Swept handlebars, rubber grips, chrome brake levers & dual chrome-stalk rear-view mirrors
         for sgn in (-1.0, 1.0):
             mb.add_cylinder((sgn * 0.12, 0.435, 0.925), (sgn * 0.335, 0.375, 0.920), 0.014, 0.014, dark_mat, segments=8)
             mb.add_cylinder((sgn * 0.215, 0.408, 0.922), (sgn * 0.335, 0.375, 0.920), 0.021, 0.021, tire_mat, segments=8)
             mb.add_cylinder((sgn * 0.335, 0.375, 0.920), (sgn * 0.352, 0.370, 0.919), 0.017, 0.015, rim_mat, segments=6)
             mb.add_box((sgn * 0.195, 0.415, 0.925), (0.045, 0.052, 0.056), plastic_mat)
             mb.add_cylinder((sgn * 0.21, 0.445, 0.918), (sgn * 0.315, 0.430, 0.912), 0.006, 0.005, rim_mat, segments=5)
-            # Dual chrome mirror stalks + tapered housings with reflective mirror face
             mb.add_ring_tube(
                 [
                     (sgn * 0.155, 0.435, 0.965),
@@ -1018,12 +1171,10 @@ class AssetLibrary:
                 rot_deg=(0.0, 0.0, -sgn * 14.0),
             )
 
-        # Ruby rear taillight + amber rear turn indicators
         mb.add_box((0.0, -0.835, 0.695), (0.145, 0.042, 0.072), tail_mat, rot_deg=(10.0, 0.0, 0.0))
         for sgn in (-1.0, 1.0):
             mb.add_box((sgn * 0.088, -0.818, 0.690), (0.038, 0.032, 0.052), amber_mat, rot_deg=(10.0, 0.0, -sgn * 18.0))
 
-        # Left-side kickstand deployed to ground + tucked center-stand pivot
         mb.add_cylinder((-0.11, -0.06, 0.22), (-0.255, -0.135, 0.012), 0.011, 0.009, dark_mat, segments=6)
         mb.add_box((-0.262, -0.140, 0.008), (0.048, 0.040, 0.014), dark_mat)
         mb.add_cylinder((-0.09, -0.18, 0.17), (0.09, -0.18, 0.17), 0.010, 0.010, dark_mat, segments=5)
@@ -1047,10 +1198,10 @@ class AssetLibrary:
         body_mat = self._pick(*names, fallback_rgba=rgba, roughness=0.30, metallic=0.58)
         glass_mat = self._pick("mat_glass_dark_curtain", fallback_rgba=(0.14, 0.20, 0.28, 0.85), roughness=0.10, metallic=0.25)
         tire_mat = self._pick("mat_rubber_tire", fallback_rgba=(0.08, 0.08, 0.09, 1.0), roughness=0.88)
-        rim_mat = self._pick("mat_chrome_metal", fallback_rgba=(0.80, 0.82, 0.85, 1.0), roughness=0.24, metallic=0.88)
+        rim_mat = self._pick("mat_chrome_inox", "mat_chrome_metal", fallback_rgba=(0.80, 0.82, 0.85, 1.0), roughness=0.24, metallic=0.88)
         dark_mat = self._pick("mat_metal_iron_black", fallback_rgba=(0.12, 0.13, 0.16, 1.0), roughness=0.55, metallic=0.45)
-        head_mat = self._pick("mat_lamp_globe", fallback_rgba=(0.98, 0.96, 0.86, 1.0), roughness=0.12)
-        tail_mat = self._pick("mat_sign_red_header", fallback_rgba=(0.82, 0.12, 0.10, 1.0), roughness=0.22)
+        head_mat = self._pick("mat_headlight_glass", "mat_lamp_globe", fallback_rgba=(0.98, 0.96, 0.86, 1.0), roughness=0.12)
+        tail_mat = self._pick("mat_taillight_red", "mat_sign_red_header", fallback_rgba=(0.82, 0.12, 0.10, 1.0), roughness=0.22)
         plate_mat = self._pick("mat_court_line_white", fallback_rgba=(0.96, 0.96, 0.94, 1.0), roughness=0.45)
 
         r_wheel = 0.33
@@ -1082,7 +1233,7 @@ class AssetLibrary:
         frame_rgba = (0.16, 0.42, 0.78, 1.0) if color == "blue" else (0.94, 0.94, 0.92, 1.0)
         frame_mat = self._pick(f"mat_bike_{color}", fallback_rgba=frame_rgba, roughness=0.35, metallic=0.55)
         tire_mat = self._pick("mat_rubber_tire", fallback_rgba=(0.09, 0.09, 0.10, 1.0), roughness=0.88)
-        rim_mat = self._pick("mat_chrome_metal", fallback_rgba=(0.78, 0.80, 0.82, 1.0), roughness=0.28, metallic=0.86)
+        rim_mat = self._pick("mat_chrome_inox", "mat_chrome_metal", fallback_rgba=(0.78, 0.80, 0.82, 1.0), roughness=0.28, metallic=0.86)
         dark_mat = self._pick("mat_leather_dark", fallback_rgba=(0.15, 0.14, 0.14, 1.0), roughness=0.72)
 
         r = 0.34
@@ -1120,91 +1271,196 @@ class AssetLibrary:
         mb.add_tapered_box((0.0, 0.48, 0.78), (0.24, 0.20, 0.22), (0.30, 0.25, 0.22), rim_mat)
         return mb.finalize(f"bicycle_{color}")
 
-
     def _build_vnpt_stone_bench(self) -> bpy.types.Mesh:
         mb = _MeshBuilder()
-        stone_mat = self._pick("mat_stone_bench", fallback_rgba=(0.64, 0.62, 0.58, 1.0), roughness=0.86)
-        trim_mat = self._pick("mat_ground_sidewalk", fallback_rgba=(0.76, 0.74, 0.69, 1.0), roughness=0.80)
+        stone_mat = self._pick("mat_stone_bench", fallback_rgba=(0.64, 0.62, 0.58, 1.0), roughness=0.82)
+        trim_mat = self._pick("mat_ground_sidewalk", fallback_rgba=(0.78, 0.76, 0.72, 1.0), roughness=0.72)
+        accent_mat = self._pick("mat_wall_cool_concrete", fallback_rgba=(0.56, 0.58, 0.60, 1.0), roughness=0.78)
+
         for sx in (-0.64, 0.64):
-            mb.add_tapered_box((sx, -0.02, 0.21), (0.13, 0.52, 0.42), (0.11, 0.44, 0.42), stone_mat)
-            mb.add_box((sx, 0.19, 0.58), (0.10, 0.08, 0.40), stone_mat, rot_deg=(-12, 0, 0))
-        mb.add_box((0.0, -0.03, 0.44), (1.64, 0.44, 0.075), trim_mat)
-        mb.add_box((0.0, 0.19, 0.66), (1.62, 0.065, 0.32), trim_mat, rot_deg=(-12, 0, 0))
+            mb.add_box((sx, -0.02, 0.03), (0.16, 0.56, 0.06), accent_mat)
+            mb.add_tapered_box((sx, -0.02, 0.23), (0.13, 0.50, 0.36), (0.11, 0.42, 0.36), stone_mat)
+            mb.add_tapered_box((sx, 0.19, 0.59), (0.10, 0.09, 0.38), (0.085, 0.065, 0.38), stone_mat, rot_deg=(-12.0, 0.0, 0.0))
+        mb.add_box((0.0, -0.02, 0.18), (1.18, 0.08, 0.08), accent_mat)
+        mb.add_tapered_box((0.0, -0.03, 0.435), (1.64, 0.45, 0.055), (1.60, 0.42, 0.055), trim_mat)
+        mb.add_box((0.0, -0.255, 0.435), (1.62, 0.03, 0.045), accent_mat)
+        mb.add_tapered_box((0.0, 0.19, 0.67), (1.62, 0.065, 0.31), (1.58, 0.052, 0.31), trim_mat, rot_deg=(-12.0, 0.0, 0.0))
+        mb.add_box((0.0, 0.22, 0.82), (1.60, 0.045, 0.028), accent_mat, rot_deg=(-12.0, 0.0, 0.0))
         return mb.finalize("vnpt_stone_bench")
 
     def _build_sanh_b_study_table(self) -> bpy.types.Mesh:
         mb = _MeshBuilder()
-        top_mat = self._pick("mat_table_maroon", fallback_rgba=(0.45, 0.10, 0.12, 1.0), roughness=0.58)
-        steel_mat = self._pick("mat_metal_iron_black", fallback_rgba=(0.16, 0.17, 0.20, 1.0), roughness=0.42, metallic=0.72)
-        seat_mat = self._pick("mat_ground_sanh_b_marble", fallback_rgba=(0.82, 0.80, 0.76, 1.0), roughness=0.55)
-        mb.add_box((0.0, 0.0, 0.74), (1.80, 0.85, 0.04), top_mat)
-        for sx in (-0.82, 0.82):
+        wood_mat = self._pick("mat_wood_pergola_redbrown", "mat_table_maroon", fallback_rgba=(0.48, 0.22, 0.12, 1.0), roughness=0.48)
+        steel_mat = self._pick("mat_metal_iron_black", fallback_rgba=(0.14, 0.15, 0.18, 1.0), roughness=0.40, metallic=0.76)
+        inox_mat = self._pick("mat_chrome_inox", "mat_chrome_metal", fallback_rgba=(0.82, 0.84, 0.86, 1.0), roughness=0.22, metallic=0.90)
+
+        for sx in (-0.78, 0.78):
             for sy in (-0.36, 0.36):
-                mb.add_box((sx, sy, 0.36), (0.045, 0.045, 0.72), steel_mat)
-            mb.add_box((sx, 0.0, 0.22), (0.04, 0.72, 0.04), steel_mat)
-        mb.add_box((0.0, 0.0, 0.22), (1.64, 0.04, 0.04), steel_mat)
-        mb.add_box((0.0, 0.0, 0.85), (0.14, 0.09, 0.18), steel_mat)
-        for sx in (-0.48, 0.48):
-            for sy in (-0.62, 0.62):
-                mb.add_cylinder((sx, sy, 0.44), (sx, sy, 0.47), 0.15, 0.15, seat_mat, segments=10)
-                mb.add_cylinder((sx, sy, 0.0), (sx, sy, 0.44), 0.025, 0.025, steel_mat, segments=6)
+                mb.add_box((sx, sy, 0.36), (0.042, 0.042, 0.72), steel_mat)
+                mb.add_box((sx, sy, 0.012), (0.062, 0.062, 0.024), steel_mat)
+            mb.add_box((sx, 0.0, 0.70), (0.042, 0.76, 0.042), steel_mat)
+            mb.add_box((sx, 0.0, 0.18), (0.038, 1.34, 0.038), steel_mat)
+            for sy in (-0.64, 0.64):
+                mb.add_box((sx, sy, 0.22), (0.038, 0.038, 0.44), steel_mat)
+                mb.add_box((sx, sy, 0.012), (0.056, 0.056, 0.024), steel_mat)
+                mb.add_box((sx, sy, 0.42), (0.036, 0.28, 0.036), steel_mat)
+                mb.add_cylinder((sx, sy * 0.56, 0.18), (sx, sy * 0.82, 0.42), 0.016, 0.016, steel_mat, segments=6)
+
+        for sy in (-0.34, 0.34):
+            mb.add_box((0.0, sy, 0.70), (1.56, 0.036, 0.036), steel_mat)
+        mb.add_box((0.0, 0.0, 0.18), (1.56, 0.038, 0.038), steel_mat)
+        mb.add_cylinder((-0.78, 0.0, 0.18), (-0.28, 0.0, 0.69), 0.015, 0.015, steel_mat, segments=6)
+        mb.add_cylinder((0.78, 0.0, 0.18), (0.28, 0.0, 0.69), 0.015, 0.015, steel_mat, segments=6)
+
+        for i in range(5):
+            sy = -0.34 + i * 0.17
+            mb.add_tapered_box((0.0, sy, 0.742), (1.80, 0.152, 0.036), (1.78, 0.144, 0.036), wood_mat)
+
+        for side in (-1.0, 1.0):
+            mb.add_box((0.0, side * 0.64, 0.415), (1.56, 0.032, 0.032), steel_mat)
+            for bi in (-0.068, 0.068):
+                mb.add_tapered_box((0.0, side * 0.64 + bi, 0.452), (1.76, 0.122, 0.032), (1.74, 0.114, 0.032), wood_mat)
+
+        mb.add_box((0.0, 0.0, 0.84), (0.12, 0.075, 0.15), steel_mat)
+        mb.add_box((0.0, 0.0, 0.918), (0.128, 0.082, 0.012), inox_mat)
         return mb.finalize("sanh_b_study_table")
 
     def _build_canteen_table_set(self) -> bpy.types.Mesh:
         mb = _MeshBuilder()
-        inox_mat = self._pick("mat_chrome_metal", fallback_rgba=(0.78, 0.80, 0.82, 1.0), roughness=0.28, metallic=0.86)
-        stool_a = self._pick("mat_bleacher_blue", fallback_rgba=(0.14, 0.38, 0.78, 1.0), roughness=0.52)
-        stool_b = self._pick("mat_bleacher_red", fallback_rgba=(0.78, 0.18, 0.16, 1.0), roughness=0.52)
-        mb.add_box((0.0, 0.0, 0.72), (1.20, 0.75, 0.035), inox_mat)
-        for sx in (-0.52, 0.52):
+        wood_mat = self._pick("mat_wood_pergola_redbrown", "mat_table_maroon", fallback_rgba=(0.52, 0.25, 0.14, 1.0), roughness=0.48)
+        steel_mat = self._pick("mat_metal_iron_black", fallback_rgba=(0.15, 0.16, 0.19, 1.0), roughness=0.40, metallic=0.76)
+
+        for sx in (-0.50, 0.50):
             for sy in (-0.30, 0.30):
-                mb.add_cylinder((sx, sy, 0.0), (sx, sy, 0.705), 0.018, 0.018, inox_mat, segments=6)
-        spots = [(-0.34, -0.56, stool_a), (0.34, -0.56, stool_b), (-0.34, 0.56, stool_b), (0.34, 0.56, stool_a)]
-        for sx, sy, smat in spots:
-            mb.add_tapered_box((sx, sy, 0.22), (0.30, 0.30, 0.44), (0.24, 0.24, 0.44), smat)
+                mb.add_box((sx, sy, 0.35), (0.036, 0.036, 0.70), steel_mat)
+                mb.add_box((sx, sy, 0.010), (0.052, 0.052, 0.020), steel_mat)
+            mb.add_box((sx, 0.0, 0.685), (0.034, 0.64, 0.034), steel_mat)
+            mb.add_box((sx, 0.0, 0.16), (0.034, 1.18, 0.034), steel_mat)
+            for sy in (-0.56, 0.56):
+                mb.add_box((sx, sy, 0.21), (0.032, 0.032, 0.42), steel_mat)
+                mb.add_box((sx, sy, 0.010), (0.048, 0.048, 0.020), steel_mat)
+                mb.add_box((sx, sy, 0.405), (0.032, 0.24, 0.032), steel_mat)
+
+        mb.add_box((0.0, 0.0, 0.16), (1.00, 0.034, 0.034), steel_mat)
+        for sy in (-0.28, 0.28):
+            mb.add_box((0.0, sy, 0.685), (1.00, 0.032, 0.032), steel_mat)
+
+        for i in range(4):
+            sy = -0.27 + i * 0.18
+            mb.add_tapered_box((0.0, sy, 0.722), (1.22, 0.162, 0.034), (1.20, 0.154, 0.034), wood_mat)
+
+        for side in (-1.0, 1.0):
+            mb.add_box((0.0, side * 0.56, 0.40), (1.00, 0.028, 0.028), steel_mat)
+            for bi in (-0.058, 0.058):
+                mb.add_tapered_box((0.0, side * 0.56 + bi, 0.435), (1.20, 0.106, 0.030), (1.18, 0.098, 0.030), wood_mat)
         return mb.finalize("canteen_table_set")
 
     def _build_market_umbrella(self, color: str) -> bpy.types.Mesh:
         mb = _MeshBuilder()
         canopy_mat = (
-            self._pick("mat_sign_red_header", fallback_rgba=(0.80, 0.15, 0.14, 1.0), roughness=0.68)
+            self._pick("mat_sign_red_header", fallback_rgba=(0.82, 0.14, 0.14, 1.0), roughness=0.66)
             if color == "red"
-            else self._pick("mat_metal_shed_blue", fallback_rgba=(0.14, 0.42, 0.80, 1.0), roughness=0.68)
+            else self._pick("mat_metal_shed_blue", fallback_rgba=(0.14, 0.42, 0.80, 1.0), roughness=0.66)
         )
-        pole_mat = self._pick("mat_metal_iron_black", fallback_rgba=(0.20, 0.21, 0.24, 1.0), roughness=0.45, metallic=0.72)
-        base_mat = self._pick("mat_stone_bench", fallback_rgba=(0.56, 0.55, 0.52, 1.0), roughness=0.88)
-        mb.add_cylinder((0.0, 0.0, 0.0), (0.0, 0.0, 0.14), 0.24, 0.22, base_mat, segments=8)
-        mb.add_cylinder((0.0, 0.0, 0.14), (0.0, 0.0, 2.52), 0.032, 0.028, pole_mat, segments=8)
-        mb.add_cylinder((0.0, 0.0, 2.02), (0.0, 0.0, 2.55), 1.30, 0.04, canopy_mat, segments=8, cap=True, smooth=False)
-        mb.add_cylinder((0.0, 0.0, 1.90), (0.0, 0.0, 2.03), 1.30, 1.30, canopy_mat, segments=8, cap=False, smooth=False)
-        for s in range(8):
-            ang = (2.0 * math.pi * s) / 8.0
-            mb.add_cylinder((0.0, 0.0, 1.72), (1.18 * math.cos(ang), 1.18 * math.sin(ang), 2.02), 0.012, 0.010, pole_mat, segments=5)
+        pole_mat = self._pick("mat_metal_iron_black", fallback_rgba=(0.20, 0.21, 0.24, 1.0), roughness=0.42, metallic=0.76)
+        base_mat = self._pick("mat_stone_bench", fallback_rgba=(0.62, 0.61, 0.58, 1.0), roughness=0.84)
+        trim_mat = self._pick("mat_wall_cream_white", fallback_rgba=(0.95, 0.94, 0.90, 1.0), roughness=0.68)
+
+        mb.add_cylinder((0.0, 0.0, 0.0), (0.0, 0.0, 0.11), 0.27, 0.25, base_mat, segments=12, smooth=False)
+        mb.add_cylinder((0.0, 0.0, 0.11), (0.0, 0.0, 0.16), 0.23, 0.12, base_mat, segments=12, smooth=True)
+        mb.add_cylinder((0.0, 0.0, 0.15), (0.0, 0.0, 0.34), 0.044, 0.042, pole_mat, segments=10)
+        mb.add_cylinder((0.0, 0.0, 0.34), (0.0, 0.0, 2.52), 0.028, 0.025, pole_mat, segments=10)
+        mb.add_cylinder((0.0, 0.0, 1.72), (0.0, 0.0, 1.84), 0.042, 0.042, pole_mat, segments=10)
+
+        ribs = 8
+        n_ring = ribs * 2
+        rings_prof: list[list[tuple[float, float, float]]] = []
+        ring_defs = [
+            (0.24, 2.48, 1.00),
+            (0.62, 2.34, 0.985),
+            (1.00, 2.18, 0.975),
+            (1.32, 2.02, 0.965),
+        ]
+        for r_nom, z_nom, sag in ring_defs:
+            ring = []
+            for k in range(n_ring):
+                ang = (2.0 * math.pi * k) / n_ring
+                is_mid = k % 2 == 1
+                r = r_nom * (sag if is_mid else 1.0)
+                z = z_nom - (0.022 if is_mid else 0.0)
+                ring.append((r * math.cos(ang), r * math.sin(ang), z))
+            rings_prof.append(ring)
+        mb.add_loft_profiles(rings_prof, canopy_mat, cap_start=False, cap_end=False, smooth=True)
+
+        val_top = rings_prof[-1]
+        val_bot = []
+        for k in range(n_ring):
+            ang = (2.0 * math.pi * k) / n_ring
+            is_mid = k % 2 == 1
+            r = 1.32 * (0.965 if is_mid else 1.0)
+            z = 1.86 if is_mid else 1.91
+            val_bot.append((r * math.cos(ang), r * math.sin(ang), z))
+        mb.add_loft_profiles([val_top, val_bot], canopy_mat, cap_start=False, cap_end=False, smooth=True)
+
+        vent_rings = [
+            [(0.34 * math.cos(2 * math.pi * k / ribs), 0.34 * math.sin(2 * math.pi * k / ribs), 2.49) for k in range(ribs)],
+            [(0.16 * math.cos(2 * math.pi * k / ribs), 0.16 * math.sin(2 * math.pi * k / ribs), 2.58) for k in range(ribs)],
+            [(0.03 * math.cos(2 * math.pi * k / ribs), 0.03 * math.sin(2 * math.pi * k / ribs), 2.62) for k in range(ribs)],
+        ]
+        mb.add_loft_profiles(vent_rings, canopy_mat, cap_start=False, cap_end=True, smooth=True)
+        mb.add_cylinder((0.0, 0.0, 2.61), (0.0, 0.0, 2.68), 0.022, 0.008, trim_mat, segments=8)
+
+        for s in range(ribs):
+            ang = (2.0 * math.pi * s) / ribs
+            ca, sa = math.cos(ang), math.sin(ang)
+            mb.add_cylinder((0.0, 0.0, 2.50), (1.30 * ca, 1.30 * sa, 2.01), 0.009, 0.007, pole_mat, segments=5)
+            mb.add_cylinder((0.0, 0.0, 1.78), (0.76 * ca, 0.76 * sa, 2.25), 0.008, 0.007, pole_mat, segments=5)
         return mb.finalize(f"market_umbrella_{color}")
 
     def _build_pepsi_vending_machine(self) -> bpy.types.Mesh:
         mb = _MeshBuilder()
-        body_mat = self._pick("mat_bleacher_blue", fallback_rgba=(0.08, 0.30, 0.72, 1.0), roughness=0.38, metallic=0.25)
-        front_mat = self._pick("mat_pepsi_front", fallback_rgba=(0.76, 0.88, 0.98, 1.0), roughness=0.22)
-        dark_mat = self._pick("mat_metal_iron_black", fallback_rgba=(0.10, 0.11, 0.14, 1.0), roughness=0.45, metallic=0.6)
-        red_mat = self._pick("mat_sign_red_header", fallback_rgba=(0.82, 0.14, 0.16, 1.0), roughness=0.35)
-        mb.add_box((0.0, 0.0, 0.925), (0.95, 0.78, 1.85), body_mat)
-        mb.add_box((0.0, -0.39, 1.05), (0.80, 0.04, 1.12), front_mat)
-        mb.add_box((0.0, -0.39, 1.71), (0.82, 0.04, 0.18), red_mat)
-        mb.add_box((0.0, -0.38, 0.27), (0.72, 0.08, 0.28), dark_mat)
+        body_mat = self._pick("mat_bleacher_blue", fallback_rgba=(0.08, 0.30, 0.72, 1.0), roughness=0.36, metallic=0.28)
+        front_mat = self._pick("mat_pepsi_front", fallback_rgba=(0.76, 0.88, 0.98, 1.0), roughness=0.18)
+        dark_mat = self._pick("mat_metal_iron_black", fallback_rgba=(0.10, 0.11, 0.14, 1.0), roughness=0.45, metallic=0.62)
+        red_mat = self._pick("mat_sign_red_header", fallback_rgba=(0.82, 0.14, 0.16, 1.0), roughness=0.34)
+        inox_mat = self._pick("mat_chrome_inox", "mat_chrome_metal", fallback_rgba=(0.82, 0.84, 0.87, 1.0), roughness=0.22, metallic=0.88)
+
+        for sx in (-0.42, 0.42):
+            for sy in (-0.34, 0.34):
+                mb.add_cylinder((sx, sy, 0.0), (sx, sy, 0.04), 0.028, 0.028, dark_mat, segments=8)
+        mb.add_box((0.0, 0.0, 0.07), (0.90, 0.74, 0.06), dark_mat)
+        mb.add_box((0.0, 0.0, 0.96), (0.95, 0.78, 1.74), body_mat)
+        mb.add_box((0.0, -0.392, 1.72), (0.86, 0.036, 0.18), red_mat)
+        mb.add_box((-0.09, -0.392, 1.05), (0.64, 0.035, 1.08), front_mat)
+        for sz in (0.68, 0.90, 1.12, 1.34):
+            mb.add_box((-0.09, -0.412, sz), (0.62, 0.012, 0.018), dark_mat)
+        mb.add_box((0.33, -0.398, 1.10), (0.14, 0.028, 0.46), dark_mat)
+        mb.add_box((0.33, -0.415, 1.22), (0.09, 0.012, 0.11), inox_mat)
+        mb.add_box((0.33, -0.415, 1.04), (0.08, 0.012, 0.06), red_mat)
+        mb.add_box((-0.04, -0.388, 0.29), (0.72, 0.06, 0.28), dark_mat)
+        mb.add_box((-0.04, -0.420, 0.31), (0.64, 0.014, 0.20), inox_mat, rot_deg=(12.0, 0.0, 0.0))
         return mb.finalize("pepsi_vending_machine")
 
     def _build_water_dispenser(self) -> bpy.types.Mesh:
         mb = _MeshBuilder()
-        inox_mat = self._pick("mat_chrome_metal", fallback_rgba=(0.80, 0.82, 0.85, 1.0), roughness=0.25, metallic=0.85)
-        bottle_mat = self._pick("mat_glass_block_c_blue", fallback_rgba=(0.24, 0.62, 0.90, 0.68), roughness=0.14)
-        dark_mat = self._pick("mat_metal_iron_black", fallback_rgba=(0.14, 0.15, 0.18, 1.0), roughness=0.55)
-        mb.add_box((0.0, 0.0, 0.44), (0.40, 0.40, 0.88), inox_mat)
-        mb.add_box((0.0, -0.20, 0.68), (0.28, 0.06, 0.04), dark_mat)
-        mb.add_box((-0.07, -0.20, 0.79), (0.04, 0.05, 0.05), dark_mat)
-        mb.add_box((0.07, -0.20, 0.79), (0.04, 0.05, 0.05), dark_mat)
-        mb.add_cylinder((0.0, 0.0, 0.88), (0.0, 0.0, 1.24), 0.14, 0.13, bottle_mat, segments=12)
-        mb.add_cylinder((0.0, 0.0, 1.24), (0.0, 0.0, 1.32), 0.05, 0.04, bottle_mat, segments=10)
+        inox_mat = self._pick("mat_chrome_inox", "mat_chrome_metal", fallback_rgba=(0.82, 0.84, 0.87, 1.0), roughness=0.22, metallic=0.88)
+        bottle_mat = self._pick("mat_glass_block_c_blue", fallback_rgba=(0.24, 0.62, 0.90, 0.68), roughness=0.12)
+        dark_mat = self._pick("mat_metal_iron_black", fallback_rgba=(0.14, 0.15, 0.18, 1.0), roughness=0.52)
+        red_mat = self._pick("mat_sign_red_header", fallback_rgba=(0.82, 0.14, 0.14, 1.0), roughness=0.38)
+        blue_mat = self._pick("mat_bleacher_blue", fallback_rgba=(0.14, 0.42, 0.82, 1.0), roughness=0.38)
+
+        mb.add_box((0.0, 0.0, 0.025), (0.38, 0.38, 0.05), dark_mat)
+        mb.add_box((0.0, 0.0, 0.46), (0.40, 0.40, 0.84), inox_mat)
+        mb.add_box((0.0, -0.195, 0.72), (0.30, 0.04, 0.24), dark_mat)
+        mb.add_box((0.0, -0.215, 0.61), (0.28, 0.075, 0.032), dark_mat)
+        mb.add_box((0.0, -0.215, 0.628), (0.25, 0.06, 0.008), inox_mat)
+        mb.add_cylinder((-0.07, -0.20, 0.79), (-0.07, -0.245, 0.79), 0.015, 0.012, red_mat, segments=8)
+        mb.add_cylinder((0.07, -0.20, 0.79), (0.07, -0.245, 0.79), 0.015, 0.012, blue_mat, segments=8)
+        mb.add_cylinder((0.0, 0.0, 0.875), (0.0, 0.0, 0.91), 0.155, 0.145, dark_mat, segments=14)
+
+        jug_pts = [(0.0, 0.0, z) for z in (0.90, 0.96, 1.04, 1.08, 1.16, 1.24, 1.29, 1.34)]
+        jug_r = [0.135, 0.142, 0.132, 0.142, 0.138, 0.118, 0.052, 0.042]
+        mb.add_ring_tube(jug_pts, jug_r, bottle_mat, segments=14, cap=True, smooth=True)
         return mb.finalize("water_dispenser")
 
     def _build_aed_cabinet(self) -> bpy.types.Mesh:
@@ -1221,26 +1477,36 @@ class AssetLibrary:
 
     def _build_kebab_cart(self) -> bpy.types.Mesh:
         mb = _MeshBuilder()
-        inox_mat = self._pick("mat_chrome_metal", fallback_rgba=(0.78, 0.80, 0.82, 1.0), roughness=0.26, metallic=0.86)
+        inox_mat = self._pick("mat_chrome_inox", "mat_chrome_metal", fallback_rgba=(0.80, 0.82, 0.85, 1.0), roughness=0.24, metallic=0.88)
         glass_mat = self._pick("mat_glass_canopy", fallback_rgba=(0.72, 0.86, 0.92, 0.48), roughness=0.10)
         red_mat = self._pick("mat_sign_red_header", fallback_rgba=(0.80, 0.16, 0.14, 1.0), roughness=0.58)
         cream_mat = self._pick("mat_wall_cream_white", fallback_rgba=(0.96, 0.93, 0.84, 1.0), roughness=0.62)
         meat_mat = self._pick("mat_wall_terracotta", fallback_rgba=(0.66, 0.34, 0.20, 1.0), roughness=0.78)
         tire_mat = self._pick("mat_rubber_tire", fallback_rgba=(0.10, 0.10, 0.11, 1.0), roughness=0.88)
+        dark_mat = self._pick("mat_metal_iron_black", fallback_rgba=(0.16, 0.17, 0.20, 1.0), roughness=0.48, metallic=0.68)
 
         for sx in (-0.64, 0.64):
             for sy in (-0.32, 0.32):
                 mb.add_wheel((sx, sy, 0.10), 0.10, 0.05, tire_mat, inox_mat, segments=10, axis="y")
-        mb.add_box((0.0, 0.0, 0.54), (1.48, 0.72, 0.72), inox_mat)
-        mb.add_box((-0.24, 0.0, 1.18), (0.86, 0.62, 0.56), glass_mat)
-        mb.add_cylinder((0.40, 0.0, 0.92), (0.40, 0.0, 1.48), 0.11, 0.14, meat_mat, segments=10)
+                mb.add_box((sx, sy, 0.16), (0.04, 0.07, 0.08), dark_mat)
+        mb.add_box((0.0, 0.0, 0.54), (1.48, 0.72, 0.68), inox_mat)
+        mb.add_box((0.0, 0.0, 0.895), (1.54, 0.78, 0.035), inox_mat)
+        mb.add_cylinder((-0.80, -0.26, 0.86), (-0.80, 0.26, 0.86), 0.016, 0.016, inox_mat, segments=6)
+        mb.add_box((-0.24, 0.0, 1.18), (0.84, 0.60, 0.54), glass_mat)
+        for sx in (-0.66, 0.18):
+            for sy in (-0.30, 0.30):
+                mb.add_cylinder((sx, sy, 0.91), (sx, sy, 1.46), 0.012, 0.012, inox_mat, segments=6)
+        mb.add_box((0.54, 0.0, 1.22), (0.08, 0.26, 0.58), dark_mat)
+        mb.add_cylinder((0.40, 0.0, 0.94), (0.40, 0.0, 1.46), 0.095, 0.145, meat_mat, segments=12)
         mb.add_cylinder((0.40, 0.0, 0.90), (0.40, 0.0, 1.56), 0.015, 0.015, inox_mat, segments=6)
         for sx in (-0.70, 0.70):
             for sy in (-0.32, 0.32):
                 mb.add_cylinder((sx, sy, 0.90), (sx, sy, 1.84), 0.018, 0.018, inox_mat, segments=6)
         for i in range(5):
             ax = -0.62 + i * 0.31
-            mb.add_box((ax, 0.0, 1.90), (0.31, 0.80, 0.14), red_mat if i % 2 == 0 else cream_mat)
+            amat = red_mat if i % 2 == 0 else cream_mat
+            mb.add_tapered_box((ax, 0.0, 1.92), (0.31, 0.88, 0.16), (0.31, 0.42, 0.16), amat)
+            mb.add_box((ax, -0.44, 1.80), (0.305, 0.018, 0.10), amat)
         return mb.finalize("kebab_cart")
 
     def _build_locker_bank_12(self) -> bpy.types.Mesh:
@@ -1260,7 +1526,7 @@ class AssetLibrary:
 
     def _build_street_snack_cart(self) -> bpy.types.Mesh:
         mb = _MeshBuilder()
-        frame_mat = self._pick("mat_chrome_metal", fallback_rgba=(0.76, 0.78, 0.80, 1.0), roughness=0.30, metallic=0.80)
+        frame_mat = self._pick("mat_chrome_inox", "mat_chrome_metal", fallback_rgba=(0.76, 0.78, 0.80, 1.0), roughness=0.28, metallic=0.84)
         body_mat = self._pick("mat_wall_warm_cream", fallback_rgba=(0.94, 0.86, 0.62, 1.0), roughness=0.58)
         glass_mat = self._pick("mat_glass_canopy", fallback_rgba=(0.76, 0.88, 0.92, 0.45), roughness=0.10)
         canopy_mat = self._pick("mat_bleacher_yellow", fallback_rgba=(0.94, 0.76, 0.16, 1.0), roughness=0.62)
@@ -1279,33 +1545,53 @@ class AssetLibrary:
 
     def _build_trash_bin_dual(self) -> bpy.types.Mesh:
         mb = _MeshBuilder()
-        frame_mat = self._pick("mat_metal_iron_black", fallback_rgba=(0.18, 0.19, 0.22, 1.0), roughness=0.45, metallic=0.72)
-        green_mat = self._pick("mat_roof_steel_green", fallback_rgba=(0.12, 0.56, 0.28, 1.0), roughness=0.48)
-        orange_mat = self._pick("mat_wall_orange_lattice", fallback_rgba=(0.90, 0.42, 0.12, 1.0), roughness=0.48)
-        mb.add_box((0.0, 0.0, 0.08), (0.82, 0.42, 0.06), frame_mat)
-        for sx in (-0.38, 0.38):
-            mb.add_cylinder((sx, 0.0, 0.0), (sx, 0.0, 0.78), 0.022, 0.022, frame_mat, segments=6)
-        for sx, bmat in ((-0.19, green_mat), (0.19, orange_mat)):
-            mb.add_tapered_box((sx, 0.0, 0.42), (0.30, 0.34, 0.64), (0.34, 0.38, 0.64), bmat)
-            mb.add_tapered_box((sx, 0.0, 0.82), (0.35, 0.39, 0.16), (0.28, 0.30, 0.16), bmat)
+        frame_mat = self._pick("mat_metal_iron_black", fallback_rgba=(0.16, 0.18, 0.21, 1.0), roughness=0.42, metallic=0.75)
+        green_mat = self._pick("mat_roof_steel_green", fallback_rgba=(0.12, 0.56, 0.28, 1.0), roughness=0.44)
+        orange_mat = self._pick("mat_wall_orange_lattice", fallback_rgba=(0.90, 0.42, 0.12, 1.0), roughness=0.44)
+        inox_mat = self._pick("mat_chrome_inox", "mat_chrome_metal", fallback_rgba=(0.82, 0.84, 0.86, 1.0), roughness=0.22, metallic=0.90)
+
+        mb.add_box((0.0, 0.0, 0.04), (0.86, 0.44, 0.05), frame_mat)
+        for sx in (-0.40, 0.40):
+            mb.add_cylinder((sx, 0.0, 0.04), (sx, 0.0, 1.04), 0.022, 0.022, frame_mat, segments=8)
+            mb.add_box((sx, 0.0, 0.54), (0.04, 0.04, 0.04), inox_mat)
+        mb.add_tapered_box((0.0, 0.0, 1.08), (0.94, 0.52, 0.07), (0.84, 0.20, 0.07), frame_mat)
+
+        for sx, bmat in ((-0.195, green_mat), (0.195, orange_mat)):
+            mb.add_tapered_box((sx, 0.0, 0.41), (0.29, 0.32, 0.62), (0.34, 0.37, 0.62), bmat)
+            mb.add_box((sx, 0.0, 0.72), (0.355, 0.385, 0.03), frame_mat)
+            mb.add_tapered_box((sx, 0.0, 0.82), (0.34, 0.37, 0.16), (0.26, 0.26, 0.16), bmat)
+            mb.add_box((sx, -0.175, 0.80), (0.22, 0.025, 0.10), frame_mat, rot_deg=(14.0, 0.0, 0.0))
         return mb.finalize("trash_bin_dual")
 
     def _build_saigon_street_lamp(self) -> bpy.types.Mesh:
         mb = _MeshBuilder()
-        pole_mat = self._pick("mat_metal_iron_black", fallback_rgba=(0.16, 0.18, 0.21, 1.0), roughness=0.42, metallic=0.78)
-        lens_mat = self._pick("mat_lamp_globe", fallback_rgba=(0.99, 0.95, 0.80, 1.0), roughness=0.18)
-        mb.add_box((0.0, 0.0, 0.03), (0.35, 0.35, 0.06), pole_mat)
-        mb.add_cylinder((0.0, 0.0, 0.06), (0.0, 0.0, 6.20), 0.095, 0.052, pole_mat, segments=10)
+        pole_mat = self._pick("mat_metal_iron_black", fallback_rgba=(0.18, 0.20, 0.23, 1.0), roughness=0.40, metallic=0.80)
+        inox_mat = self._pick("mat_chrome_inox", "mat_chrome_metal", fallback_rgba=(0.82, 0.84, 0.87, 1.0), roughness=0.22, metallic=0.90)
+        lens_mat = self._pick("mat_lamp_globe", fallback_rgba=(0.99, 0.95, 0.80, 1.0), roughness=0.14)
+
+        mb.add_box((0.0, 0.0, 0.025), (0.38, 0.38, 0.05), pole_mat)
+        for sx in (-0.14, 0.14):
+            for sy in (-0.14, 0.14):
+                mb.add_cylinder((sx, sy, 0.045), (sx, sy, 0.085), 0.015, 0.015, inox_mat, segments=6, smooth=False)
+        mb.add_cylinder((0.0, 0.0, 0.05), (0.0, 0.0, 0.42), 0.135, 0.108, pole_mat, segments=8, smooth=False)
+        mb.add_cylinder((0.0, 0.0, 0.42), (0.0, 0.0, 6.20), 0.102, 0.050, pole_mat, segments=8, smooth=False)
+        mb.add_box((0.0, -0.095, 1.15), (0.08, 0.02, 0.28), inox_mat)
+
         arm = [
-            (0.0, 0.0, 6.15),
-            (0.0, 0.18, 6.65),
-            (0.0, 0.58, 7.02),
-            (0.0, 1.12, 7.16),
-            (0.0, 1.50, 7.18),
+            (0.0, 0.0, 6.12),
+            (0.0, 0.14, 6.52),
+            (0.0, 0.42, 6.86),
+            (0.0, 0.82, 7.08),
+            (0.0, 1.24, 7.18),
+            (0.0, 1.56, 7.19),
         ]
-        mb.add_ring_tube(arm, [0.048, 0.044, 0.040, 0.036, 0.032], pole_mat, segments=8)
-        mb.add_tapered_box((0.0, 1.62, 7.15), (0.28, 0.58, 0.11), (0.20, 0.44, 0.09), pole_mat)
-        mb.add_box((0.0, 1.62, 7.08), (0.22, 0.44, 0.04), lens_mat)
+        mb.add_ring_tube(arm, [0.046, 0.042, 0.038, 0.035, 0.032, 0.028], pole_mat, segments=10, smooth=True)
+        mb.add_cylinder((0.0, 0.04, 5.72), (0.0, 0.56, 6.92), 0.016, 0.014, pole_mat, segments=6)
+
+        mb.add_tapered_box((0.0, 1.72, 7.19), (0.28, 0.62, 0.075), (0.22, 0.48, 0.065), pole_mat)
+        for fi in range(4):
+            mb.add_box((0.0, 1.56 + fi * 0.09, 7.235), (0.18, 0.02, 0.02), pole_mat)
+        mb.add_box((0.0, 1.74, 7.145), (0.22, 0.46, 0.024), lens_mat)
         return mb.finalize("saigon_street_lamp")
 
     def _build_campus_cat(self) -> bpy.types.Mesh:
@@ -1325,187 +1611,507 @@ class AssetLibrary:
         )
         return mb.finalize("campus_cat")
 
-
     def _build_ac_outdoor_unit(self) -> bpy.types.Mesh:
         mb = _MeshBuilder()
-        box_mat = self._pick("mat_wall_cream_white", fallback_rgba=(0.92, 0.92, 0.90, 1.0), roughness=0.52)
-        dark_mat = self._pick("mat_metal_iron_black", fallback_rgba=(0.14, 0.15, 0.17, 1.0), roughness=0.55, metallic=0.60)
-        mb.add_box((0.0, 0.0, 0.31), (0.82, 0.32, 0.56), box_mat)
-        mb.add_cylinder((-0.14, -0.155, 0.32), (-0.14, -0.175, 0.32), 0.20, 0.20, dark_mat, segments=14)
-        for iz in range(4):
-            mb.add_box((-0.14, -0.178, 0.20 + iz * 0.08), (0.36, 0.012, 0.016), box_mat)
+        box_mat = self._pick("mat_wall_cream_white", fallback_rgba=(0.92, 0.92, 0.90, 1.0), roughness=0.48)
+        dark_mat = self._pick("mat_metal_iron_black", fallback_rgba=(0.14, 0.15, 0.17, 1.0), roughness=0.52, metallic=0.64)
+        inox_mat = self._pick("mat_chrome_inox", "mat_chrome_metal", fallback_rgba=(0.78, 0.80, 0.84, 1.0), roughness=0.25, metallic=0.88)
+
+        mb.add_box((0.0, 0.0, 0.31), (0.82, 0.31, 0.55), box_mat)
+        mb.add_box((0.0, 0.0, 0.59), (0.84, 0.33, 0.025), box_mat)
+        mb.add_box((0.26, -0.158, 0.31), (0.24, 0.012, 0.48), box_mat)
+
+        mb.add_cylinder((-0.14, -0.148, 0.31), (-0.14, -0.174, 0.31), 0.215, 0.215, dark_mat, segments=16)
+        mb.add_cylinder((-0.14, -0.168, 0.31), (-0.14, -0.180, 0.31), 0.228, 0.228, box_mat, segments=16, cap=False)
+        mb.add_cylinder((-0.14, -0.152, 0.31), (-0.14, -0.170, 0.31), 0.055, 0.055, dark_mat, segments=10)
+        for b in range(3):
+            ang = math.radians(b * 120.0 + 18.0)
+            mb.add_box(
+                (-0.14 + 0.10 * math.cos(ang), -0.162, 0.31 + 0.10 * math.sin(ang)),
+                (0.16, 0.014, 0.055),
+                dark_mat,
+                rot_deg=(0.0, math.degrees(ang), 18.0),
+            )
+        for iz in range(5):
+            mb.add_box((-0.14, -0.182, 0.15 + iz * 0.08), (0.40, 0.010, 0.012), box_mat)
+        for ix in (-0.24, -0.14, -0.04):
+            mb.add_box((ix, -0.181, 0.31), (0.010, 0.010, 0.38), box_mat)
+
+        for iz in range(6):
+            mb.add_box((-0.415, 0.0, 0.14 + iz * 0.068), (0.012, 0.24, 0.018), dark_mat)
+
+        for pipe_z in (0.14, 0.20):
+            mb.add_cylinder((0.41, -0.02, pipe_z), (0.455, -0.02, pipe_z), 0.016, 0.016, inox_mat, segments=8)
+            mb.add_ring_tube(
+                [(0.45, -0.02, pipe_z), (0.49, 0.03, pipe_z - 0.01), (0.49, 0.15, pipe_z - 0.02)],
+                [0.014, 0.014, 0.014],
+                dark_mat,
+                segments=6,
+            )
+
         for sx in (-0.29, 0.29):
-            mb.add_box((sx, 0.01, 0.02), (0.04, 0.34, 0.03), dark_mat)
-            mb.add_box((sx, 0.16, 0.14), (0.04, 0.03, 0.26), dark_mat)
+            mb.add_box((sx, 0.01, 0.022), (0.042, 0.35, 0.032), dark_mat)
+            mb.add_box((sx, 0.165, 0.15), (0.042, 0.032, 0.28), dark_mat)
+            mb.add_cylinder((sx, -0.08, 0.02), (sx, 0.16, 0.18), 0.012, 0.012, dark_mat, segments=6)
         return mb.finalize("ac_outdoor_unit")
 
     def _build_rooftop_water_tank(self) -> bpy.types.Mesh:
         mb = _MeshBuilder()
-        inox_mat = self._pick("mat_chrome_metal", fallback_rgba=(0.82, 0.84, 0.87, 1.0), roughness=0.22, metallic=0.90)
-        frame_mat = self._pick("mat_metal_iron_black", fallback_rgba=(0.24, 0.26, 0.29, 1.0), roughness=0.45, metallic=0.72)
-        mb.add_cylinder((0.0, -0.96, 1.18), (0.0, 0.96, 1.18), 0.62, 0.62, inox_mat, segments=16)
-        mb.add_cylinder((0.0, -0.96, 1.18), (0.0, -1.06, 1.18), 0.62, 0.42, inox_mat, segments=16)
-        mb.add_cylinder((0.0, 0.96, 1.18), (0.0, 1.06, 1.18), 0.62, 0.42, inox_mat, segments=16)
-        mb.add_cylinder((0.0, 0.0, 1.76), (0.0, 0.0, 1.85), 0.20, 0.20, inox_mat, segments=10)
-        for sy in (-0.64, 0.64):
-            mb.add_box((0.0, sy, 0.56), (1.18, 0.06, 0.06), frame_mat)
-            for sx in (-0.54, 0.54):
-                mb.add_cylinder((sx, sy, 0.0), (sx * 0.94, sy, 0.62), 0.032, 0.032, frame_mat, segments=6)
+        inox_mat = self._pick("mat_chrome_inox", "mat_chrome_metal", fallback_rgba=(0.84, 0.86, 0.89, 1.0), roughness=0.20, metallic=0.92)
+        frame_mat = self._pick("mat_metal_iron_black", fallback_rgba=(0.24, 0.26, 0.29, 1.0), roughness=0.44, metallic=0.76)
+
+        tank_pts = [
+            (0.0, -1.08, 1.18),
+            (0.0, -1.00, 1.18),
+            (0.0, -0.92, 1.18),
+            (0.0, -0.45, 1.18),
+            (0.0, 0.0, 1.18),
+            (0.0, 0.45, 1.18),
+            (0.0, 0.92, 1.18),
+            (0.0, 1.00, 1.18),
+            (0.0, 1.08, 1.18),
+        ]
+        tank_r = [0.34, 0.56, 0.62, 0.62, 0.62, 0.62, 0.62, 0.56, 0.34]
+        mb.add_ring_tube(tank_pts, tank_r, inox_mat, segments=18, cap=True, smooth=True)
+        for ry in (-0.64, -0.22, 0.22, 0.64):
+            mb.add_cylinder((0.0, ry - 0.022, 1.18), (0.0, ry + 0.022, 1.18), 0.635, 0.635, inox_mat, segments=18, cap=False, smooth=True)
+
+        mb.add_cylinder((0.0, 0.0, 1.75), (0.0, 0.0, 1.84), 0.21, 0.21, inox_mat, segments=12, smooth=True)
+        mb.add_cylinder((0.0, 0.0, 1.84), (0.0, 0.0, 1.87), 0.23, 0.22, inox_mat, segments=12, smooth=True)
+        mb.add_cylinder((0.0, 0.65, 1.76), (0.0, 0.65, 1.92), 0.024, 0.024, inox_mat, segments=8)
+        mb.add_cylinder((0.0, -0.78, 0.60), (0.0, -0.78, 0.38), 0.026, 0.026, inox_mat, segments=8)
+
+        for sy in (-0.64, 0.0, 0.64):
+            mb.add_box((0.0, sy, 0.56), (1.16, 0.055, 0.055), frame_mat)
+            for sgn in (-1.0, 1.0):
+                mb.add_cylinder((sgn * 0.56, sy, 0.0), (sgn * 0.50, sy, 0.60), 0.030, 0.030, frame_mat, segments=6)
+                mb.add_cylinder((sgn * 0.52, sy, 0.58), (sgn * 0.58, sy, 0.92), 0.024, 0.024, frame_mat, segments=6)
+                mb.add_box((sgn * 0.56, sy, 0.014), (0.09, 0.09, 0.028), frame_mat)
+        for sx in (-0.53, 0.53):
+            mb.add_box((sx, 0.0, 0.26), (0.04, 1.32, 0.04), frame_mat)
+            mb.add_box((sx * 0.96, 0.0, 0.56), (0.04, 1.32, 0.04), frame_mat)
         return mb.finalize("rooftop_water_tank")
 
     def _build_solar_water_heater(self) -> bpy.types.Mesh:
         mb = _MeshBuilder()
-        inox_mat = self._pick("mat_chrome_metal", fallback_rgba=(0.82, 0.84, 0.87, 1.0), roughness=0.22, metallic=0.90)
-        tube_mat = self._pick("mat_glass_dark_curtain", fallback_rgba=(0.10, 0.14, 0.22, 1.0), roughness=0.14, metallic=0.45)
-        frame_mat = self._pick("mat_metal_iron_black", fallback_rgba=(0.24, 0.26, 0.29, 1.0), roughness=0.48, metallic=0.70)
-        mb.add_cylinder((-0.88, 0.52, 1.02), (0.88, 0.52, 1.02), 0.23, 0.23, inox_mat, segments=12)
-        for sx in (-0.72, 0.72):
-            mb.add_cylinder((sx, 0.52, 0.0), (sx, 0.52, 0.96), 0.025, 0.025, frame_mat, segments=6)
-            mb.add_cylinder((sx, -0.82, 0.0), (sx, -0.82, 0.22), 0.025, 0.025, frame_mat, segments=6)
-            mb.add_cylinder((sx, -0.82, 0.22), (sx, 0.52, 0.96), 0.025, 0.025, frame_mat, segments=6)
-        for i in range(10):
-            tx = -0.76 + i * 0.17
-            mb.add_cylinder((tx, -0.82, 0.24), (tx, 0.48, 0.96), 0.036, 0.036, tube_mat, segments=6)
-        mb.add_box((0.0, -0.84, 0.23), (1.72, 0.12, 0.08), frame_mat)
+        inox_mat = self._pick("mat_chrome_inox", "mat_chrome_metal", fallback_rgba=(0.84, 0.86, 0.89, 1.0), roughness=0.20, metallic=0.92)
+        tube_mat = self._pick("mat_glass_dark_curtain", fallback_rgba=(0.08, 0.12, 0.20, 1.0), roughness=0.10, metallic=0.45)
+        frame_mat = self._pick("mat_metal_iron_black", fallback_rgba=(0.24, 0.26, 0.29, 1.0), roughness=0.44, metallic=0.74)
+
+        hdr_pts = [(-0.94, 0.52, 1.04), (-0.88, 0.52, 1.04), (0.88, 0.52, 1.04), (0.94, 0.52, 1.04)]
+        mb.add_ring_tube(hdr_pts, [0.15, 0.235, 0.235, 0.15], inox_mat, segments=14, cap=True, smooth=True)
+        mb.add_cylinder((0.76, 0.52, 1.24), (0.76, 0.52, 1.46), 0.018, 0.018, inox_mat, segments=6)
+
+        for sx in (-0.74, 0.74):
+            mb.add_cylinder((sx, 0.52, 0.0), (sx, 0.52, 0.98), 0.024, 0.024, frame_mat, segments=6)
+            mb.add_cylinder((sx, -0.82, 0.0), (sx, -0.82, 0.24), 0.024, 0.024, frame_mat, segments=6)
+            mb.add_cylinder((sx, -0.82, 0.24), (sx, 0.52, 0.98), 0.024, 0.024, frame_mat, segments=6)
+            mb.add_cylinder((sx, -0.82, 0.02), (sx, 0.52, 0.02), 0.020, 0.020, frame_mat, segments=6)
+            mb.add_box((sx, 0.52, 0.012), (0.08, 0.08, 0.024), frame_mat)
+            mb.add_box((sx, -0.82, 0.012), (0.08, 0.08, 0.024), frame_mat)
+        mb.add_cylinder((-0.74, 0.52, 0.18), (0.74, 0.52, 0.86), 0.016, 0.016, frame_mat, segments=6)
+        mb.add_cylinder((0.74, 0.52, 0.18), (-0.74, 0.52, 0.86), 0.016, 0.016, frame_mat, segments=6)
+
+        for i in range(14):
+            tx = -0.78 + i * 0.12
+            mb.add_cylinder((tx, -0.82, 0.25), (tx, 0.46, 0.96), 0.029, 0.029, tube_mat, segments=8, smooth=True)
+            mb.add_cylinder((tx, 0.36, 0.905), (tx, 0.44, 0.95), 0.036, 0.036, frame_mat, segments=8)
+        mb.add_box((0.0, -0.84, 0.23), (1.72, 0.11, 0.075), inox_mat)
         return mb.finalize("solar_water_heater")
 
     def _build_potted_bougainvillea(self) -> bpy.types.Mesh:
         mb = _MeshBuilder()
-        pot_mat = self._pick("mat_wall_terracotta", fallback_rgba=(0.74, 0.40, 0.28, 1.0), roughness=0.78)
-        soil_mat = self._pick("mat_bark_trunk", fallback_rgba=(0.24, 0.18, 0.12, 1.0), roughness=0.95)
-        leaf_mat = self._pick("mat_foliage_canopy", fallback_rgba=(0.18, 0.48, 0.20, 1.0), roughness=0.84)
-        flower_mat = self._pick("mat_bougainvillea_magenta", fallback_rgba=(0.86, 0.16, 0.48, 1.0), roughness=0.72)
-        mb.add_cylinder((0.0, 0.0, 0.0), (0.0, 0.0, 0.42), 0.18, 0.28, pot_mat, segments=12)
-        mb.add_cylinder((0.0, 0.0, 0.40), (0.0, 0.0, 0.46), 0.30, 0.30, pot_mat, segments=12)
-        mb.add_cylinder((0.0, 0.0, 0.41), (0.0, 0.0, 0.43), 0.25, 0.25, soil_mat, segments=10)
-        for ang_deg in (0, 120, 240):
-            a = math.radians(ang_deg)
-            mb.add_cylinder((0.0, 0.0, 0.42), (0.14 * math.cos(a), 0.14 * math.sin(a), 0.86), 0.024, 0.014, soil_mat, segments=5)
-        rng = random.Random(17)
-        for i in range(6):
-            a = i * math.pi / 3.0
-            cx, cy = 0.18 * math.cos(a), 0.18 * math.sin(a)
-            cz = 0.84 + rng.uniform(-0.08, 0.14)
-            mb.add_lobe((cx, cy, cz), (0.18, 0.16, 0.15), leaf_mat, u_seg=7, v_seg=5, jitter=0.14, seed=100 + i)
-        for i in range(5):
-            a = i * 2.0 * math.pi / 5.0 + 0.3
-            cx, cy = 0.20 * math.cos(a), 0.20 * math.sin(a)
-            cz = 0.96 + rng.uniform(-0.08, 0.10)
-            mb.add_lobe((cx, cy, cz), (0.13, 0.12, 0.10), flower_mat, u_seg=7, v_seg=5, jitter=0.16, seed=200 + i)
-        return mb.finalize("potted_bougainvillea")
+        pot_mat = self._pick("mat_wall_terracotta", fallback_rgba=(0.74, 0.40, 0.28, 1.0), roughness=0.76)
+        soil_mat = self._pick("mat_bark_trunk", fallback_rgba=(0.24, 0.18, 0.12, 1.0), roughness=0.94)
+        leaf_mat = self._pick("mat_foliage_canopy", fallback_rgba=(0.18, 0.48, 0.20, 1.0), roughness=0.82)
+        flower_mat = self._pick("mat_bougainvillea", "mat_bougainvillea_magenta", fallback_rgba=(0.86, 0.16, 0.48, 1.0), roughness=0.70)
 
+        pot_pts = [(0.0, 0.0, z) for z in (0.0, 0.04, 0.22, 0.39, 0.41, 0.46, 0.465)]
+        pot_r = [0.165, 0.18, 0.235, 0.275, 0.305, 0.305, 0.265]
+        mb.add_ring_tube(pot_pts, pot_r, pot_mat, segments=14, cap=True, smooth=True)
+        mb.add_cylinder((0.0, 0.0, 0.41), (0.0, 0.0, 0.445), 0.255, 0.245, soil_mat, segments=12, smooth=True)
+
+        rng = random.Random(17)
+        for i in range(4):
+            ang = math.radians(i * 90.0 + rng.uniform(-18.0, 18.0))
+            ca, sa = math.cos(ang), math.sin(ang)
+            p0 = (0.03 * ca, 0.03 * sa, 0.43)
+            p1 = (0.11 * ca, 0.11 * sa, 0.66)
+            p2 = (0.20 * ca, 0.20 * sa, 0.88 + rng.uniform(-0.05, 0.08))
+            mb.add_ring_tube([p0, p1, p2], [0.022, 0.016, 0.010], soil_mat, segments=6, smooth=True)
+            for k in range(3):
+                off_a = ang + rng.uniform(-0.55, 0.55)
+                dist = rng.uniform(0.10, 0.26)
+                cz = 0.72 + k * 0.12 + rng.uniform(-0.05, 0.06)
+                mb.add_leaf_tuft(
+                    (dist * math.cos(off_a), dist * math.sin(off_a), cz),
+                    rng.uniform(0.14, 0.20),
+                    rng.uniform(0.13, 0.19),
+                    rng.uniform(0.08, 0.13),
+                    leaf_mat,
+                    rot_deg=(rng.uniform(-28, 28), rng.uniform(-28, 28), rng.uniform(0, 360)),
+                    seed=100 + i * 10 + k,
+                    sides=6,
+                )
+
+        for i in range(10):
+            ang = (2.0 * math.pi * i) / 10.0 + rng.uniform(-0.22, 0.22)
+            rad = rng.uniform(0.06, 0.28)
+            cz = rng.uniform(0.76, 1.12)
+            mb.add_leaf_tuft(
+                (rad * math.cos(ang), rad * math.sin(ang), cz),
+                rng.uniform(0.09, 0.14),
+                rng.uniform(0.08, 0.13),
+                rng.uniform(0.06, 0.10),
+                flower_mat,
+                rot_deg=(rng.uniform(-35, 35), rng.uniform(-35, 35), rng.uniform(0, 360)),
+                seed=240 + i,
+                sides=6,
+            )
+        return mb.finalize("potted_bougainvillea")
 
     def _build_royal_palm_hq(self) -> bpy.types.Mesh:
         mb = _MeshBuilder()
-        trunk_mat = self._pick("mat_palm_trunk", "mat_stone_bench", fallback_rgba=(0.68, 0.67, 0.63, 1.0), roughness=0.86)
-        shaft_mat = self._pick("mat_palm_crownshaft", "mat_foliage_canopy", fallback_rgba=(0.24, 0.56, 0.24, 1.0), roughness=0.62)
-        frond_mat = self._pick("mat_foliage_canopy", fallback_rgba=(0.18, 0.48, 0.20, 1.0), roughness=0.82)
+        trunk_mat = self._pick("mat_bark_trunk", "mat_palm_trunk", fallback_rgba=(0.64, 0.63, 0.59, 1.0), roughness=0.86)
+        shaft_mat = self._pick("mat_foliage_canopy", "mat_palm_crownshaft", fallback_rgba=(0.24, 0.56, 0.24, 1.0), roughness=0.60)
+        frond_mat = self._pick("mat_foliage_canopy", fallback_rgba=(0.18, 0.48, 0.20, 1.0), roughness=0.80)
 
-        trunk_pts = [(0.0, 0.0, i * 1.12) for i in range(9)]
-        trunk_r = [0.30, 0.27, 0.28, 0.26, 0.24, 0.22, 0.20, 0.18, 0.17]
-        mb.add_ring_tube(trunk_pts, trunk_r, trunk_mat, segments=10)
-        mb.add_cylinder((0.0, 0.0, 8.9), (0.0, 0.0, 10.6), 0.19, 0.16, shaft_mat, segments=10)
-        for tier, (count, z_base, pitch, length) in enumerate([(7, 10.35, 0.35, 3.2), (5, 10.55, 0.85, 2.7)]):
+        trunk_pts = [
+            (0.0, 0.0, 0.0),
+            (0.02, -0.01, 0.75),
+            (0.03, -0.02, 1.70),
+            (0.02, 0.0, 2.85),
+            (0.0, 0.02, 4.00),
+            (-0.02, 0.02, 5.15),
+            (-0.01, 0.01, 6.30),
+            (0.0, 0.0, 7.50),
+            (0.0, 0.0, 8.75),
+        ]
+        trunk_r = [0.33, 0.27, 0.285, 0.295, 0.275, 0.245, 0.215, 0.190, 0.175]
+        mb.add_organic_trunk(
+            trunk_pts,
+            trunk_r,
+            trunk_mat,
+            segments=12,
+            flute_count=6,
+            flute_amp=0.06,
+            flute_decay_rings=2,
+            undulation=0.018,
+            seed=701,
+        )
+
+        shaft_pts = [(0.0, 0.0, 8.70), (0.0, 0.0, 9.20), (0.0, 0.0, 9.95), (0.0, 0.0, 10.58)]
+        mb.add_ring_tube(shaft_pts, [0.195, 0.205, 0.185, 0.155], shaft_mat, segments=12, cap=True, smooth=True)
+        mb.add_cylinder((0.0, 0.0, 10.50), (0.0, 0.0, 11.75), 0.045, 0.010, shaft_mat, segments=6)
+
+        tiers = [
+            (8, 10.32, 0.85, 1.75, 3.25, 12, 0.0),
+            (6, 10.54, 1.45, 1.05, 2.75, 11, 0.39),
+        ]
+        for count, z_base, arch_h, droop, length, pairs, phase in tiers:
             for i in range(count):
-                ang = (2.0 * math.pi * i) / count + tier * 0.45
-                ca, sa = math.cos(ang), math.sin(ang)
-                spine = []
-                widths = []
-                for s in range(6):
-                    t = s / 5.0
-                    dist = t * length
-                    z = z_base + math.sin(t * math.pi * 0.72) * (0.9 + pitch) - (t ** 2) * (1.6 - pitch * 0.5)
-                    spine.append((ca * dist, sa * dist, z))
-                    widths.append(0.08 + math.sin(t * math.pi) * 0.42)
-                mb.add_ribbon(spine, widths, frond_mat, droop_z=0.35)
+                ang = (2.0 * math.pi * i) / count + phase
+                mb.add_palm_frond(
+                    (0.0, 0.0, z_base),
+                    yaw_rad=ang,
+                    length=length,
+                    arch_height=arch_h,
+                    droop=droop,
+                    leaflet_pairs=pairs,
+                    frond_mat=frond_mat,
+                    rachis_mat=shaft_mat,
+                )
         return mb.finalize("royal_palm_hq")
 
     def _build_botanical_tree(self, variant: str) -> bpy.types.Mesh:
         mb = _MeshBuilder()
         bark_mat = self._pick("mat_bark_trunk", fallback_rgba=(0.38, 0.28, 0.20, 1.0), roughness=0.90)
         leaf_dark = self._pick("mat_foliage_dark", "mat_foliage_canopy", fallback_rgba=(0.14, 0.38, 0.16, 1.0), roughness=0.86)
-        leaf_light = self._pick("mat_foliage_canopy", fallback_rgba=(0.24, 0.56, 0.22, 1.0), roughness=0.82)
+        leaf_light = self._pick("mat_foliage_canopy", fallback_rgba=(0.24, 0.56, 0.22, 1.0), roughness=0.80)
 
-        cfg = {
-            "a": (9.2, 0.34, 4, 101),
-            "b": (10.4, 0.38, 5, 202),
-            "c": (8.5, 0.30, 4, 303),
-        }[variant]
-        height, r_base, n_branches, seed = cfg
-        rng = random.Random(seed)
+        rng = random.Random({"a": 101, "b": 202, "c": 303}[variant])
 
-        split_z = height * 0.42
-        trunk_pts = [
-            (0.0, 0.0, 0.0),
-            (rng.uniform(-0.08, 0.08), rng.uniform(-0.08, 0.08), split_z * 0.35),
-            (rng.uniform(-0.14, 0.14), rng.uniform(-0.14, 0.14), split_z * 0.72),
-            (rng.uniform(-0.12, 0.12), rng.uniform(-0.12, 0.12), split_z),
-        ]
-        mb.add_ring_tube(trunk_pts, [r_base * 1.35, r_base * 0.92, r_base * 0.76, r_base * 0.62], bark_mat, segments=9)
+        if variant == "a":
+            trunk_pts = [
+                (0.0, 0.0, 0.0),
+                (0.04, -0.05, 0.95),
+                (-0.06, 0.08, 2.15),
+                (-0.04, 0.05, 3.20),
+            ]
+            mb.add_organic_trunk(trunk_pts, [0.46, 0.33, 0.28, 0.24], bark_mat, segments=10, flute_count=5, flute_amp=0.20, seed=101)
+            fork_pt = Vector(trunk_pts[-1])
+            for b in range(5):
+                ang = (2.0 * math.pi * b) / 5.0 + rng.uniform(-0.20, 0.20)
+                ca, sa = math.cos(ang), math.sin(ang)
+                mid = fork_pt + Vector((ca * 1.45, sa * 1.45, rng.uniform(1.4, 2.0)))
+                tip = fork_pt + Vector((ca * rng.uniform(2.7, 3.3), sa * rng.uniform(2.7, 3.3), rng.uniform(2.7, 3.4)))
+                mb.add_ring_tube([fork_pt, mid, tip], [0.17, 0.12, 0.065], bark_mat, segments=7)
+                for sgn in (-1.0, 1.0):
+                    sub_a = ang + sgn * rng.uniform(0.38, 0.65)
+                    sub_tip = mid + Vector((math.cos(sub_a) * rng.uniform(1.4, 2.1), math.sin(sub_a) * rng.uniform(1.4, 2.1), rng.uniform(1.2, 2.0)))
+                    mb.add_ring_tube([mid, sub_tip], [0.095, 0.042], bark_mat, segments=6)
+                    for k in range(3):
+                        off = Vector((rng.uniform(-0.65, 0.65), rng.uniform(-0.65, 0.65), rng.uniform(0.05, 0.65)))
+                        mb.add_leaf_tuft(
+                            sub_tip + off,
+                            rng.uniform(0.72, 1.05),
+                            rng.uniform(0.68, 0.98),
+                            rng.uniform(0.32, 0.48),
+                            leaf_light if k > 0 else leaf_dark,
+                            rot_deg=(rng.uniform(-16, 16), rng.uniform(-16, 16), rng.uniform(0, 360)),
+                            seed=1100 + b * 20 + k + (0 if sgn < 0 else 7),
+                            sides=7,
+                        )
+                mb.add_leaf_tuft(
+                    tip + Vector((0.0, 0.0, 0.25)),
+                    rng.uniform(0.85, 1.15),
+                    rng.uniform(0.78, 1.05),
+                    rng.uniform(0.34, 0.50),
+                    leaf_light,
+                    rot_deg=(rng.uniform(-14, 14), rng.uniform(-14, 14), rng.uniform(0, 360)),
+                    seed=1300 + b,
+                    sides=7,
+                )
+            for c_i in range(6):
+                ca_ang = (2.0 * math.pi * c_i) / 6.0
+                r_c = rng.uniform(0.5, 1.6)
+                mb.add_leaf_tuft(
+                    (r_c * math.cos(ca_ang), r_c * math.sin(ca_ang), rng.uniform(7.5, 8.4)),
+                    rng.uniform(0.90, 1.25),
+                    rng.uniform(0.85, 1.15),
+                    rng.uniform(0.36, 0.52),
+                    leaf_light,
+                    rot_deg=(rng.uniform(-12, 12), rng.uniform(-12, 12), rng.uniform(0, 360)),
+                    seed=1400 + c_i,
+                    sides=7,
+                )
 
-        top_base = Vector(trunk_pts[-1])
-        for b in range(n_branches):
-            ang = (2.0 * math.pi * b) / n_branches + rng.uniform(-0.25, 0.25)
-            reach = rng.uniform(1.6, 2.5)
-            b_end = top_base + Vector((math.cos(ang) * reach, math.sin(ang) * reach, rng.uniform(2.0, 3.1)))
-            mb.add_cylinder(top_base, b_end, r_base * 0.40, r_base * 0.18, bark_mat, segments=7)
-            mb.add_lobe(
-                b_end + Vector((0.0, 0.0, 0.2)),
-                (rng.uniform(1.5, 2.1), rng.uniform(1.4, 2.0), rng.uniform(1.1, 1.5)),
-                leaf_dark,
-                u_seg=8,
-                v_seg=5,
-                jitter=0.18,
-                seed=seed + b * 11,
-            )
-            mb.add_lobe(
-                b_end + Vector((math.cos(ang) * 0.45, math.sin(ang) * 0.45, 0.75)),
-                (rng.uniform(1.2, 1.7), rng.uniform(1.2, 1.6), rng.uniform(0.9, 1.3)),
-                leaf_light,
-                u_seg=8,
-                v_seg=5,
-                jitter=0.20,
-                seed=seed + b * 23,
-            )
+        elif variant == "b":
+            trunk_pts = [
+                (0.0, 0.0, 0.0),
+                (-0.03, 0.04, 1.5),
+                (0.04, -0.02, 3.6),
+                (0.02, 0.03, 5.8),
+                (0.0, 0.0, 7.9),
+            ]
+            mb.add_organic_trunk(trunk_pts, [0.48, 0.34, 0.28, 0.20, 0.11], bark_mat, segments=10, flute_count=5, flute_amp=0.18, seed=202)
+            tier_specs = [
+                (4.1, 5, 2.8, 0.45, 0.13),
+                (6.0, 5, 2.3, 0.55, 0.10),
+                (7.7, 4, 1.5, 0.70, 0.07),
+            ]
+            t_seed = 2100
+            for tz, nb, reach, rise, br in tier_specs:
+                origin = Vector((0.0, 0.0, tz))
+                phase = rng.uniform(0.0, 1.2)
+                for b in range(nb):
+                    ang = (2.0 * math.pi * b) / nb + phase + rng.uniform(-0.18, 0.18)
+                    ca, sa = math.cos(ang), math.sin(ang)
+                    mid = origin + Vector((ca * reach * 0.55, sa * reach * 0.55, rise * 0.45))
+                    tip = origin + Vector((ca * reach, sa * reach, rise))
+                    mb.add_ring_tube([origin, mid, tip], [br, br * 0.65, br * 0.32], bark_mat, segments=6)
+                    for k, pt in enumerate((mid, tip)):
+                        for j in range(2):
+                            t_seed += 1
+                            off = Vector((rng.uniform(-0.55, 0.55), rng.uniform(-0.55, 0.55), rng.uniform(0.10, 0.45)))
+                            mb.add_leaf_tuft(
+                                pt + off,
+                                rng.uniform(0.75, 1.10),
+                                rng.uniform(0.70, 1.00),
+                                rng.uniform(0.24, 0.38),
+                                leaf_dark if (k == 0 and j == 0) else leaf_light,
+                                rot_deg=(rng.uniform(-10, 10), rng.uniform(-10, 10), rng.uniform(0, 360)),
+                                seed=t_seed,
+                                sides=7,
+                            )
+            for k in range(4):
+                mb.add_leaf_tuft(
+                    (rng.uniform(-0.6, 0.6), rng.uniform(-0.6, 0.6), rng.uniform(8.8, 9.6)),
+                    rng.uniform(0.85, 1.15),
+                    rng.uniform(0.80, 1.10),
+                    rng.uniform(0.32, 0.48),
+                    leaf_light,
+                    rot_deg=(rng.uniform(-12, 12), rng.uniform(-12, 12), rng.uniform(0, 360)),
+                    seed=2600 + k,
+                    sides=7,
+                )
 
-        mb.add_lobe(
-            (0.0, 0.0, height - 1.5),
-            (2.2, 2.1, 1.5),
-            leaf_light,
-            u_seg=9,
-            v_seg=6,
-            jitter=0.18,
-            seed=seed + 99,
-        )
+        else:
+            trunk_pts = [
+                (0.0, 0.0, 0.0),
+                (0.03, 0.03, 1.3),
+                (-0.04, 0.05, 2.8),
+                (-0.02, 0.02, 4.3),
+            ]
+            mb.add_organic_trunk(trunk_pts, [0.40, 0.28, 0.23, 0.19], bark_mat, segments=10, flute_count=4, flute_amp=0.16, seed=303)
+            fork_pt = Vector(trunk_pts[-1])
+            for b in range(5):
+                ang = (2.0 * math.pi * b) / 5.0 + rng.uniform(-0.22, 0.22)
+                ca, sa = math.cos(ang), math.sin(ang)
+                mid = fork_pt + Vector((ca * 1.15, sa * 1.15, rng.uniform(1.4, 2.0)))
+                tip = fork_pt + Vector((ca * rng.uniform(1.9, 2.4), sa * rng.uniform(1.9, 2.4), rng.uniform(2.5, 3.2)))
+                mb.add_ring_tube([fork_pt, mid, tip], [0.14, 0.095, 0.05], bark_mat, segments=7)
+                for sgn in (-1.0, 1.0):
+                    sub_a = ang + sgn * rng.uniform(0.35, 0.60)
+                    sub_tip = mid + Vector((math.cos(sub_a) * rng.uniform(1.0, 1.5), math.sin(sub_a) * rng.uniform(1.0, 1.5), rng.uniform(1.2, 1.9)))
+                    mb.add_ring_tube([mid, sub_tip], [0.075, 0.038], bark_mat, segments=6)
+                    for k in range(2):
+                        off = Vector((rng.uniform(-0.5, 0.5), rng.uniform(-0.5, 0.5), rng.uniform(0.05, 0.55)))
+                        mb.add_leaf_tuft(
+                            sub_tip + off,
+                            rng.uniform(0.68, 0.96),
+                            rng.uniform(0.64, 0.92),
+                            rng.uniform(0.38, 0.56),
+                            leaf_dark if k == 0 else leaf_light,
+                            rot_deg=(rng.uniform(-22, 22), rng.uniform(-22, 22), rng.uniform(0, 360)),
+                            seed=3100 + b * 20 + k + (0 if sgn < 0 else 5),
+                            sides=7,
+                        )
+                mb.add_leaf_tuft(
+                    tip + Vector((0.0, 0.0, 0.3)),
+                    rng.uniform(0.78, 1.02),
+                    rng.uniform(0.72, 0.96),
+                    rng.uniform(0.42, 0.60),
+                    leaf_light,
+                    rot_deg=(rng.uniform(-18, 18), rng.uniform(-18, 18), rng.uniform(0, 360)),
+                    seed=3300 + b,
+                    sides=7,
+                )
+            for k in range(5):
+                ca_ang = (2.0 * math.pi * k) / 5.0
+                mb.add_leaf_tuft(
+                    (0.75 * math.cos(ca_ang), 0.75 * math.sin(ca_ang), rng.uniform(7.2, 8.0)),
+                    rng.uniform(0.82, 1.08),
+                    rng.uniform(0.78, 1.02),
+                    rng.uniform(0.42, 0.58),
+                    leaf_light,
+                    rot_deg=(rng.uniform(-16, 16), rng.uniform(-16, 16), rng.uniform(0, 360)),
+                    seed=3400 + k,
+                    sides=7,
+                )
+
         return mb.finalize(f"botanical_tree_{variant}")
 
     def _build_baobab_hero_tree(self) -> bpy.types.Mesh:
         mb = _MeshBuilder()
-        bark_mat = self._pick("mat_baobab_bark", "mat_bark_trunk", fallback_rgba=(0.54, 0.50, 0.46, 1.0), roughness=0.88)
+        bark_mat = self._pick("mat_bark_trunk", "mat_baobab_bark", fallback_rgba=(0.54, 0.50, 0.46, 1.0), roughness=0.88)
         leaf_dark = self._pick("mat_foliage_dark", "mat_foliage_canopy", fallback_rgba=(0.16, 0.40, 0.16, 1.0), roughness=0.86)
-        leaf_light = self._pick("mat_foliage_canopy", fallback_rgba=(0.24, 0.54, 0.22, 1.0), roughness=0.82)
+        leaf_light = self._pick("mat_foliage_canopy", fallback_rgba=(0.24, 0.54, 0.22, 1.0), roughness=0.80)
 
-        trunk_pts = [(0.0, 0.0, 0.0), (0.04, -0.04, 1.3), (-0.05, 0.06, 2.9), (0.0, 0.0, 4.6), (0.0, 0.0, 6.0)]
-        trunk_r = [1.05, 0.92, 0.98, 0.82, 0.62]
-        mb.add_ring_tube(trunk_pts, trunk_r, bark_mat, segments=12)
+        trunk_pts = [
+            (0.0, 0.0, 0.0),
+            (0.03, -0.02, 0.75),
+            (0.05, -0.04, 1.65),
+            (0.01, 0.02, 2.75),
+            (-0.04, 0.05, 3.85),
+            (-0.02, 0.02, 4.90),
+            (0.0, 0.0, 5.75),
+        ]
+        trunk_r = [1.22, 1.02, 0.96, 1.06, 0.98, 0.80, 0.64]
+        mb.add_organic_trunk(
+            trunk_pts,
+            trunk_r,
+            bark_mat,
+            segments=14,
+            flute_count=6,
+            flute_amp=0.22,
+            flute_decay_rings=3,
+            undulation=0.045,
+            seed=1993,
+        )
 
         rng = random.Random(1993)
-        crown_origin = Vector((0.0, 0.0, 5.7))
-        for i in range(6):
-            ang = (2.0 * math.pi * i) / 6.0 + rng.uniform(-0.18, 0.18)
-            mid = crown_origin + Vector((math.cos(ang) * 1.6, math.sin(ang) * 1.6, 1.6))
-            tip = crown_origin + Vector((math.cos(ang) * 3.1, math.sin(ang) * 3.1, rng.uniform(2.6, 3.6)))
-            mb.add_ring_tube([crown_origin, mid, tip], [0.44, 0.28, 0.16], bark_mat, segments=7)
-            mb.add_lobe(tip, (1.9, 1.7, 1.15), leaf_dark, u_seg=8, v_seg=5, jitter=0.18, seed=400 + i)
-            mb.add_lobe(tip + Vector((0.0, 0.0, 0.65)), (1.6, 1.5, 0.95), leaf_light, u_seg=8, v_seg=5, jitter=0.18, seed=500 + i)
-        mb.add_lobe((0.0, 0.0, 9.7), (2.7, 2.5, 1.4), leaf_light, u_seg=9, v_seg=6, jitter=0.16, seed=600)
+        crown_origin = Vector((0.0, 0.0, 5.45))
+        tuft_seed = 4000
+        for i in range(7):
+            ang = (2.0 * math.pi * i) / 7.0 + rng.uniform(-0.16, 0.16)
+            ca, sa = math.cos(ang), math.sin(ang)
+            p_start = crown_origin + Vector((ca * 0.28, sa * 0.28, rng.uniform(-0.20, 0.25)))
+            p_mid = p_start + Vector((ca * rng.uniform(1.4, 1.9), sa * rng.uniform(1.4, 1.9), rng.uniform(1.2, 1.8)))
+            p_tip = p_start + Vector((ca * rng.uniform(2.8, 3.6), sa * rng.uniform(2.8, 3.6), rng.uniform(2.3, 3.1)))
+            mb.add_ring_tube([p_start, p_mid, p_tip], [0.36, 0.22, 0.11], bark_mat, segments=8)
+
+            for sgn in (-1.0, 1.0):
+                sub_a = ang + sgn * rng.uniform(0.32, 0.58)
+                sub_mid = p_mid + Vector((math.cos(sub_a) * 0.95, math.sin(sub_a) * 0.95, rng.uniform(0.7, 1.2)))
+                sub_tip = p_mid + Vector((math.cos(sub_a) * rng.uniform(1.7, 2.3), math.sin(sub_a) * rng.uniform(1.7, 2.3), rng.uniform(1.3, 2.2)))
+                mb.add_ring_tube([p_mid, sub_mid, sub_tip], [0.15, 0.095, 0.048], bark_mat, segments=6)
+
+                for k in range(3):
+                    tuft_seed += 1
+                    off = Vector((rng.uniform(-0.62, 0.62), rng.uniform(-0.62, 0.62), rng.uniform(-0.08, 0.52)))
+                    mb.add_leaf_tuft(
+                        sub_tip + off,
+                        rng.uniform(0.55, 0.92),
+                        rng.uniform(0.50, 0.86),
+                        rng.uniform(0.26, 0.42),
+                        leaf_dark if k == 0 else leaf_light,
+                        rot_deg=(rng.uniform(-22, 22), rng.uniform(-22, 22), rng.uniform(0, 360)),
+                        seed=tuft_seed,
+                        sides=7,
+                    )
+
+            for k in range(2):
+                tuft_seed += 1
+                off = Vector((rng.uniform(-0.50, 0.50), rng.uniform(-0.50, 0.50), rng.uniform(0.0, 0.48)))
+                mb.add_leaf_tuft(
+                    p_tip + off,
+                    rng.uniform(0.62, 0.95),
+                    rng.uniform(0.58, 0.88),
+                    rng.uniform(0.28, 0.44),
+                    leaf_light,
+                    rot_deg=(rng.uniform(-18, 18), rng.uniform(-18, 18), rng.uniform(0, 360)),
+                    seed=tuft_seed,
+                    sides=7,
+                )
+
+        for k in range(8):
+            tuft_seed += 1
+            ang = (2.0 * math.pi * k) / 8.0 + rng.uniform(-0.20, 0.20)
+            r_top = rng.uniform(0.35, 1.85)
+            cz = rng.uniform(8.8, 10.1)
+            mb.add_leaf_tuft(
+                (r_top * math.cos(ang), r_top * math.sin(ang), cz),
+                rng.uniform(0.68, 1.02),
+                rng.uniform(0.64, 0.96),
+                rng.uniform(0.30, 0.46),
+                leaf_light if k % 3 != 0 else leaf_dark,
+                rot_deg=(rng.uniform(-16, 16), rng.uniform(-16, 16), rng.uniform(0, 360)),
+                seed=tuft_seed,
+                sides=7,
+            )
         return mb.finalize("baobab_hero_tree")
 
     def _build_hedge_bush(self) -> bpy.types.Mesh:
         mb = _MeshBuilder()
+        bark_mat = self._pick("mat_bark_trunk", fallback_rgba=(0.30, 0.22, 0.15, 1.0), roughness=0.92)
         leaf_dark = self._pick("mat_foliage_dark", "mat_foliage_canopy", fallback_rgba=(0.14, 0.40, 0.16, 1.0), roughness=0.88)
-        leaf_light = self._pick("mat_foliage_canopy", fallback_rgba=(0.24, 0.56, 0.22, 1.0), roughness=0.84)
-        mb.add_lobe((-0.30, 0.0, 0.38), (0.36, 0.38, 0.38), leaf_dark, u_seg=7, v_seg=5, jitter=0.15, seed=71)
-        mb.add_lobe((0.30, 0.04, 0.36), (0.35, 0.36, 0.36), leaf_dark, u_seg=7, v_seg=5, jitter=0.15, seed=72)
-        mb.add_lobe((0.0, -0.05, 0.48), (0.42, 0.36, 0.36), leaf_light, u_seg=7, v_seg=5, jitter=0.15, seed=73)
+        leaf_light = self._pick("mat_foliage_canopy", fallback_rgba=(0.24, 0.56, 0.22, 1.0), roughness=0.82)
+
+        for sx in (-0.22, 0.0, 0.22):
+            mb.add_cylinder((sx, 0.0, 0.0), (sx * 1.15, 0.02, 0.34), 0.024, 0.014, bark_mat, segments=5)
+
+        rng = random.Random(71)
+        clusters = [
+            (-0.32, 0.02, 0.28, 0.26, 0.28, 0.26, leaf_dark),
+            (0.32, -0.02, 0.27, 0.26, 0.27, 0.25, leaf_dark),
+            (0.0, 0.04, 0.30, 0.30, 0.28, 0.28, leaf_dark),
+            (-0.24, -0.10, 0.46, 0.24, 0.24, 0.22, leaf_light),
+            (0.24, 0.10, 0.45, 0.24, 0.23, 0.22, leaf_light),
+            (0.0, -0.06, 0.54, 0.28, 0.25, 0.24, leaf_light),
+            (-0.12, 0.12, 0.50, 0.22, 0.22, 0.20, leaf_light),
+            (0.14, -0.12, 0.48, 0.22, 0.21, 0.20, leaf_light),
+            (0.0, 0.0, 0.62, 0.25, 0.22, 0.18, leaf_light),
+        ]
+        for idx, (cx, cy, cz, rx, ry, rz, mat) in enumerate(clusters):
+            mb.add_leaf_tuft(
+                (cx, cy, cz),
+                rx,
+                ry,
+                rz,
+                mat,
+                rot_deg=(rng.uniform(-16, 16), rng.uniform(-16, 16), rng.uniform(0, 360)),
+                seed=700 + idx,
+                sides=7,
+            )
         return mb.finalize("hedge_bush")

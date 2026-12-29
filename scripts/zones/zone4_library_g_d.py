@@ -259,13 +259,15 @@ def _build_library(spec, buildings, cols, mats, assets: AssetLibrary):
             scr.append(fn.box(a, 0.28, zc, 0.62, 0.14, 0.62, rx=45.0))
     add_batched_boxes("LibraryG_WhiteBreezeBlockScreen_NW", scr, col, pillar_w)
 
-    parapet = []
+    parapet, coping = [], []
     for e in edges:
         f = Frame(*e)
         if f.L < 0.5:
             continue
         parapet.append(f.box(f.L / 2, -0.15, (BODY_TOP + ROOF_TOP) / 2, f.L + 0.3, 0.3, ROOF_TOP - BODY_TOP))
+        coping.append(f.box(f.L / 2, -0.15, ROOF_TOP + 0.04, f.L + 0.38, 0.38, 0.08))
     add_batched_boxes("LibraryG_RoofParapet", parapet, col, white)
+    add_batched_boxes("LibraryG_RoofParapetCoping", coping, col, alum)
 
     crown = [
         ((64.2, 118.5, 39.75), (8.6, 0.45, 0.9), (0, 0, 0)),
@@ -279,23 +281,32 @@ def _build_library(spec, buildings, cols, mats, assets: AssetLibrary):
     mr.append(((64.6, 128.0, ROOF_TOP - 0.08), (5.0, 6.2, 0.16), (0, 0, 0)))
     add_batched_boxes("LibraryG_ElevatorMachineRoom", mr, col, charcoal)
 
+    chillers, chiller_fans = [], []
+    for cx, cy in ((59.5, 126.5), (59.5, 129.5), (69.5, 126.5)):
+        chillers.append(((cx, cy, BODY_TOP + 0.45), (2.2, 1.4, 0.90), (0, 0, 0)))
+        chiller_fans.append(((cx - 0.5, cy, BODY_TOP + 0.92), (0.75, 0.75, 0.04), (0, 0, 0)))
+        chiller_fans.append(((cx + 0.5, cy, BODY_TOP + 0.92), (0.75, 0.75, 0.04), (0, 0, 0)))
+    add_batched_boxes("LibraryG_RooftopHVACChillers", chillers, col, mats["mat_wall_light_grey"])
+    add_batched_boxes("LibraryG_RooftopHVACFans", chiller_fans, col, ink)
+
     fs = Frame(*south)
     s_lat = []
     sa_c = fs.L * 0.5
     s_z0, s_z1 = FLOOR0 + FH * 2.0, FLOOR0 + FH * 5.0
-    s_lat.append(fs.box(sa_c, 0.52, s_z0, 4.6, 0.26, 0.22))
-    s_lat.append(fs.box(sa_c, 0.52, s_z1, 4.6, 0.26, 0.22))
-    s_lat.append(fs.box(sa_c - 2.25, 0.52, (s_z0 + s_z1) * 0.5, 0.24, 0.26, s_z1 - s_z0))
-    s_lat.append(fs.box(sa_c + 2.25, 0.52, (s_z0 + s_z1) * 0.5, 0.24, 0.26, s_z1 - s_z0))
+    s_lat.append(fs.box(sa_c, 0.54, s_z0, 4.7, 0.30, 0.24))
+    s_lat.append(fs.box(sa_c, 0.54, s_z1, 4.7, 0.30, 0.24))
+    s_lat.append(fs.box(sa_c - 2.28, 0.54, (s_z0 + s_z1) * 0.5, 0.26, 0.30, s_z1 - s_z0))
+    s_lat.append(fs.box(sa_c + 2.28, 0.54, (s_z0 + s_z1) * 0.5, 0.26, 0.30, s_z1 - s_z0))
     add_batched_boxes("LibraryG_SouthCenterBreezeFrame", s_lat, col, white)
+    add_batched_boxes("LibraryG_SouthCenterBreezeShadowBack", [fs.box(sa_c, 0.34, (s_z0 + s_z1) * 0.5, 4.35, 0.08, s_z1 - s_z0 - 0.16)], col, charcoal)
     s_cells = []
     for rz in range(int((s_z1 - s_z0 - 0.4) / 0.55)):
         zc = s_z0 + 0.35 + rz * 0.55
-        s_cells.append(fs.box(sa_c, 0.48, zc, 4.2, 0.16, 0.09))
+        s_cells.append(fs.box(sa_c, 0.50, zc, 4.2, 0.18, 0.09))
     for ci in range(9):
-        s_cells.append(fs.box(sa_c - 2.0 + ci * 0.5, 0.48, (s_z0 + s_z1) * 0.5, 0.09, 0.16, s_z1 - s_z0 - 0.2))
+        s_cells.append(fs.box(sa_c - 2.0 + ci * 0.5, 0.50, (s_z0 + s_z1) * 0.5, 0.09, 0.18, s_z1 - s_z0 - 0.2))
     add_batched_boxes("LibraryG_SouthCenterTerracottaPanel_L3toL5", s_cells, col, orange)
-    bx_s, by_s = fs.pt(sa_c, 0.40)
+    bx_s, by_s = fs.pt(sa_c, 0.41)
     add_uv_quad("LibraryG_SouthBreezeTexPanel_L3toL5", (bx_s, by_s, (s_z0 + s_z1) * 0.5), 4.2, s_z1 - s_z0 - 0.24, fs.yaw, col, orange)
 
     piers = [
@@ -303,6 +314,28 @@ def _build_library(spec, buildings, cols, mats, assets: AssetLibrary):
         fs.box(fs.L - 1.1, 0.34, (FLOOR0 + BODY_TOP) * 0.5, 1.5, 0.42, BODY_TOP - FLOOR0),
     ]
     add_batched_boxes("LibraryG_SouthSymmetricWhitePiers", piers, col, white)
+
+    pier_win_g, pier_win_f = [], []
+    for pa in (1.1, fs.L - 1.1):
+        for zb in floor_bases:
+            pier_win_g.append(fs.box(pa, 0.56, zb + 1.85, 0.62, 0.05, 1.95))
+            pier_win_f.append(fs.box(pa, 0.58, zb + 0.86, 0.72, 0.10, 0.07))
+            pier_win_f.append(fs.box(pa, 0.58, zb + 2.84, 0.72, 0.10, 0.07))
+            pier_win_f.append(fs.box(pa - 0.33, 0.58, zb + 1.85, 0.06, 0.10, 2.02))
+            pier_win_f.append(fs.box(pa + 0.33, 0.58, zb + 1.85, 0.06, 0.10, 2.02))
+    add_batched_boxes("LibraryG_SouthPierWindows", pier_win_g, col, glass)
+    add_batched_boxes("LibraryG_SouthPierWindowFrames", pier_win_f, col, alum)
+
+    cw_mull, cw_fins = [], []
+    cw_w = fs.L - 4.0
+    if cw_w > 2.0:
+        for k in range(int(cw_w / 1.5) + 1):
+            ma = 2.0 + min(k * 1.5, cw_w)
+            cw_mull.append(fs.box(ma, 0.24, (FLOOR0 + BODY_TOP) * 0.5, 0.06, 0.10, BODY_TOP - FLOOR0 - 0.2))
+        for zb in floor_bases:
+            cw_fins.append(fs.box(fs.L * 0.5, 0.28, zb + 0.12, cw_w, 0.24, 0.10))
+    add_batched_boxes("LibraryG_SouthCurtainWallMullions", cw_mull, col, alum)
+    add_batched_boxes("LibraryG_SouthSpandrelFins", cw_fins, col, white)
 
     terrace_box = [fs.box(fs.L * 0.5, 0.42, FLOOR0 + 0.32, fs.L - 1.2, 0.58, 0.55)]
     add_batched_boxes("LibraryG_L2PlantedTerraceCurb", terrace_box, col, white)
@@ -325,6 +358,7 @@ def _build_library(spec, buildings, cols, mats, assets: AssetLibrary):
             rails.append(((ramp_x + sx, yy, zz + 0.52), (0.05, 0.05, 1.04), (0, 0, 0)))
     for sx in (-0.95, 0.95):
         rails.append(((ramp_x + sx, 119.2, 0.45 + 1.02), (0.05, 2.4, 0.05), (0, 0, 0)))
+        rails.append(((ramp_x + sx, 119.2, 0.45 + 0.62), (0.04, 2.4, 0.04), (0, 0, 0)))
         rails.append(((ramp_x + sx, 120.35, 0.45 + 0.52), (0.05, 0.05, 1.04), (0, 0, 0)))
     add_batched_boxes("LibraryG_RampSilverTubularHandrail", rails, col, silver)
 
@@ -336,11 +370,27 @@ def _build_library(spec, buildings, cols, mats, assets: AssetLibrary):
     stair_ang = math.degrees(math.atan2(0.6, 3.1))
     for s in (-3.1, 3.1):
         hr.append(((sx0 + s, sy_stair - 1.65, 1.25), (0.05, 3.2, 0.05), (stair_ang, 0, 0)))
+        hr.append(((sx0 + s, sy_stair - 1.65, 0.92), (0.04, 3.2, 0.04), (stair_ang, 0, 0)))
         for k in range(4):
             yy = sy_stair - 3.15 + k * 1.0
             zz = 0.6 * k / 3.0
             hr.append(((sx0 + s, yy, zz + 0.48), (0.05, 0.05, 0.96), (0, 0, 0)))
     add_batched_boxes("LibraryG_SouthStepsHandrail", hr, col, silver)
+
+    canopy_frame = [
+        ((sx0, sy_stair - 1.35, 3.85), (6.8, 2.6, 0.10), (0, 0, 0)),
+        ((sx0 - 3.2, sy_stair - 1.35, 4.18), (0.06, 2.75, 0.06), (18.0, 0, 0)),
+        ((sx0 + 3.2, sy_stair - 1.35, 4.18), (0.06, 2.75, 0.06), (18.0, 0, 0)),
+    ]
+    add_batched_boxes("LibraryG_SouthEntranceCanopyFrame", canopy_frame, col, ink)
+    add_box("LibraryG_SouthEntranceCanopyGlass", (sx0, sy_stair - 1.35), (6.5, 2.35, 0.04), 3.88, col, mats.get("mat_glass_canopy") or clear)
+
+    lamp_mat = _mat(mats, "mat_lamp_globe", (0.98, 0.98, 0.94, 1.0), 0.2)
+    lobby_lights = []
+    for lx in (sx0 - 3.6, sx0 - 1.2, sx0 + 1.2, sx0 + 3.6):
+        for ly in (sy_stair + 2.8, sy_stair + 5.2):
+            lobby_lights.append(((lx, ly, 3.92), (1.4, 0.22, 0.06), (0, 0, 0)))
+    add_batched_boxes("LibraryG_LobbyCeilingLights", lobby_lights, col, lamp_mat)
 
     inner = []
     ty = sy_stair + 3.4
@@ -376,6 +426,10 @@ def _build_library(spec, buildings, cols, mats, assets: AssetLibrary):
 
     pf_x, pf_y = 75.2, 137.4
     add_box("LibraryG_CobaltPrefab_Body", (pf_x, pf_y), (4.0, 5.8, 2.8), 0.0, col, mats["mat_metal_shed_blue"], mats["mat_roof_white_slab"])
+    add_box("LibraryG_CobaltPrefab_RoofOverhang", (pf_x, pf_y), (4.5, 6.3, 0.10), 2.80, col, mats["mat_roof_white_slab"])
+    pf_ribs = [((pf_x - 2.0 + i * 0.5, pf_y, 2.91), (0.06, 6.25, 0.04), (0, 0, 0)) for i in range(9)]
+    add_batched_boxes("LibraryG_CobaltPrefab_RoofTrim", pf_ribs, col, alum)
+    assets.place("ac_outdoor_unit", "LibraryG_CobaltPrefab_AC", (pf_x + 2.22, pf_y + 1.0, 1.8), 90.0, col)
     add_box("LibraryG_CobaltPrefab_Door", (pf_x, pf_y - 2.92), (1.05, 0.06, 2.15), 0.0, col, glass)
     add_batched_boxes(
         "LibraryG_CobaltPrefab_WhiteTrim",
@@ -413,7 +467,8 @@ def _build_library(spec, buildings, cols, mats, assets: AssetLibrary):
         mats["mat_bark_trunk"],
         mats["mat_foliage_canopy"],
     )
-    picket_r = sp["planter_radius_m"] + 0.25
+    add_cylinder("CayBaoBap_StoneTreeCurb", (bx, by), sp["planter_radius_m"] + 0.14, 0.0, 0.34, 28, col, mats["mat_wall_cool_concrete"])
+    picket_r = sp["planter_radius_m"] + 0.28
     pickets = []
     n_p = 32
     for i in range(n_p):
@@ -421,15 +476,32 @@ def _build_library(spec, buildings, cols, mats, assets: AssetLibrary):
         a1 = 2.0 * math.pi * (i + 1) / n_p
         px0, py0 = bx + math.cos(a0) * picket_r, by + math.sin(a0) * picket_r
         px1, py1 = bx + math.cos(a1) * picket_r, by + math.sin(a1) * picket_r
-        pickets.append(((px0, py0, 0.52), (0.05, 0.05, 1.04), (0, 0, 0)))
+        is_post = (i % 8 == 0)
+        pw = 0.09 if is_post else 0.05
+        ph = 1.14 if is_post else 1.04
+        pickets.append(((px0, py0, ph * 0.5), (pw, pw, ph), (0, 0, 0)))
         seg_l = math.hypot(px1 - px0, py1 - py0)
         seg_yaw = math.degrees(math.atan2(py1 - py0, px1 - px0))
         pickets.append((((px0 + px1) * 0.5, (py0 + py1) * 0.5, 0.92), (seg_l, 0.04, 0.05), (0, 0, seg_yaw)))
         pickets.append((((px0 + px1) * 0.5, (py0 + py1) * 0.5, 0.28), (seg_l, 0.04, 0.05), (0, 0, seg_yaw)))
     add_batched_boxes("CayBaoBap_WhiteMetalPicketFence", pickets, col, pillar_w)
     plaque_m = _mat(mats, "mat_sign_baobab_purple", (0.38, 0.18, 0.58, 1.0), 0.5)
-    add_batched_boxes("CayBaoBap_PlaquePost", [((bx, by - picket_r - 0.15, 0.45), (0.06, 0.06, 0.9), (0, 0, 0))], col, pillar_w)
-    add_batched_boxes("CayBaoBap_Plaque_BAO_BAP", [((bx, by - picket_r - 0.18, 0.92), (0.68, 0.05, 0.34), (0, 0, 0))], col, plaque_m)
+    sign_baobab = mats.get("mat_sign_baobab") or plaque_m
+    add_batched_boxes("CayBaoBap_PlaquePost", [((bx, by - picket_r - 0.16, 0.45), (0.06, 0.06, 0.9), (0, 0, 0))], col, pillar_w)
+    add_batched_boxes("CayBaoBap_Plaque_BAO_BAP", [((bx, by - picket_r - 0.19, 0.92), (0.72, 0.05, 0.38), (0, 0, 0))], col, plaque_m)
+    add_uv_quad("CayBaoBap_PlaqueGraphic", (bx, by - picket_r - 0.23, 0.92), 0.68, 0.34, 0.0, col, sign_baobab)
+
+    plaza_seams = []
+    for k in range(-3, 4):
+        plaza_seams.append(((bx + k * 2.2, by, 0.008), (0.03, 13.0, 0.004), (0, 0, 0)))
+        plaza_seams.append(((bx, by + k * 2.2, 0.008), (13.0, 0.03, 0.004), (0, 0, 0)))
+    add_batched_boxes("BaobabPlaza_TileSeams", plaza_seams, col, mats["mat_wall_cool_concrete"])
+    assets.place("vnpt_stone_bench", "BaobabPlaza_Bench_W", (bx - picket_r - 2.1, by - 0.5, 0.0), 90.0, col)
+    assets.place("vnpt_stone_bench", "BaobabPlaza_Bench_E", (bx + picket_r + 2.1, by - 0.5, 0.0), -90.0, col)
+    assets.place("potted_bougainvillea", "BaobabPlaza_Planter_SW", (bx - picket_r - 1.6, by - picket_r - 1.2, 0.0), 15.0, col)
+    assets.place("potted_bougainvillea", "BaobabPlaza_Planter_SE", (bx + picket_r + 1.6, by - picket_r - 1.2, 0.0), 75.0, col)
+    for bi, bx_off in enumerate((-1.4, -0.5, 0.4, 1.3)):
+        assets.place("bicycle_blue" if bi % 2 == 0 else "bicycle_white", f"BaobabPlaza_Bicycle_{bi:02d}", (bx + bx_off, by + picket_r + 1.8, 0.0), 0.0, col)
 
 
 def _build_hall_d(buildings, cols, mats, assets: AssetLibrary):
@@ -450,7 +522,7 @@ def _build_hall_d(buildings, cols, mats, assets: AssetLibrary):
         if f.L > 20 and abs(f.out[1]) > 0.7:
             add_window_facade_strip(f"HallD_Windows_{'S' if f.out[1] < 0 else 'N'}", e[0], e[1], floors, 1.5, 1.8, 3.6, 0.95, 0.04, col, frame, dark)
 
-    slabs, lou, rail_parts = [], [], []
+    slabs, lou, rail_parts, drip_hoods, fluor_lights, downspouts = [], [], [], [], [], []
     south = max((e for e in edges if Frame(*e).out[1] < -0.7), key=lambda e: Frame(*e).L)
     north = max((e for e in edges if Frame(*e).out[1] > 0.7), key=lambda e: Frame(*e).L)
     fs, fn = Frame(*south), Frame(*north)
@@ -459,15 +531,26 @@ def _build_hall_d(buildings, cols, mats, assets: AssetLibrary):
         for k in range(int(fs.L / 3.0) + 1):
             rail_parts.append(fs.box(min(k * 3.0, fs.L - 0.05), 1.7, zb + 0.55, 0.12, 0.12, 1.1))
         rail_parts.append(fs.box(fs.L / 2, 1.7, zb + 1.08, fs.L, 0.1, 0.07))
+        rail_parts.append(fs.box(fs.L / 2, 1.7, zb + 0.58, fs.L, 0.06, 0.05))
+        for k in range(int(fs.L / 4.5)):
+            fluor_lights.append(fs.box(2.2 + k * 4.5, 0.95, zb - 0.23, 1.25, 0.14, 0.05))
         for dz in (1.7, 2.1, 2.5, 2.9, 3.3):
             if zb + dz < H - 0.3:
                 lou.append(fs.box(fs.L / 2, 1.9, zb + dz, fs.L - 0.2, 0.5, 0.05))
         slabs.append(fn.box(fn.L / 2, 0.45, zb - 0.1, fn.L, 0.9, 0.2))
+    for zb in floors:
+        drip_hoods.append(fn.box(fn.L / 2, 0.22, zb + 2.82, fn.L - 0.6, 0.38, 0.08))
+    for frac in (0.04, 0.50, 0.96):
+        downspouts.append(fs.box(fs.L * frac, 0.14, (H - 0.4) * 0.5, 0.10, 0.10, H - 0.4))
+        downspouts.append(fn.box(fn.L * frac, 0.14, (H - 0.4) * 0.5, 0.10, 0.10, H - 0.4))
     slabs.append(fs.box(fs.L / 2, 0.3, H - 0.1, fs.L + 0.6, 0.8, 0.3))
     slabs.append(fn.box(fn.L / 2, 0.3, H - 0.1, fn.L + 0.6, 0.8, 0.3))
     add_batched_boxes("HallD_BalconyCorridorSlabs", slabs, col, conc)
     add_batched_boxes("HallD_BalconyRailPosts", rail_parts, col, iron)
     add_batched_boxes("HallD_HorizontalConcreteSunLouvers", lou, col, white)
+    add_batched_boxes("HallD_WindowDripHoods", drip_hoods, col, conc)
+    add_batched_boxes("HallD_CorridorFluorescentLights", fluor_lights, col, _mat(mats, "mat_lamp_globe", (0.98, 0.98, 0.94, 1.0), 0.2))
+    add_batched_boxes("HallD_RainDownspouts", downspouts, col, mats.get("mat_chrome_inox") or conc)
     mid = [fs.box(k * 7.2, 1.9, (3.9 + 11.2) / 2, 0.14, 0.5, 7.4) for k in range(1, int(fs.L / 7.2) + 1) if k * 7.2 < fs.L - 1]
     add_batched_boxes("HallD_LouverMullions", mid, col, conc)
 

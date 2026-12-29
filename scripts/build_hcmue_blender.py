@@ -11,6 +11,7 @@ hero views.
 from __future__ import annotations
 
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -46,6 +47,11 @@ DATA_DIR = REPO_ROOT / "data"
 SPEC_PATH = DATA_DIR / "hcmue_campus_3d_spec.json"
 MODELS_DIR = REPO_ROOT / "models"
 RENDERS_DIR = REPO_ROOT / "renders"
+CITY_CONTEXT_BLEND_PATH = MODELS_DIR / "city_context_500m.blend"
+CITY_CONTEXT_SOURCE_COLLECTION = "CityContext_500m_District5"
+CITY_CONTEXT_BACKDROP_COLLECTION = "98_CityContext_Backdrop"
+GLB_SOFT_BUDGET_BYTES = 42 * 1024 * 1024
+GLB_DRACO_BUDGET_BYTES = 43 * 1024 * 1024
 
 EXTRA_INSPECTION_CAMERAS: list[dict[str, Any]] = [
     {
@@ -271,6 +277,55 @@ def _compact_obj_file(obj_path: Path) -> None:
     tmp_path.replace(obj_path)
 
 
+def _call_operator_safe(op_callable: Any, **kwargs: Any) -> Any:
+    try:
+        valid_keys = set(op_callable.get_rna_type().properties.keys())
+        filtered = {k: v for k, v in kwargs.items() if k in valid_keys}
+        return op_callable(**filtered)
+    except (AttributeError, TypeError):
+        return op_callable(**kwargs)
+
+
+def _export_glb_with_budget(glb_path: Path) -> None:
+    base_kwargs: dict[str, Any] = {
+        "filepath": str(glb_path),
+        "export_format": "GLB",
+        "export_cameras": True,
+        "export_lights": True,
+        "export_materials": "EXPORT",
+        "export_yup": True,
+        "export_image_format": "AUTO",
+    }
+    _call_operator_safe(bpy.ops.export_scene.gltf, **base_kwargs)
+    size_bytes = glb_path.stat().st_size
+
+    if size_bytes > GLB_SOFT_BUDGET_BYTES:
+        print(
+            f"GLB_BUDGET_RETRY_JPEG: {size_bytes / (1024 * 1024):.2f} MB > 42.00 MB; "
+            "re-exporting with JPEG quality=82"
+        )
+        jpeg_kwargs = {
+            **base_kwargs,
+            "export_image_format": "JPEG",
+            "export_jpeg_quality": 82,
+        }
+        _call_operator_safe(bpy.ops.export_scene.gltf, **jpeg_kwargs)
+        size_bytes = glb_path.stat().st_size
+
+    if size_bytes > GLB_DRACO_BUDGET_BYTES:
+        print(
+            f"GLB_BUDGET_RETRY_DRACO: {size_bytes / (1024 * 1024):.2f} MB > 43.00 MB; "
+            "re-exporting with JPEG quality=78 + Draco compression"
+        )
+        draco_kwargs = {
+            **base_kwargs,
+            "export_image_format": "JPEG",
+            "export_jpeg_quality": 78,
+            "export_draco_mesh_compression_enable": True,
+        }
+        _call_operator_safe(bpy.ops.export_scene.gltf, **draco_kwargs)
+
+
 def export_models_and_inventory(
     cols: dict[str, bpy.types.Collection],
     assets: AssetLibrary,
@@ -285,18 +340,11 @@ def export_models_and_inventory(
     bpy.ops.wm.save_as_mainfile(filepath=str(blend_path))
     print(f"SAVED_BLEND: {blend_path}")
 
-    bpy.ops.export_scene.gltf(
-        filepath=str(glb_path),
-        export_format="GLB",
-        export_cameras=True,
-        export_lights=True,
-        export_materials="EXPORT",
-        export_yup=True,
-        export_image_format="AUTO",
-    )
-    print(f"EXPORTED_GLB: {glb_path}")
+    _export_glb_with_budget(glb_path)
+    print(f"EXPORTED_GLB: {glb_path} ({glb_path.stat().st_size / (1024 * 1024):.2f} MB)")
 
-    bpy.ops.export_scene.fbx(
+    _call_operator_safe(
+        bpy.ops.export_scene.fbx,
         filepath=str(fbx_path),
         use_selection=False,
         apply_unit_scale=True,
@@ -306,7 +354,8 @@ def export_models_and_inventory(
     )
     print(f"EXPORTED_FBX: {fbx_path}")
 
-    bpy.ops.wm.obj_export(
+    _call_operator_safe(
+        bpy.ops.wm.obj_export,
         filepath=str(obj_path),
         export_materials=True,
         forward_axis="Y",
@@ -393,6 +442,64 @@ def export_models_and_inventory(
     )
 
 
+def _configure_color_management(scene: bpy.types.Scene) -> None:
+    scene.render.use_compositing = False
+    vs = scene.view_settings
+    for transform in ("AgX", "Filmic"):
+        try:
+            vs.view_transform = transform
+            break
+        except TypeError:
+            continue
+    for look in ("AgX - Medium High Contrast", "Medium High Contrast", "None"):
+        try:
+            vs.look = look
+            break
+        except TypeError:
+            continue
+
+
+def _load_city_context_backdrop() -> bpy.types.Collection | None:
+    if not CITY_CONTEXT_BLEND_PATH.is_file():
+        return None
+    backdrop_col = get_or_create_collection(CITY_CONTEXT_BACKDROP_COLLECTION)
+    try:
+        with bpy.data.libraries.load(str(CITY_CONTEXT_BLEND_PATH), link=False) as (data_from, data_to):
+            if CITY_CONTEXT_SOURCE_COLLECTION in data_from.collections:
+                data_to.collections = [CITY_CONTEXT_SOURCE_COLLECTION]
+            else:
+                return None
+    except Exception as exc:
+        print(f"CITY_CONTEXT_BACKDROP_SKIP: failed to load {CITY_CONTEXT_BLEND_PATH}: {exc}")
+        return None
+
+    for imported_col in data_to.collections:
+        if imported_col is not None and imported_col.name not in backdrop_col.children:
+            backdrop_col.children.link(imported_col)
+    print(f"LOADED_CITY_BACKDROP: {CITY_CONTEXT_SOURCE_COLLECTION} -> {CITY_CONTEXT_BACKDROP_COLLECTION}")
+    return backdrop_col
+
+
+def _set_collection_render_visible(col: bpy.types.Collection | None, visible: bool) -> None:
+    if col is None:
+        return
+    hidden = not visible
+    col.hide_render = hidden
+    col.hide_viewport = hidden
+    for child in col.children:
+        _set_collection_render_visible(child, visible)
+
+
+def _should_show_city_backdrop(c_spec: dict[str, Any]) -> bool:
+    cam_id = str(c_spec.get("id", ""))
+    render_file = str(c_spec.get("render_file", ""))
+    if c_spec.get("type") == "ORTHO" or cam_id == "Cam_01_Top_Ortho_Site" or render_file.startswith("01_"):
+        return False
+    if cam_id.startswith("Interior_") or render_file.startswith("interior_"):
+        return False
+    return True
+
+
 def render_views(
     inspection_cams: list[tuple[bpy.types.Object, dict[str, Any]]],
     hero_cams: list[tuple[bpy.types.Object, dict[str, Any]]],
@@ -401,9 +508,25 @@ def render_views(
     scene = bpy.context.scene
     scene.render.image_settings.file_format = "PNG"
     scene.render.resolution_percentage = 100
+    _configure_color_management(scene)
+
+    backdrop_col = _load_city_context_backdrop()
+
+    fast_preview = os.environ.get("HCMUE_FAST_PREVIEW", "").strip().lower() in {"1", "true", "yes"}
+    if fast_preview:
+        eevee_queue = inspection_cams[:2]
+        cycles_queue = hero_cams[:1]
+        cycles_samples = 16
+        print("FAST_PREVIEW_MODE=ON (rendering 3 quick check views)")
+    else:
+        eevee_queue = inspection_cams
+        cycles_queue = hero_cams
+        cycles_samples = 32
 
     configure_eevee(scene)
-    for cam_obj, c_spec in inspection_cams:
+    _configure_color_management(scene)
+    for cam_obj, c_spec in eevee_queue:
+        _set_collection_render_visible(backdrop_col, _should_show_city_backdrop(c_spec))
         t0 = time.time()
         scene.camera = cam_obj
         scene.render.resolution_x = int(c_spec["resolution"][0])
@@ -413,8 +536,10 @@ def render_views(
         bpy.ops.render.render(write_still=True)
         print(f"RENDERED_EEVEE: {out_file.name} ({time.time() - t0:.2f}s)")
 
-    configure_cycles(scene, samples=32)
-    for cam_obj, c_spec in hero_cams:
+    configure_cycles(scene, samples=cycles_samples)
+    _configure_color_management(scene)
+    for cam_obj, c_spec in cycles_queue:
+        _set_collection_render_visible(backdrop_col, _should_show_city_backdrop(c_spec))
         t0 = time.time()
         scene.camera = cam_obj
         scene.render.resolution_x = int(c_spec["resolution"][0])
@@ -424,7 +549,9 @@ def render_views(
         bpy.ops.render.render(write_still=True)
         print(f"RENDERED_CYCLES: {out_file.name} ({time.time() - t0:.2f}s)")
 
+    _set_collection_render_visible(backdrop_col, False)
     configure_eevee(scene)
+    _configure_color_management(scene)
 
 
 def main() -> None:

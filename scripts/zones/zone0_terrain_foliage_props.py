@@ -100,6 +100,36 @@ def _spheres(name: str, pts: list[tuple[float, float, float]], radius: float, co
     link_mesh_obj(name, bm, col, [mat])
 
 
+def _arrow_boxes(cx: float, cy: float, direction: float, z0: float) -> list[Box]:
+    """Build a crisp painted road directional arrow (direction: +1 for +X, -1 for -X)."""
+    d = 1.0 if direction >= 0 else -1.0
+    out: list[Box] = [
+        _rect_box(cx - 1.35, cx + 1.35, cy - 0.11, cy + 0.11, z0, LINE_H),
+    ]
+    tip_x = cx + d * 1.45
+    for sgn in (-1.0, 1.0):
+        p0 = (tip_x, cy)
+        p1 = (tip_x - d * 0.95, cy + sgn * 0.55)
+        bx = _seg_box(p0, p1, 0.22, z0, LINE_H, extend=0.06)
+        if bx:
+            out.append(bx)
+    return out
+
+
+def _drain_grate_boxes(cx: float, cy: float, z0: float, yaw_deg: float = 0.0) -> tuple[list[Box], list[Box]]:
+    """Return (frame_boxes, grate_slat_boxes) for a recessed cast-iron storm drain grate."""
+    frames: list[Box] = [
+        ((cx, cy, z0 + 0.006), (0.76, 0.46, 0.012), (0.0, 0.0, yaw_deg)),
+    ]
+    slats: list[Box] = []
+    rad = math.radians(yaw_deg)
+    ux, uy = math.cos(rad), math.sin(rad)
+    for k in range(-3, 4):
+        off = k * 0.095
+        slats.append(((cx + ux * off, cy + uy * off, z0 + 0.014), (0.04, 0.36, 0.008), (0.0, 0.0, yaw_deg)))
+    return frames, slats
+
+
 def _terrain(spec: dict[str, Any], ter: bpy.types.Collection, mats: dict[str, bpy.types.Material]) -> None:
     ctx = spec["streetContext"]
     poly = spec["campusGeometry"]["boundaryPolygonM"]
@@ -114,38 +144,118 @@ def _terrain(spec: dict[str, Any], ter: bpy.types.Collection, mats: dict[str, bp
             (sw["xMax"] - sw["xMin"], sw["yMax"] - sw["yMin"], 0.2), -0.10, ter, mats["mat_ground_sidewalk"])
 
     curb_y = ctx["saigonCurbY"]
+    curb_h = ctx["saigonCurbHeightM"]
     red: list[Box] = []
     white: list[Box] = []
     x = sw["xMin"]
     i = 0
     while x < sw["xMax"] - 0.1:
-        seg = ((x + 0.75, curb_y, 0.08), (1.5, 0.30, ctx["saigonCurbHeightM"]), (0.0, 0.0, 0.0))
+        seg = ((x + 0.75, curb_y, curb_h * 0.5), (1.46, 0.30, curb_h), (0.0, 0.0, 0.0))
         (red if i % 2 == 0 else white).append(seg)
         x += 1.5
         i += 1
     add_batched_boxes("Saigon_Curb_Red", red, ter, mats["mat_ground_curb_redwhite"])
     add_batched_boxes("Saigon_Curb_White", white, ter, mats["mat_pillar_white"])
 
+    # Recessed cast-iron storm drain grates along 280 ADV curb gutter every ~16 m
+    drain_frames: list[Box] = []
+    drain_slats: list[Box] = []
+    xd = sw["xMin"] + 8.0
+    while xd < sw["xMax"] - 6.0:
+        if not (2.5 <= xd <= 18.0 or 70.0 <= xd <= 80.5):
+            fr, sl = _drain_grate_boxes(xd, curb_y - 0.38, 0.002, 0.0)
+            drain_frames.extend(fr)
+            drain_slats.extend(sl)
+        xd += 16.0
+
+    # Yellow no-parking curb stripe along 280 ADV street gutter
+    no_park: list[Box] = []
+    for xa, xb in ((sw["xMin"], 2.2), (18.2, 69.8), (80.8, sw["xMax"])):
+        if xb > xa + 1.0:
+            no_park.append(_rect_box(xa, xb, curb_y - 0.28, curb_y - 0.14, 0.008, 0.010))
+    add_batched_boxes("Road_NoParking_Yellow_280ADV", no_park, ter, mats["mat_line_yellow"])
+
+    # Road lane dividers, double centerline, zebra crosswalks, stop bars, and directional arrows on 280 ADV
+    z_mark = 0.008
     lines: list[Box] = []
     y_lane = [st["yMax"] - 3.575 * k for k in (1, 2, 3)]
     for k in (0, 2):
-        lines += _dashed((st["xMin"], y_lane[k]), (st["xMax"], y_lane[k]), 3.0, 4.0, 0.15, 0.0, skip_x=(3.0, 11.0))
+        for seg in _dashed((st["xMin"], y_lane[k]), (st["xMax"], y_lane[k]), 3.0, 4.0, 0.15, z_mark, skip_x=(3.0, 11.0)):
+            mx = seg[0][0]
+            if not (70.5 <= mx <= 79.0):
+                lines.append(seg)
     for off in (-0.13, 0.13):
-        lines.append(_rect_box(st["xMin"], 3.0, y_lane[1] + off - 0.05, y_lane[1] + off + 0.05, 0.0, LINE_H))
-        lines.append(_rect_box(11.0, st["xMax"], y_lane[1] + off - 0.05, y_lane[1] + off + 0.05, 0.0, LINE_H))
+        for xa, xb in ((st["xMin"], 3.0), (11.0, 70.5), (79.0, st["xMax"])):
+            lines.append(_rect_box(xa, xb, y_lane[1] + off - 0.05, y_lane[1] + off + 0.05, z_mark, LINE_H))
+
+    # Stop bars before Gate 2 and Gate 1 crosswalks
+    lines.append(_rect_box(1.8, 2.25, -14.2, y_lane[1] - 0.3, z_mark, LINE_H))
+    lines.append(_rect_box(11.6, 12.05, y_lane[1] + 0.3, -4.8, z_mark, LINE_H))
+    lines.append(_rect_box(69.4, 69.85, -14.2, y_lane[1] - 0.3, z_mark, LINE_H))
+    lines.append(_rect_box(79.6, 80.05, y_lane[1] + 0.3, -4.8, z_mark, LINE_H))
+
+    # Directional lane arrows along 280 ADV
+    for ax in (-12.0, 28.0, 52.0, 96.0, 132.0, 162.0):
+        lines.extend(_arrow_boxes(ax, y_lane[0] + 1.65, -1.0, z_mark))
+        lines.extend(_arrow_boxes(ax, y_lane[2] - 1.65, 1.0, z_mark))
+
     zebra: list[Box] = []
-    xz = 3.7
-    while xz < 10.4:
-        zebra.append(_rect_box(xz - 0.25, xz + 0.25, -14.0, -5.0, 0.0, LINE_H))
-        xz += 1.0
+    for x_start, x_end in ((3.7, 10.4), (71.3, 78.0)):
+        xz = x_start
+        while xz < x_end:
+            zebra.append(_rect_box(xz - 0.25, xz + 0.25, -14.0, -5.0, z_mark, LINE_H))
+            xz += 1.0
     add_batched_boxes("Road_Lane_Lines_280ADV", lines, ter, mats["mat_court_line_white"])
-    add_batched_boxes("Zebra_Crosswalk_Gate2", zebra, ter, mats["mat_court_line_white"])
+    add_batched_boxes("Zebra_Crosswalk_280ADV", zebra, ter, mats["mat_court_line_white"])
+
+    # Tactile yellow warning strip along 280 ADV sidewalk (in 00_Terrain_Roads_Context)
+    tactile: list[Box] = []
+    for xa, xb in ((sw["xMin"] + 1.0, 2.0), (18.4, 69.6), (81.0, sw["xMax"] - 1.0)):
+        if xb > xa + 1.0:
+            tactile.append(_rect_box(xa, xb, -2.25, -1.95, SIDEWALK_TOP + 0.008, 0.008))
+    add_batched_boxes("Sidewalk_280ADV_Tactile_Yellow", tactile, ter, mats["mat_line_yellow"])
+
+    # Saigon sidewalk utility boxes, bollards, and bus-stop shelter (in 00_Terrain_Roads_Context)
+    util_boxes: list[Box] = []
+    for ux in (26.5, 63.5, 112.0, 154.0):
+        util_boxes.append(((ux, -0.65, SIDEWALK_TOP + 0.10), (0.95, 0.55, 0.20), (0.0, 0.0, 0.0)))
+        util_boxes.append(((ux, -0.65, SIDEWALK_TOP + 0.72), (0.82, 0.44, 1.05), (0.0, 0.0, 0.0)))
+    add_batched_boxes("Sidewalk_280ADV_UtilityBoxes", util_boxes, ter, mats["mat_wall_cool_concrete"])
+
+    bollards_blk: list[Box] = []
+    bollards_yel: list[Box] = []
+    for bx in (2.1, 18.1, 69.6, 80.8):
+        for by in (-3.35, -2.35):
+            bollards_blk.append(((bx, by, SIDEWALK_TOP + 0.36), (0.11, 0.11, 0.72), (0.0, 0.0, 0.0)))
+            bollards_yel.append(((bx, by, SIDEWALK_TOP + 0.58), (0.125, 0.125, 0.14), (0.0, 0.0, 0.0)))
+    add_batched_boxes("Sidewalk_280ADV_Bollards_Black", bollards_blk, ter, mats["mat_metal_iron_black"])
+    add_batched_boxes("Sidewalk_280ADV_Bollards_Yellow", bollards_yel, ter, mats["mat_line_yellow"])
+
+    # Sleek Saigon bus-stop shelter outside fence at X = 38.0..44.0, Y = -2.6..-1.1
+    bs_x0, bs_x1 = 38.0, 44.0
+    bs_xc = (bs_x0 + bs_x1) * 0.5
+    bs_frame: list[Box] = [
+        ((bs_x0 + 0.25, -1.25, SIDEWALK_TOP + 1.25), (0.09, 0.09, 2.50), (0.0, 0.0, 0.0)),
+        ((bs_xc, -1.25, SIDEWALK_TOP + 1.25), (0.09, 0.09, 2.50), (0.0, 0.0, 0.0)),
+        ((bs_x1 - 0.25, -1.25, SIDEWALK_TOP + 1.25), (0.09, 0.09, 2.50), (0.0, 0.0, 0.0)),
+        ((bs_xc, -1.25, SIDEWALK_TOP + 2.48), (6.0, 0.10, 0.10), (0.0, 0.0, 0.0)),
+        ((bs_x0 + 0.25, -1.95, SIDEWALK_TOP + 2.52), (0.08, 1.55, 0.08), (0.0, 0.0, 0.0)),
+        ((bs_xc, -1.95, SIDEWALK_TOP + 2.52), (0.08, 1.55, 0.08), (0.0, 0.0, 0.0)),
+        ((bs_x1 - 0.25, -1.95, SIDEWALK_TOP + 2.52), (0.08, 1.55, 0.08), (0.0, 0.0, 0.0)),
+        ((bs_xc, -1.52, SIDEWALK_TOP + 0.44), (3.8, 0.42, 0.06), (0.0, 0.0, 0.0)),
+        ((bs_xc - 1.5, -1.52, SIDEWALK_TOP + 0.22), (0.07, 0.36, 0.44), (0.0, 0.0, 0.0)),
+        ((bs_xc + 1.5, -1.52, SIDEWALK_TOP + 0.22), (0.07, 0.36, 0.44), (0.0, 0.0, 0.0)),
+    ]
+    add_batched_boxes("BusStop_280ADV_Frame", bs_frame, ter, mats["mat_metal_iron_black"])
+    add_box("BusStop_280ADV_Canopy", (bs_xc, -1.95), (6.2, 1.75, 0.06), SIDEWALK_TOP + 2.56, ter, mats["mat_canopy_poly_cyan"])
+    add_box("BusStop_280ADV_BackPanel", (bs_xc, -1.18), (5.5, 0.05, 1.85), SIDEWALK_TOP + 0.40, ter, mats["mat_glass_canopy"])
+    add_box("BusStop_280ADV_RouteBoard", (bs_x1 - 0.15, -1.90), (0.12, 1.10, 1.65), SIDEWALK_TOP + 0.45, ter, mats["mat_sign_red_header"])
 
     nv = ctx["nguyenVanCuStreet"]
     add_box("Street_221_NguyenVanCu_East", ((nv["xMin"] + nv["xMax"]) / 2, (nv["yMin"] + nv["yMax"]) / 2),
             (nv["xMax"] - nv["xMin"], nv["yMax"] - nv["yMin"], 0.1), -0.10, ter, mats["mat_ground_asphalt_street"])
     mid = (nv["xMin"] + nv["xMax"]) / 2
-    add_batched_boxes("Road_Lane_Lines_221NVC", _dashed((mid, nv["yMin"]), (mid, nv["yMax"]), 3.0, 4.0, 0.15, 0.0),
+    add_batched_boxes("Road_Lane_Lines_221NVC", _dashed((mid, nv["yMin"]), (mid, nv["yMax"]), 3.0, 4.0, 0.15, z_mark),
                       ter, mats["mat_court_line_white"])
 
     west_spine = [(13.71, -16.24), (13.81, 0.0), (13.83, 12.45), (10.0, 19.0), (10.0, 46.0), (3.0, 58.0), (2.68, 109.1)]
@@ -168,8 +278,20 @@ def _terrain(spec: dict[str, Any], ter: bpy.types.Collection, mats: dict[str, bp
     for pl in (ew108, west_spine, north):
         for a, b in zip(pl[:-1], pl[1:]):
             if math.hypot(b[0] - a[0], b[1] - a[1]) > 6.0:
-                centre += _dashed(a, b, 2.0, 3.0, 0.12, ROAD_TOP + 0.026)
+                centre += _dashed(a, b, 2.0, 3.0, 0.12, ROAD_TOP + 0.032)
     add_batched_boxes("Road_Centre_Dashes", centre, ter, mats["mat_court_line_white"])
+
+    # Internal driveway concrete curbs & storm drain grates along Road_EastWest_Y108
+    int_curbs: list[Box] = []
+    for y_off in (-3.08, 3.08):
+        int_curbs.append(_rect_box(8.0, 71.0, 108.4 + y_off - 0.08, 108.4 + y_off + 0.08, 0.0, 0.12))
+        int_curbs.append(_rect_box(79.0, 173.0, 107.2 + y_off - 0.08, 107.2 + y_off + 0.08, 0.0, 0.12))
+    add_batched_boxes("Internal_Driveway_Curbs", int_curbs, ter, mats["mat_wall_cool_concrete"])
+    for xd in (18.0, 36.0, 54.0, 92.0, 112.0, 132.0, 152.0):
+        y_g = 105.6 if xd < 75.0 else 104.5
+        fr, sl = _drain_grate_boxes(xd, y_g, ROAD_TOP + 0.012, 0.0)
+        drain_frames.extend(fr)
+        drain_slats.extend(sl)
 
     zones = {z["id"]: z for z in spec["outdoorZones"]}
 
@@ -180,37 +302,56 @@ def _terrain(spec: dict[str, Any], ter: bpy.types.Collection, mats: dict[str, bp
     px0, px1, py0, py1 = rect_of("parking_central_west")
     add_box("Parking_Central_Lot", ((px0 + px1) / 2, (py0 + py1) / 2), (px1 - px0, py1 - py0, LOT_TOP + 0.02), -0.02, ter, mats["mat_ground_asphalt_street"])
     # Informal West-half motorbike bay guide lines only (X <= 54.5m); East half toward Block C stays a clean open paved plaza
+    z_lot_mark = LOT_TOP + 0.008
     stalls: list[Box] = [
-        _rect_box(23.5, 54.5, 43.95, 44.07, LOT_TOP, LINE_H),
-        _rect_box(23.5, 54.5, 52.85, 52.97, LOT_TOP, LINE_H),
-        _rect_box(23.5, 54.5, 65.75, 65.87, LOT_TOP, LINE_H),
-        _rect_box(54.44, 54.56, 44.0, 65.8, LOT_TOP, LINE_H),
+        _rect_box(23.5, 54.5, 43.95, 44.07, z_lot_mark, LINE_H),
+        _rect_box(23.5, 54.5, 52.85, 52.97, z_lot_mark, LINE_H),
+        _rect_box(23.5, 54.5, 65.75, 65.87, z_lot_mark, LINE_H),
+        _rect_box(54.44, 54.56, 44.0, 65.8, z_lot_mark, LINE_H),
     ]
     for yr in (45.2, 59.5):
         xs = 25.0
         while xs <= 53.0:
-            stalls.append(_rect_box(xs - 0.03, xs + 0.03, yr - 0.85, yr + 0.85, LOT_TOP, LINE_H))
+            stalls.append(_rect_box(xs - 0.03, xs + 0.03, yr - 0.85, yr + 0.85, z_lot_mark, LINE_H))
             xs += 4.0
     add_batched_boxes("Parking_Central_Stall_Lines", stalls, ter, mats["mat_court_line_white"])
+    for xd in (28.0, 42.0, 56.0):
+        fr, sl = _drain_grate_boxes(xd, 43.55, LOT_TOP + 0.004, 0.0)
+        drain_frames.extend(fr)
+        drain_slats.extend(sl)
 
     add_box("Front_Yard_Parking_Apron", (113.0, 7.4), (56.0, 8.4, LOT_TOP + 0.02), -0.02, ter, mats["mat_ground_asphalt_street"])
     fstall: list[Box] = []
+    wheel_stops: list[Box] = []
     xs = 86.7
     while xs <= 139.6:
-        fstall.append(_rect_box(xs - 0.04, xs + 0.04, 4.8, 10.2, LOT_TOP, LINE_H))
+        fstall.append(_rect_box(xs - 0.04, xs + 0.04, 4.8, 10.2, z_lot_mark, LINE_H))
+        if xs + 2.6 <= 139.8:
+            wheel_stops.append(((xs + 1.3, 9.75, LOT_TOP + 0.055), (1.65, 0.16, 0.11), (0.0, 0.0, 0.0)))
         xs += 2.6
     add_batched_boxes("Front_Yard_Stall_Lines", fstall, ter, mats["mat_line_yellow"])
+    for xd in (94.0, 112.0, 130.0):
+        fr, sl = _drain_grate_boxes(xd, 3.55, LOT_TOP + 0.004, 0.0)
+        drain_frames.extend(fr)
+        drain_slats.extend(sl)
 
     cx0, cx1, cy0, cy1 = rect_of("canteen_patio")
     add_box("Canteen_Patio_Tile", ((cx0 + cx1) / 2, (cy0 + cy1) / 2), (cx1 - cx0, cy1 - cy0, PLAZA_TOP + 0.1), -0.10, ter, mats["mat_ground_canteen_patio"])
     lx0, lx1, ly0, ly1 = rect_of("library_car_plaza")
     add_box("Library_Car_Plaza", ((lx0 + lx1) / 2, (ly0 + ly1) / 2), (lx1 - lx0, ly1 - ly0, PLAZA_TOP + 0.1), -0.10, ter, mats["mat_ground_sidewalk"])
+    z_plaza_mark = PLAZA_TOP + 0.008
     plaza_lines: list[Box] = []
     xs = 42.0
     while xs <= 58.0:
-        plaza_lines.append(_rect_box(xs - 0.04, xs + 0.04, 151.8, 157.0, PLAZA_TOP, LINE_H))
+        plaza_lines.append(_rect_box(xs - 0.04, xs + 0.04, 151.8, 157.0, z_plaza_mark, LINE_H))
+        if xs + 2.6 <= 58.2:
+            wheel_stops.append(((xs + 1.3, 156.6, PLAZA_TOP + 0.055), (1.65, 0.16, 0.11), (0.0, 0.0, 0.0)))
         xs += 2.6
     add_batched_boxes("Library_Plaza_Stall_Lines", plaza_lines, ter, mats["mat_court_line_white"])
+    add_batched_boxes("Parking_Concrete_WheelStops", wheel_stops, ter, mats["mat_wall_cool_concrete"])
+    add_batched_boxes("Storm_Drain_Frames", drain_frames, ter, mats["mat_wall_cool_concrete"])
+    add_batched_boxes("Storm_Drain_CastIron_Grates", drain_slats, ter, mats["mat_metal_iron_black"])
+
     tx0, tx1, ty0, ty1 = rect_of("thth_flag_courtyard")
     add_box("THTH_Flag_Courtyard", ((tx0 + tx1) / 2, (ty0 + ty1) / 2), (tx1 - tx0, ty1 - ty0, PLAZA_TOP + 0.1), -0.10, ter, mats["mat_ground_sanh_b_marble"])
 
@@ -220,22 +361,22 @@ def _terrain(spec: dict[str, Any], ter: bpy.types.Collection, mats: dict[str, bp
     ccx, ccy = (bx0 + bx1) / 2, (by0 + by1) / 2
     hw, hl = 7.5, 14.0
     cl: list[Box] = []
-    cl += _rect_outline(ccx - hw, ccx + hw, ccy - hl, ccy + hl, 0.10, LOT_TOP)
-    cl.append(_rect_box(ccx - hw, ccx + hw, ccy - 0.05, ccy + 0.05, LOT_TOP, LINE_H))
-    cl += _arc_boxes(ccx, ccy, 1.8, 0, 360, 0.10, LOT_TOP, 32)
+    cl += _rect_outline(ccx - hw, ccx + hw, ccy - hl, ccy + hl, 0.10, z_lot_mark)
+    cl.append(_rect_box(ccx - hw, ccx + hw, ccy - 0.05, ccy + 0.05, z_lot_mark, LINE_H))
+    cl += _arc_boxes(ccx, ccy, 1.8, 0, 360, 0.10, z_lot_mark, 32)
     for sgn in (-1, 1):
         by_line = ccy + sgn * hl
         key_far = by_line - sgn * 5.8
-        cl += _rect_outline(ccx - 2.45, ccx + 2.45, min(by_line, key_far), max(by_line, key_far), 0.10, LOT_TOP)
-        cl += _arc_boxes(ccx, key_far, 1.8, 0 if sgn < 0 else 180, 180 if sgn < 0 else 360, 0.10, LOT_TOP, 20)
+        cl += _rect_outline(ccx - 2.45, ccx + 2.45, min(by_line, key_far), max(by_line, key_far), 0.10, z_lot_mark)
+        cl += _arc_boxes(ccx, key_far, 1.8, 0 if sgn < 0 else 180, 180 if sgn < 0 else 360, 0.10, z_lot_mark, 20)
         hoop_y = by_line - sgn * 1.575
         a_lim = math.degrees(math.acos(min(1.0, (hw - 0.9) / 6.75)))
         arc_start, arc_end = (a_lim, 180 - a_lim) if sgn < 0 else (180 + a_lim, 360 - a_lim)
-        cl += _arc_boxes(ccx, hoop_y, 6.75, arc_start, arc_end, 0.10, LOT_TOP, 36)
+        cl += _arc_boxes(ccx, hoop_y, 6.75, arc_start, arc_end, 0.10, z_lot_mark, 36)
         y_tip = hoop_y + 6.75 * math.sin(math.radians(a_lim)) * (1 if sgn < 0 else -1)
         for side in (-1, 1):
             x_line = ccx + side * (hw - 0.9)
-            cl.append(_rect_box(x_line - 0.05, x_line + 0.05, min(by_line, y_tip), max(by_line, y_tip), LOT_TOP, LINE_H))
+            cl.append(_rect_box(x_line - 0.05, x_line + 0.05, min(by_line, y_tip), max(by_line, y_tip), z_lot_mark, LINE_H))
     add_batched_boxes("San_M_Court_White_Lines", cl, ter, mats["mat_court_line_white"])
 
     gs = ctx["blockHNorthGrassStrip"]
@@ -565,16 +706,69 @@ def _west_canopy_and_pergola(props: bpy.types.Collection, mats: dict[str, bpy.ty
         arch_panels.append((((px0 + px1) * 0.5, (y0 + y1) * 0.5, (pz0 + pz1) * 0.5), (seg_w, y1 - y0, 0.05), (0.0, tilt_y, 0.0)))
     add_batched_boxes("West_BikeCanopy_Polycarbonate_Arch", arch_panels, props, poly_cyan)
 
-    vine_curtains: list[Box] = []
-    yv = y0 + 1.5
-    k = 0
-    while yv < y1 - 1.0:
-        drop = 0.75 + 0.35 * (k % 3)
-        vine_curtains.append(((x_east + 0.08, yv, z_eave - drop * 0.45), (0.14, 1.35, drop), (0.0, 0.0, 0.0)))
-        vine_curtains.append(((xc + 0.4, yv, z_eave + arch_rise + 0.06), (1.6, 1.5, 0.16), (0.0, 0.0, 0.0)))
-        yv += 2.6
-        k += 1
-    add_batched_boxes("West_BikeCanopy_Vines", vine_curtains, props, vines)
+    rng = random.Random(28099)
+    bark = mats["mat_bark_trunk"]
+    boug = mats.get("mat_bougainvillea", vines)
+
+    # Organic layered vines over West bike-shelter polycarbonate arch
+    canopy_stems: list[Box] = []
+    canopy_leaves: list[Box] = []
+    canopy_flowers: list[Box] = []
+    yv = y0 + 0.9
+    while yv < y1 - 0.8:
+        # Crisscrossing slender branches hugging the east half of the arch
+        for _ in range(2):
+            by = yv + rng.uniform(-0.7, 0.7)
+            for s in range(3):
+                t0 = 0.42 + s * 0.19
+                t1 = t0 + 0.20
+                a0, a1 = math.pi * t0, math.pi * t1
+                bx0, bz0 = xc - half_span * math.cos(a0), z_eave + arch_rise * math.sin(a0) + 0.05
+                bx1, bz1 = xc - half_span * math.cos(a1), z_eave + arch_rise * math.sin(a1) + 0.05
+                by0 = by + rng.uniform(-0.22, 0.22)
+                by1 = by + rng.uniform(-0.22, 0.22)
+                seg_l = math.hypot(bx1 - bx0, bz1 - bz0)
+                tilt_y = -math.degrees(math.atan2(bz1 - bz0, bx1 - bx0))
+                yaw_z = math.degrees(math.atan2(by1 - by0, max(0.05, bx1 - bx0))) * 0.35
+                canopy_stems.append((((bx0 + bx1) * 0.5, (by0 + by1) * 0.5, (bz0 + bz1) * 0.5),
+                                     (seg_l + 0.06, 0.035, 0.035), (0.0, tilt_y, yaw_z)))
+                # Angled small leaf clusters along each branch segment
+                for _ in range(3):
+                    u = rng.uniform(0.1, 0.9)
+                    lx = bx0 + (bx1 - bx0) * u + rng.uniform(-0.08, 0.08)
+                    ly = by0 + (by1 - by0) * u + rng.uniform(-0.18, 0.18)
+                    lz = bz0 + (bz1 - bz0) * u + rng.uniform(0.02, 0.09)
+                    lw = rng.uniform(0.18, 0.32)
+                    ld = rng.uniform(0.14, 0.26)
+                    rot = (rng.uniform(-28.0, 28.0), tilt_y + rng.uniform(-18.0, 18.0), rng.uniform(0.0, 180.0))
+                    canopy_leaves.append(((lx, ly, lz), (lw, ld, 0.035), rot))
+                    if rng.random() < 0.14:
+                        canopy_flowers.append(((lx + 0.04, ly, lz + 0.04), (0.14, 0.12, 0.04), rot))
+
+        # Slender drooping vine tendrils hanging off the east eave
+        for _ in range(4):
+            ty = yv + rng.uniform(-0.95, 0.95)
+            drop = rng.uniform(0.45, 1.35)
+            tx = x_east + rng.uniform(0.03, 0.14)
+            sway_x = rng.uniform(-8.0, 8.0)
+            sway_y = rng.uniform(-7.0, 7.0)
+            canopy_stems.append(((tx, ty, z_eave - drop * 0.48), (0.028, 0.028, drop), (sway_x, sway_y, 0.0)))
+            n_leaf = max(3, int(drop / 0.22))
+            for lk in range(n_leaf):
+                frac = (lk + 0.5) / n_leaf
+                lz = z_eave - drop * frac
+                lx = tx + rng.uniform(-0.06, 0.09)
+                ly = ty + rng.uniform(-0.10, 0.10)
+                lw = rng.uniform(0.14, 0.24) * (1.15 - 0.45 * frac)
+                rot = (rng.uniform(-35.0, 35.0), rng.uniform(-35.0, 35.0), rng.uniform(0.0, 180.0))
+                canopy_leaves.append(((lx, ly, lz), (lw, lw * 0.85, 0.03), rot))
+                if rng.random() < 0.12:
+                    canopy_flowers.append(((lx + 0.03, ly, lz), (0.12, 0.11, 0.035), rot))
+        yv += 2.2
+    add_batched_boxes("West_BikeCanopy_Vine_Stems", canopy_stems, props, bark)
+    add_batched_boxes("West_BikeCanopy_Vines", canopy_leaves, props, vines)
+    if canopy_flowers:
+        add_batched_boxes("West_BikeCanopy_Bougainvillea", canopy_flowers, props, boug)
 
     py0, py1 = 51.5, 66.5
     px0, px1 = 14.5, 18.3
@@ -596,16 +790,59 @@ def _west_canopy_and_pergola(props: bpy.types.Collection, mats: dict[str, bpy.ty
     add_batched_boxes("NgoGiaoThuong_Pergola_Posts", p_posts, props, wood)
     add_batched_boxes("NgoGiaoThuong_Pergola_Rafters", p_rafters, props, wood)
 
-    p_vines: list[Box] = []
-    yv = py0 + 0.8
-    k = 0
-    while yv < py1 - 0.5:
-        p_vines.append(((pxc, yv, pz_top + 0.26), (px1 - px0 + 0.4, 1.3, 0.24), (0.0, 0.0, 0.0)))
-        drop = 0.65 + 0.30 * (k % 3)
-        p_vines.append(((px1 + 0.10, yv, pz_top - drop * 0.5), (0.14, 0.9, drop), (0.0, 0.0, 0.0)))
-        yv += 1.65
-        k += 1
-    add_batched_boxes("NgoGiaoThuong_Pergola_Vines", p_vines, props, vines)
+    # Organic crisscrossing vine runners, leaf clusters, drooping tendrils & bougainvillea on Ngo Giao Thuong pergola
+    p_stems: list[Box] = []
+    p_leaves: list[Box] = []
+    p_flowers: list[Box] = []
+    yv = py0 + 0.4
+    while yv < py1 - 0.3:
+        # Crisscrossing slender branches across the wooden rafters
+        for _ in range(3):
+            y_a = yv + rng.uniform(-0.6, 0.6)
+            y_b = y_a + rng.uniform(-0.8, 0.8)
+            x_a = px0 - 0.15 + rng.uniform(0.0, 0.6)
+            x_b = px1 + 0.15 - rng.uniform(0.0, 0.6)
+            z_b = pz_top + 0.21 + rng.uniform(0.0, 0.06)
+            bx = _seg_box((x_a, y_a), (x_b, y_b), 0.038, z_b - 0.019, 0.038, extend=0.05)
+            if bx:
+                p_stems.append(bx)
+            for _ in range(5):
+                u = rng.uniform(0.05, 0.95)
+                lx = x_a + (x_b - x_a) * u + rng.uniform(-0.14, 0.14)
+                ly = y_a + (y_b - y_a) * u + rng.uniform(-0.18, 0.18)
+                lz = z_b + rng.uniform(0.01, 0.10)
+                lw = rng.uniform(0.18, 0.34)
+                ld = rng.uniform(0.15, 0.28)
+                rot = (rng.uniform(-24.0, 24.0), rng.uniform(-24.0, 24.0), rng.uniform(0.0, 180.0))
+                p_leaves.append(((lx, ly, lz), (lw, ld, 0.035), rot))
+                if rng.random() < 0.18:
+                    p_flowers.append(((lx, ly, lz + 0.04), (0.15, 0.13, 0.045), rot))
+
+        # Slender drooping tendrils on both east and west pergola eaves
+        for side_x in (px1 + 0.14, px0 - 0.14):
+            n_t = 3 if side_x > pxc else 2
+            for _ in range(n_t):
+                ty = yv + rng.uniform(-0.65, 0.65)
+                drop = rng.uniform(0.40, 1.15)
+                tx = side_x + rng.uniform(-0.06, 0.06)
+                p_stems.append(((tx, ty, pz_top - drop * 0.45), (0.026, 0.026, drop),
+                                (rng.uniform(-7.0, 7.0), rng.uniform(-7.0, 7.0), 0.0)))
+                n_leaf = max(3, int(drop / 0.20))
+                for lk in range(n_leaf):
+                    frac = (lk + 0.5) / n_leaf
+                    lz = pz_top - drop * frac
+                    lx = tx + rng.uniform(-0.07, 0.07)
+                    ly = ty + rng.uniform(-0.09, 0.09)
+                    lw = rng.uniform(0.14, 0.24) * (1.15 - 0.45 * frac)
+                    rot = (rng.uniform(-35.0, 35.0), rng.uniform(-35.0, 35.0), rng.uniform(0.0, 180.0))
+                    p_leaves.append(((lx, ly, lz), (lw, lw * 0.82, 0.03), rot))
+                    if rng.random() < 0.15:
+                        p_flowers.append(((lx + 0.02, ly, lz), (0.13, 0.11, 0.038), rot))
+        yv += 1.45
+    add_batched_boxes("NgoGiaoThuong_Pergola_Vine_Stems", p_stems, props, bark)
+    add_batched_boxes("NgoGiaoThuong_Pergola_Vines", p_leaves, props, vines)
+    if p_flowers:
+        add_batched_boxes("NgoGiaoThuong_Pergola_Bougainvillea", p_flowers, props, boug)
 
 
 def build(spec: dict[str, Any], buildings: Any, cols: dict[str, bpy.types.Collection], mats: dict[str, bpy.types.Material], assets: AssetLibrary | None = None) -> None:
