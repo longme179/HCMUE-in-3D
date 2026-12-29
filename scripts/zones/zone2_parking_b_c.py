@@ -78,6 +78,9 @@ def build_block_b(buildings, P, col, assets: AssetLibrary) -> None:
     inox = P("mat_chrome_inox", "mat_pillar_white")
     maroon = P("mat_table_maroon", "mat_stairs_red_runner")
     sign_b = P("mat_sign_letter_b", "mat_metal_shed_blue")
+    wood_louver = P("mat_wood_pergola_redbrown", "mat_bark_trunk")
+    canopy_leaf = P("mat_foliage_canopy")
+    vine_leaf = P("mat_vine_foliage", "mat_foliage_canopy")
 
     z_plinth = 0.45
     z_l1 = 4.20
@@ -97,6 +100,56 @@ def build_block_b(buildings, P, col, assets: AssetLibrary) -> None:
             add_sloped_ramp(f"BlockB_RampMidRail_{tag}_{side:+.1f}", rx + side, 0.045, 65.1, 67.4, 0.56, z_plinth + 0.56, 0.045, col, inox)
             add_box(f"BlockB_RampPostBot_{tag}_{side:+.1f}", (rx + side, 65.15), (0.06, 0.06, 0.92), 0.0, col, inox)
             add_box(f"BlockB_RampPostTop_{tag}_{side:+.1f}", (rx + side, 67.38), (0.06, 0.06, 0.92), z_plinth, col, inox)
+
+    perg_bases, perg_timber, perg_vines_top, perg_vines_drape = [], [], [], []
+    perg_rng = random.Random(2026)
+    y_front, y_back = 65.30, 67.24
+    y_mid = (y_front + y_back) * 0.5
+    for x0, x1 in ((36.0, 55.5), (61.0, 78.5)):
+        span = x1 - x0
+        cx_p = (x0 + x1) * 0.5
+        n_posts = max(4, int(round(span / 3.25)) + 1)
+        for i in range(n_posts):
+            px = x0 + span * (i / (n_posts - 1))
+            for py in (y_front, y_back):
+                perg_bases.append(((px, py, 0.09), (0.22, 0.22, 0.18), (0, 0, 0)))
+                perg_timber.append(((px, py, 1.72), (0.16, 0.16, 3.08), (0, 0, 0)))
+                for k in range(3):
+                    vz = 0.70 + k * 0.85 + perg_rng.uniform(-0.14, 0.14)
+                    ang = perg_rng.uniform(0.0, 6.28)
+                    sz = perg_rng.uniform(0.24, 0.38)
+                    perg_vines_drape.append(
+                        ((px + math.cos(ang) * 0.11, py + math.sin(ang) * 0.11, vz), (sz, sz, sz * 1.15), (0, 0, perg_rng.uniform(0, 90)))
+                    )
+            perg_timber.append(((px, y_mid, 3.20), (0.12, y_back - y_front + 0.16, 0.12), (0, 0, 0)))
+            perg_timber.append(((px, y_front + 0.24, 2.98), (0.10, 0.56, 0.10), (45.0, 0.0, 0.0)))
+            perg_timber.append(((px, y_back - 0.24, 2.98), (0.10, 0.56, 0.10), (-45.0, 0.0, 0.0)))
+        for py in (y_front, y_back):
+            perg_timber.append(((cx_p, py, 3.30), (span + 0.36, 0.14, 0.16), (0, 0, 0)))
+        n_rafters = max(6, int(round(span / 0.65)) + 1)
+        for r in range(n_rafters):
+            rx_p = x0 + span * (r / (n_rafters - 1))
+            perg_timber.append(((rx_p, y_mid, 3.40), (0.08, 2.30, 0.10), (0, 0, 0)))
+        for py_b in (65.48, 66.02, 66.56, 67.10):
+            perg_timber.append(((cx_p, py_b, 3.45), (span + 0.24, 0.05, 0.05), (0, 0, 0)))
+        n_canopy = int(span * 2.4)
+        for _ in range(n_canopy):
+            vx = perg_rng.uniform(x0 - 0.15, x1 + 0.15)
+            vy = perg_rng.uniform(65.12, 67.48)
+            sx_v = perg_rng.uniform(0.42, 0.92)
+            sy_v = perg_rng.uniform(0.38, 0.82)
+            sz_v = perg_rng.uniform(0.22, 0.44)
+            target = perg_vines_top if perg_rng.random() < 0.55 else perg_vines_drape
+            target.append(((vx, vy, 3.55 + perg_rng.uniform(-0.08, 0.18)), (sx_v, sy_v, sz_v), (0, 0, perg_rng.uniform(0, 90))))
+        for _ in range(int(span * 1.1)):
+            vx = perg_rng.uniform(x0, x1)
+            vy = perg_rng.uniform(65.10, 65.36)
+            drop_h = perg_rng.uniform(0.45, 0.95)
+            perg_vines_drape.append(((vx, vy, 3.42 - drop_h * 0.5), (0.26, 0.22, drop_h), (0, 0, perg_rng.uniform(0, 90))))
+    add_batched_boxes("BlockB_SanhB_PergolaBases", perg_bases, col, base_dark)
+    add_batched_boxes("BlockB_SanhB_PergolaTimber", perg_timber, col, wood_louver)
+    add_batched_boxes("BlockB_SanhB_PergolaVines_Canopy", perg_vines_top, col, canopy_leaf)
+    add_batched_boxes("BlockB_SanhB_PergolaVines_Drape", perg_vines_drape, col, vine_leaf)
 
     guard_rails = []
     for x0, x1 in ((35.5, 55.8), (60.2, 79.4), (83.8, 92.2)):
@@ -164,12 +217,15 @@ def build_block_b(buildings, P, col, assets: AssetLibrary) -> None:
 
     add_extruded_polygon("BlockB_Upper6F_Body", poly, z_l1, z_roof, col, white, roof_w)
 
-    balc_slabs, louver_strips = [], []
+    balc_slabs, louver_strips, vert_brown_louvers = [], [], []
+    sw_louver_bays = [(34.8, 43.45), (44.55, 57.45), (58.55, 71.45), (72.55, 85.45), (86.55, 91.4)]
+    slat_pitch = 0.42
     for idx, fz in enumerate(upper_zs):
+        rail_spacing = 0.42 if idx < 2 else 1.2
         balc_slabs.append(((63.0, 69.65, fz + 0.10), (58.0, 1.05, 0.22), (0, 0, 0)))
-        add_balustrade_strip(f"BlockB_BalcRail_SW_F{idx+2}", (34.2, 69.18), (91.8, 69.18), fz + 0.21, 1.02, 1.2, col, pil)
+        add_balustrade_strip(f"BlockB_BalcRail_SW_F{idx+2}", (34.2, 69.18), (91.8, 69.18), fz + 0.21, 1.02, rail_spacing, col, pil)
         balc_slabs.append(((100.2, 75.40, fz + 0.10), (16.0, 1.05, 0.22), (0, 0, 0)))
-        add_balustrade_strip(f"BlockB_BalcRail_SE1_F{idx+2}", (92.4, 74.92), (108.0, 74.92), fz + 0.21, 1.02, 1.2, col, pil)
+        add_balustrade_strip(f"BlockB_BalcRail_SE1_F{idx+2}", (92.4, 74.92), (108.0, 74.92), fz + 0.21, 1.02, rail_spacing, col, pil)
         balc_slabs.append(((124.2, 75.90, fz + 0.10), (10.4, 1.05, 0.22), (0, 0, 0)))
         add_balustrade_strip(f"BlockB_BalcRail_SE2_F{idx+2}", (119.1, 75.42), (129.3, 75.42), fz + 0.21, 1.02, 1.2, col, pil)
         balc_slabs.append(((81.55, 99.45, fz + 0.10), (95.4, 1.05, 0.22), (0, 0, 0)))
@@ -178,6 +234,29 @@ def build_block_b(buildings, P, col, assets: AssetLibrary) -> None:
         louver_strips.append(((81.55, 99.96, fz + 0.02), (95.4, 0.10, 0.26), (0, 0, 0)))
         louver_strips.append(((100.2, 74.88, fz + 0.02), (16.0, 0.10, 0.26), (0, 0, 0)))
         louver_strips.append(((124.2, 75.38, fz + 0.02), (10.4, 0.10, 0.26), (0, 0, 0)))
+        if idx >= 2:
+            z_bot = fz + 0.22
+            z_top_l = fz + floor_h - 0.02
+            slat_h = z_top_l - z_bot - 0.12
+            z_mid_l = (z_bot + z_top_l) * 0.5
+            for bx0, bx1 in sw_louver_bays:
+                bspan = bx1 - bx0
+                bmid = (bx0 + bx1) * 0.5
+                vert_brown_louvers.append(((bmid, 69.55, z_bot + 0.03), (bspan, 0.18, 0.06), (0, 0, 0)))
+                vert_brown_louvers.append(((bmid, 69.55, z_top_l - 0.03), (bspan, 0.18, 0.06), (0, 0, 0)))
+                n_slats = max(3, int(round(bspan / slat_pitch)))
+                for s in range(n_slats):
+                    sx = bx0 + bspan * ((s + 0.5) / n_slats)
+                    vert_brown_louvers.append(((sx, 69.55, z_mid_l), (0.075, 0.24, slat_h), (0, 0, 0)))
+            se_x0, se_x1 = 92.8, 107.8
+            se_span = se_x1 - se_x0
+            se_mid = (se_x0 + se_x1) * 0.5
+            vert_brown_louvers.append(((se_mid, 75.35, z_bot + 0.03), (se_span, 0.18, 0.06), (0, 0, 0)))
+            vert_brown_louvers.append(((se_mid, 75.35, z_top_l - 0.03), (se_span, 0.18, 0.06), (0, 0, 0)))
+            n_se = max(6, int(round(se_span / slat_pitch)))
+            for s in range(n_se):
+                sx = se_x0 + se_span * ((s + 0.5) / n_se)
+                vert_brown_louvers.append(((sx, 75.35, z_mid_l), (0.075, 0.24, slat_h), (0, 0, 0)))
     for lx in (33.55, 129.65):
         for k in range(18):
             louver_strips.append(((lx, 84.5, z_l1 + 0.6 + k * 1.18), (0.28, 5.2, 0.14), (0, 0, 0)))
@@ -187,6 +266,7 @@ def build_block_b(buildings, P, col, assets: AssetLibrary) -> None:
     add_batched_boxes("BlockB_South4WhitePilasters", pilasters, col, pil)
     add_batched_boxes("BlockB_BalconySlabs", balc_slabs, col, white)
     add_batched_boxes("BlockB_HorizGreyLouvers", louver_strips, col, louver)
+    add_batched_boxes("BlockB_UpperVertBrownLouvers", vert_brown_louvers, col, wood_louver)
 
     add_window_facade_strip("BlockB_Win_SouthW", (34.8, 70.18), (91.4, 70.32), upper_zs, 1.75, 1.9, 3.6, 0.95, 0.08, col, grey, glass)
     add_window_facade_strip("BlockB_Win_SouthE1", (92.8, 75.90), (107.8, 75.94), upper_zs, 1.75, 1.8, 3.5, 0.95, 0.08, col, grey, glass)
@@ -227,6 +307,9 @@ def build_block_c(buildings, P, col, assets: AssetLibrary) -> None:
     terra_c = P("mat_wall_terracotta_canteen", "mat_wall_terracotta")
     terra_roof = P("mat_roof_terracotta_tile")
     cream = P("mat_wall_cream_white")
+    cream_warm = P("mat_wall_block_a_cream", "mat_wall_cream_white")
+    ochre_col = P("mat_wall_colonial_ochre", "mat_wall_terracotta_canteen")
+    roof_w = P("mat_roof_white_slab", "mat_roof_concrete_grey")
     pil = P("mat_pillar_white")
     glass_c = P("mat_glass_block_c_blue")
     glass_dark = P("mat_glass_dark_curtain")
@@ -245,7 +328,7 @@ def build_block_c(buildings, P, col, assets: AssetLibrary) -> None:
     fh = (z_tower_top - z_l1) / n_upper
 
     add_extruded_polygon("BlockC_Canteen_Floor", poly, 0.0, 0.16, col, patio)
-    add_extruded_polygon("BlockC_L1_TransferSlab", poly, z_l1 - 0.35, z_l1, col, terra_c)
+    add_extruded_polygon("BlockC_L1_TransferSlab", poly, z_l1 - 0.35, z_l1, col, cream_warm)
 
     for idx, (vx, vy) in enumerate(ccw):
         add_cylinder(f"BlockC_ColonnadePillar_{idx}", (vx, vy), 0.36, 0.16, z_l1 - 0.35, 12, col, terra_c)
@@ -276,9 +359,13 @@ def build_block_c(buildings, P, col, assets: AssetLibrary) -> None:
     add_box("BlockC_Canteen_EastBacking", (159.72, 53.5), (0.14, 5.1, 0.92), 3.28, col, P("mat_wall_colonial_ochre", "mat_sign_red_header"))
     add_uv_quad("BlockC_Sign_Canteen_East", (159.85, 53.5, 3.74), 4.8, 0.88, 90.0, col, sign_canteen)
 
-    add_curved_prism("BlockC_Lobby_CurvedCanopy", (105.0, 45.0), 6.2, 4.2, 3.65, 3.95, 180, 290, 14, col, pil, P("mat_roof_white_slab"))
+    add_curved_prism("BlockC_Lobby_CurvedCanopy", (105.0, 45.0), 6.2, 4.2, 3.65, 3.95, 180, 290, 14, col, pil, roof_w)
     for k, (cx_, cy_) in enumerate(((100.8, 43.2), (103.5, 41.4), (107.2, 41.5))):
-        add_box(f"BlockC_Lobby_TanCol_{k}", (cx_, cy_), (0.55, 0.55, 3.65), 0.0, col, terra_c)
+        add_cylinder(f"BlockC_Lobby_OchreColBase_{k}", (cx_, cy_), 0.58, 0.0, 0.44, 18, col, cream_warm)
+        add_cylinder(f"BlockC_Lobby_OchreColRingBot_{k}", (cx_, cy_), 0.53, 0.44, 0.54, 18, col, cream_warm, 0.49)
+        add_cylinder(f"BlockC_Lobby_OchreCol_{k}", (cx_, cy_), 0.48, 0.54, 3.30, 18, col, ochre_col)
+        add_cylinder(f"BlockC_Lobby_OchreColRingTop_{k}", (cx_, cy_), 0.49, 3.30, 3.42, 18, col, cream_warm, 0.54)
+        add_cylinder(f"BlockC_Lobby_OchreColCap_{k}", (cx_, cy_), 0.56, 3.42, 3.65, 18, col, cream_warm, 0.62)
     for st in range(5):
         add_curved_prism(f"BlockC_Lobby_GraniteStep_{st}", (105.0, 45.0), 5.6 - st * 0.38, 3.8 - st * 0.28, st * 0.14, (st + 1) * 0.14, 180, 290, 14, col, grey)
     add_uv_quad("BlockC_Sign_LetterC_SW", (102.7, 44.36, 5.4), 1.6, 1.6, 0.0, col, sign_c)
@@ -316,9 +403,13 @@ def build_block_c(buildings, P, col, assets: AssetLibrary) -> None:
 
     add_extruded_polygon("BlockC_Upper10F_GlassTower", poly, z_l1, z_tower_top, col, glass_c, terra_roof)
 
-    v_mulls, h_spandrels, h_mulls = [], [], []
+    v_mulls, h_spandrels_cream, h_spandrels_terra, h_mulls, tower_pilasters = [], [], [], [], []
+    crown_terra_trim = []
     n_p = len(ccw)
+    z_tower_mid = (z_l1 + z_tower_top) * 0.5
+    tower_h = z_tower_top - z_l1
     for i in range(n_p):
+        x_prev, y_prev = ccw[(i - 1) % n_p]
         x0, y0 = ccw[i]
         x1, y1 = ccw[(i + 1) % n_p]
         dx, dy = x1 - x0, y1 - y0
@@ -327,22 +418,56 @@ def build_block_c(buildings, P, col, assets: AssetLibrary) -> None:
             continue
         yaw = math.degrees(math.atan2(dy, dx))
         outward_nx, outward_ny = dy / ln, -dx / ln
+
+        pdx, pdy = x0 - x_prev, y0 - y_prev
+        pln = math.hypot(pdx, pdy) or 1.0
+        cos_turn = (pdx * dx + pdy * dy) / (pln * ln)
+        is_major_corner = (cos_turn < 0.88) or (ln >= 6.0 and pln >= 6.0)
+        if is_major_corner or (i % 2 == 0):
+            pnx, pny = pdy / pln, -pdx / pln
+            avg_nx = outward_nx + pnx
+            avg_ny = outward_ny + pny
+            an_len = math.hypot(avg_nx, avg_ny) or 1.0
+            avg_nx, avg_ny = avg_nx / an_len, avg_ny / an_len
+            pil_yaw = math.degrees(math.atan2(-avg_nx, avg_ny))
+            pw = 0.58 if is_major_corner else 0.30
+            pd = 0.28 if is_major_corner else 0.26
+            tower_pilasters.append(((x0 + avg_nx * 0.10, y0 + avg_ny * 0.10, z_tower_mid), (pw, pd, tower_h), (0, 0, pil_yaw)))
+
+        if ln >= 8.0:
+            n_bays = max(2, int(round(ln / 7.5)))
+            for b in range(1, n_bays):
+                tb = b / n_bays
+                bx = x0 + dx * tb + outward_nx * 0.10
+                by = y0 + dy * tb + outward_ny * 0.10
+                tower_pilasters.append(((bx, by, z_tower_mid), (0.50, 0.28, tower_h), (0, 0, yaw)))
+
         n_seg = max(1, int(round(ln / 2.2)))
         for s in range(n_seg):
             t = s / n_seg
             mx = x0 + dx * t + outward_nx * 0.07
             my = y0 + dy * t + outward_ny * 0.07
-            v_mulls.append(((mx, my, (z_l1 + z_tower_top) * 0.5), (0.14, 0.16, z_tower_top - z_l1), (0, 0, yaw)))
-        cx_e = (x0 + x1) * 0.5 + outward_nx * 0.08
-        cy_e = (y0 + y1) * 0.5 + outward_ny * 0.08
+            v_mulls.append(((mx, my, z_tower_mid), (0.14, 0.16, tower_h), (0, 0, yaw)))
+
+        cx_e = (x0 + x1) * 0.5 + outward_nx * 0.09
+        cy_e = (y0 + y1) * 0.5 + outward_ny * 0.09
+        tx_e = (x0 + x1) * 0.5 + outward_nx * 0.10
+        ty_e = (y0 + y1) * 0.5 + outward_ny * 0.10
         for fl in range(n_upper + 1):
             fz = z_l1 + fl * fh
-            h_spandrels.append(((cx_e, cy_e, fz), (ln + 0.12, 0.24, 0.52), (0, 0, yaw)))
             if fl < n_upper:
+                h_spandrels_cream.append(((cx_e, cy_e, fz + 0.08), (ln + 0.14, 0.26, 0.54), (0, 0, yaw)))
+                h_spandrels_terra.append(((tx_e, ty_e, fz - 0.235), (ln + 0.16, 0.28, 0.09), (0, 0, yaw)))
                 h_mulls.append(((cx_e, cy_e, fz + fh * 0.5), (ln + 0.06, 0.12, 0.09), (0, 0, yaw)))
+            else:
+                h_spandrels_cream.append(((cx_e, cy_e, fz - 0.08), (ln + 0.16, 0.30, 0.48), (0, 0, yaw)))
+                h_spandrels_terra.append(((tx_e, ty_e, fz - 0.365), (ln + 0.18, 0.30, 0.09), (0, 0, yaw)))
+        crown_terra_trim.append(((tx_e, ty_e, z_crown_mid - 0.16), (ln + 0.18, 0.26, 0.32), (0, 0, yaw)))
     add_batched_boxes("BlockC_Rotunda_VerticalMullions", v_mulls, col, iron)
     add_batched_boxes("BlockC_Rotunda_HorizTransoms", h_mulls, col, iron)
-    add_batched_boxes("BlockC_Rotunda_TerracottaSpandrels", h_spandrels, col, terra_c)
+    add_batched_boxes("BlockC_Tower_CreamSpandrels", h_spandrels_cream, col, cream_warm)
+    add_batched_boxes("BlockC_Tower_TerracottaSpandrelTrim", h_spandrels_terra, col, terra_c)
+    add_batched_boxes("BlockC_Tower_CreamPilasters", tower_pilasters, col, cream_warm)
 
     c_louvers = []
     for fl in range(n_upper):
@@ -352,9 +477,23 @@ def build_block_c(buildings, P, col, assets: AssetLibrary) -> None:
         c_louvers.append(((137.5, 43.65, fz + fh - 0.72), (26.5, 0.28, 0.14), (0, 0, 0)))
     add_batched_boxes("BlockC_UpperBronzeSunLouvers", c_louvers, col, P("mat_bark_trunk", "mat_wall_louver_charcoal"))
 
-    add_extruded_polygon("BlockC_RoofCrown_Lower", poly, z_tower_top, z_crown_mid, col, terra_c, terra_roof)
+    add_extruded_polygon("BlockC_RoofCrown_Lower", poly, z_tower_top, z_crown_mid, col, cream_warm, roof_w)
+    add_batched_boxes("BlockC_RoofCrown_TerraTrim", crown_terra_trim, col, terra_c)
     crown_top_poly = inset_polygon(ccw, 2.2)
-    add_extruded_polygon("BlockC_RoofCrown_Upper", crown_top_poly, z_crown_mid, z_crown_top, col, terra_c, terra_roof)
+    add_extruded_polygon("BlockC_RoofCrown_Upper", crown_top_poly, z_crown_mid, z_crown_top, col, cream_warm, terra_roof)
+    upper_crown_band = []
+    n_ct = len(crown_top_poly)
+    for i in range(n_ct):
+        x0, y0 = crown_top_poly[i]
+        x1, y1 = crown_top_poly[(i + 1) % n_ct]
+        dx, dy = x1 - x0, y1 - y0
+        ln = math.hypot(dx, dy)
+        if ln < 0.2:
+            continue
+        yaw = math.degrees(math.atan2(dy, dx))
+        onx, ony = dy / ln, -dx / ln
+        upper_crown_band.append((((x0 + x1) * 0.5 + onx * 0.08, (y0 + y1) * 0.5 + ony * 0.08, z_crown_top - 0.18), (ln + 0.14, 0.22, 0.36), (0, 0, yaw)))
+    add_batched_boxes("BlockC_RoofCrown_UpperTerraBand", upper_crown_band, col, terra_c)
 
     assets.place("rooftop_water_tank", "BlockC_RoofWaterTank_01", (118.0, 56.0, z_tower_top), 0.0, col, (0.72, 0.72, 0.68))
     assets.place("rooftop_water_tank", "BlockC_RoofWaterTank_02", (121.0, 56.0, z_tower_top), 0.0, col, (0.72, 0.72, 0.68))

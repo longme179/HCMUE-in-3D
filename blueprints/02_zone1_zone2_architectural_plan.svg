@@ -120,12 +120,12 @@
   <rect x="806.2" y="999.8" width="171.0" height="19.8" rx="3.5" fill="#FFFFFF" fill-opacity="0.93" stroke="#991B1B" stroke-width="0.9"/>
   <text x="891.8" y="1013.0" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="9.5" font-weight="bold" fill="#7F1D1D">GRAND STAIRS -&gt; L1 (+4.15m)</text>
 </g>
-<circle cx="778.7" cy="900.4" r="5.3" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5"/>
-<circle cx="814.8" cy="900.4" r="5.3" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5"/>
-<circle cx="850.9" cy="900.4" r="5.3" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5"/>
-<circle cx="932.6" cy="900.4" r="5.3" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5"/>
-<circle cx="968.7" cy="900.4" r="5.3" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5"/>
-<circle cx="1004.8" cy="900.4" r="5.3" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5"/>
+<circle cx="753.0" cy="900.4" r="5.3" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5"/>
+<circle cx="806.2" cy="900.4" r="5.3" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5"/>
+<circle cx="859.4" cy="900.4" r="5.3" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5"/>
+<circle cx="924.1" cy="900.4" r="5.3" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5"/>
+<circle cx="977.2" cy="900.4" r="5.3" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5"/>
+<circle cx="1030.4" cy="900.4" r="5.3" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5"/>
 <rect x="365.9" y="675.2" width="6.6" height="6.6" fill="#C2410C"/>
 <rect x="435.6" y="675.2" width="6.6" height="6.6" fill="#C2410C"/>
 <rect x="505.3" y="675.2" width="6.6" height="6.6" fill="#C2410C"/>

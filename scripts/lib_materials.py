@@ -127,7 +127,7 @@ def _generate_surface_textures(rng: np.random.Generator, out_dir: Path) -> dict[
     slate_var = rng.uniform(0.80, 1.06, size=(slate_rows, slate_cols)).astype(np.float32)[srow % slate_rows, scol % slate_cols]
     slate_noise = _tileable_fbm(rng, sz, [(8.0, 0.5), (2.0, 0.5)])
     slate_h = np.clip((1.0 - seam) * (0.45 + 0.35 * (1.0 - sfy) + 0.20 * slate_noise), 0.0, 1.0)
-    slate_rgb = _tint_rgb((0.86, 0.89, 0.94), np.clip(slate_var * (0.88 + 0.16 * slate_noise) * (1.0 - 0.35 * seam), 0.0, 1.0), 0.18)
+    slate_rgb = _tint_rgb((0.78, 0.74, 0.68), np.clip(slate_var * (0.86 + 0.18 * slate_noise) * (1.0 - 0.38 * seam), 0.0, 1.0), 0.22)
     paths["mansard_slate"] = _save_png(slate_rgb, out_dir / "mansard_slate.png")
     paths["mansard_bump"] = _save_gray(slate_h, out_dir / "mansard_bump.png")
 

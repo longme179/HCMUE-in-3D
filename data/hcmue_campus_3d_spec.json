@@ -734,17 +734,18 @@
         18.35,
         21.7
       ],
-      "roof_type": "mansard_slate_with_central_dome",
+      "roof_type": "mansard_slate_with_central_arched_pediment",
       "wall_material": "mat_wall_block_a_cream",
       "ground_material": "mat_wall_terracotta",
       "roof_material": "mat_roof_mansard_slate",
       "open_ground_pilotis": true,
       "confidence": "verified",
       "architectural_notes": [
-        "118.2m x 24.3m neoclassical H-bar with 4 true curved volumes verified on satellite: West/East rounded end apses and 2 protruding South semicircular glass stairwell bays.",
-        "Grand Central Front Stairs (17.0m wide, 4 red-brick runners) ascend directly from Y=7.8m to Lau 1 Portico Deck (Z=4.15m) with solid masonry plinth beneath.",
-        "Lau 1 Portico Deck carries 6 tall round white classical columns (Z=4.15..18.35m) fronting double-height Sanh A with 8-point compass floor medallion and 4 interior round columns.",
-        "Ground floor is open colonnade on terracotta square outer pillars (0.70m) and cream inner columns, with enclosed classroom/office cores (Doan-Hoi, NXB, IT Center, Medical, Agribank) and curved cantilevered South glass canopies."
+        "118.2m x 24.3m neoclassical H-bar with 4 true curved volumes verified on satellite: West/East rounded end apses and 2 protruding South semicircular glass stairwell bays with horizontal cream spandrel bands.",
+        "Central mansard roof features the iconic semicircular blank white neoclassical arched pediment/fronton above a dentil cornice and full-width 3D metallic gold frieze lettering ('TRUONG DAI HOC SU PHAM THANH PHO HO CHI MINH').",
+        "Grand Central Front Stairs (17.0m wide, 3 terracotta-red tile runners, stepped white cheek walls with terracotta coping) ascend directly to Lau 1 Portico Deck (Z=4.15m) with solid masonry plinth beneath.",
+        "Lau 1 Portico Deck carries 6 tall unfluted white classical columns on stepped plinths fronting a horizontally rusticated cream back wall with 5 openings (1 grand center arch + 2 flanking arches with radial fanlights + 2 outer 4-story vertical green-glass strips) and a coffered ceiling.",
+        "Ground floor is open colonnade on terracotta masonry base/pillars and cream inner columns, with enclosed classroom/office cores (Doan-Hoi, NXB, IT Center, Medical, Agribank) and curved cantilevered South glass canopies."
       ],
       "curved_volumes": [
         {
@@ -876,16 +877,16 @@
           "z_start": 1.95,
           "z_end": 4.15
         },
-        "red_runner_count": 4,
+        "red_runner_count": 3,
         "cheek_wall_width_m": 0.6
       },
       "portico_columns_x": [
-        64.6,
-        68.4,
-        72.2,
-        80.8,
-        84.6,
-        88.4
+        61.9,
+        67.5,
+        73.1,
+        79.9,
+        85.5,
+        91.1
       ],
       "portico_columns_y": 16.8,
       "portico_columns_radius_m": 0.54,
@@ -3196,42 +3197,42 @@
     },
     "mat_glass_stair_blue": {
       "rgba": [
-        0.28,
-        0.58,
-        0.78,
-        0.72
+        0.18,
+        0.42,
+        0.46,
+        0.78
       ],
-      "roughness": 0.12,
-      "metallic": 0.15,
-      "desc": "Block A curved stairwell blue-tinted curtain glass"
+      "roughness": 0.1,
+      "metallic": 0.18,
+      "desc": "Block A curved stairwell & portico green-teal architectural glass"
     },
     "mat_glass_block_c_blue": {
       "rgba": [
-        0.24,
-        0.58,
-        0.82,
+        0.18,
+        0.46,
+        0.56,
         0.85
       ],
-      "roughness": 0.16,
+      "roughness": 0.14,
       "metallic": 0.22,
-      "desc": "Block C iconic blue-glass tower curtain wall"
+      "desc": "Block C reflective teal-blue glass tower curtain wall"
     },
     "mat_glass_dark_curtain": {
       "rgba": [
-        0.16,
-        0.28,
-        0.4,
-        0.75
+        0.14,
+        0.26,
+        0.3,
+        0.78
       ],
       "roughness": 0.12,
       "metallic": 0.25,
-      "desc": "Library Tower G ground-floor dark-framed glass lobby"
+      "desc": "Library Tower G & wing dark green-teal curtain glass"
     },
     "mat_glass_canopy": {
       "rgba": [
-        0.36,
-        0.66,
-        0.76,
+        0.28,
+        0.58,
+        0.62,
         0.55
       ],
       "roughness": 0.15,
@@ -3240,14 +3241,14 @@
     },
     "mat_roof_mansard_slate": {
       "rgba": [
-        0.22,
-        0.27,
-        0.35,
+        0.42,
+        0.38,
+        0.34,
         1.0
       ],
-      "roughness": 0.68,
-      "metallic": 0.1,
-      "desc": "Block A steep dark slate Mansard roof"
+      "roughness": 0.72,
+      "metallic": 0.06,
+      "desc": "Block A warm stone-grey/taupe shingled Mansard roof"
     },
     "mat_roof_concrete_grey": {
       "rgba": [
@@ -3405,14 +3406,14 @@
     },
     "mat_gold_frieze": {
       "rgba": [
-        0.82,
-        0.64,
-        0.22,
+        0.9,
+        0.68,
+        0.16,
         1.0
       ],
-      "roughness": 0.45,
-      "metallic": 0.55,
-      "desc": "Gold ornamental frieze / emblem trim"
+      "roughness": 0.26,
+      "metallic": 0.84,
+      "desc": "Metallic 3D gold ornamental frieze lettering & emblem trim"
     },
     "mat_table_maroon": {
       "rgba": [

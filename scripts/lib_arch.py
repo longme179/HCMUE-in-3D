@@ -255,13 +255,189 @@ def add_classical_column(
 ) -> None:
     bm_mat = base_mat or shaft_mat
     h = z_max - z_min
-    base_h = min(0.55, h * 0.08)
-    cap_h = min(0.55, h * 0.08)
-    add_box(f"{name}_plinth", center_xy, (radius * 2.5, radius * 2.5, base_h * 0.55), z_min, collection, bm_mat)
-    add_cylinder(f"{name}_torus", center_xy, radius * 1.18, z_min + base_h * 0.55, z_min + base_h, 16, collection, shaft_mat, radius * 1.05)
-    add_cylinder(f"{name}_shaft", center_xy, radius, z_min + base_h, z_max - cap_h, 18, collection, shaft_mat, radius * 0.94)
-    add_cylinder(f"{name}_echinus", center_xy, radius * 0.96, z_max - cap_h, z_max - cap_h * 0.45, 16, collection, shaft_mat, radius * 1.24)
-    add_box(f"{name}_abacus", center_xy, (radius * 2.6, radius * 2.6, cap_h * 0.45), z_max - cap_h * 0.45, collection, shaft_mat)
+    plinth_h = min(0.68, h * 0.055)
+    torus_h = min(0.38, h * 0.032)
+    base_h = plinth_h + torus_h
+    cap_h = min(0.72, h * 0.06)
+    add_box(f"{name}_plinth", center_xy, (radius * 2.75, radius * 2.75, plinth_h * 0.72), z_min, collection, bm_mat)
+    add_box(f"{name}_plinth_step", center_xy, (radius * 2.45, radius * 2.45, plinth_h * 0.28), z_min + plinth_h * 0.72, collection, bm_mat)
+    add_cylinder(f"{name}_torus_lo", center_xy, radius * 1.24, z_min + plinth_h, z_min + plinth_h + torus_h * 0.55, 20, collection, shaft_mat, radius * 1.12)
+    add_cylinder(f"{name}_torus_hi", center_xy, radius * 1.12, z_min + plinth_h + torus_h * 0.55, z_min + base_h, 20, collection, shaft_mat, radius * 1.02)
+    add_cylinder(f"{name}_shaft", center_xy, radius, z_min + base_h, z_max - cap_h, 24, collection, shaft_mat, radius * 0.93)
+    add_cylinder(f"{name}_necking", center_xy, radius * 0.95, z_max - cap_h, z_max - cap_h * 0.80, 20, collection, shaft_mat, radius * 1.05)
+    add_cylinder(f"{name}_echinus", center_xy, radius * 0.98, z_max - cap_h * 0.80, z_max - cap_h * 0.32, 20, collection, shaft_mat, radius * 1.32)
+    add_box(f"{name}_abacus", center_xy, (radius * 2.8, radius * 2.8, cap_h * 0.32), z_max - cap_h * 0.32, collection, shaft_mat)
+
+
+def add_semicircular_arch_band(
+    name: str,
+    cx: float,
+    cy: float,
+    z_spring: float,
+    r_in: float,
+    r_out: float,
+    depth_y: float,
+    collection: bpy.types.Collection,
+    mat: bpy.types.Material,
+    segments: int = 24,
+) -> bpy.types.Object:
+    bm = bmesh.new()
+    y0, y1 = cy - depth_y * 0.5, cy + depth_y * 0.5
+    inner_f, inner_b, outer_f, outer_b = [], [], [], []
+    for i in range(segments + 1):
+        a = math.pi * i / segments
+        ca, sa = math.cos(a), math.sin(a)
+        inner_f.append(bm.verts.new((cx + ca * r_in, y0, z_spring + sa * r_in)))
+        inner_b.append(bm.verts.new((cx + ca * r_in, y1, z_spring + sa * r_in)))
+        outer_f.append(bm.verts.new((cx + ca * r_out, y0, z_spring + sa * r_out)))
+        outer_b.append(bm.verts.new((cx + ca * r_out, y1, z_spring + sa * r_out)))
+    for i in range(segments):
+        bm.faces.new((outer_f[i], outer_f[i + 1], inner_f[i + 1], inner_f[i]))
+        bm.faces.new((inner_b[i], inner_b[i + 1], outer_b[i + 1], outer_b[i]))
+        bm.faces.new((outer_f[i], outer_b[i], outer_b[i + 1], outer_f[i + 1]))
+        bm.faces.new((inner_f[i + 1], inner_b[i + 1], inner_b[i], inner_f[i]))
+    bm.faces.new((inner_f[0], inner_b[0], outer_b[0], outer_f[0]))
+    bm.faces.new((outer_f[-1], outer_b[-1], inner_b[-1], inner_f[-1]))
+    return link_mesh_obj(name, bm, collection, [mat])
+
+
+def add_semicircular_disc_y(
+    name: str,
+    cx: float,
+    cy: float,
+    z_spring: float,
+    radius: float,
+    depth_y: float,
+    collection: bpy.types.Collection,
+    mat: bpy.types.Material,
+    segments: int = 24,
+) -> bpy.types.Object:
+    bm = bmesh.new()
+    y0, y1 = cy - depth_y * 0.5, cy + depth_y * 0.5
+    front = [bm.verts.new((cx + math.cos(math.pi * i / segments) * radius, y0, z_spring + math.sin(math.pi * i / segments) * radius)) for i in range(segments + 1)]
+    back = [bm.verts.new((cx + math.cos(math.pi * i / segments) * radius, y1, z_spring + math.sin(math.pi * i / segments) * radius)) for i in range(segments + 1)]
+    bm.faces.new(front)
+    bm.faces.new(list(reversed(back)))
+    n = len(front)
+    for i in range(n):
+        j = (i + 1) % n
+        bm.faces.new((front[i], back[i], back[j], front[j]))
+    return link_mesh_obj(name, bm, collection, [mat])
+
+
+def add_arched_glass_portal(
+    name: str,
+    cx: float,
+    cy: float,
+    width: float,
+    z_bot: float,
+    z_spring: float,
+    collection: bpy.types.Collection,
+    glass_mat: bpy.types.Material,
+    mull_mat: bpy.types.Material,
+    trim_mat: bpy.types.Material,
+    segments: int = 20,
+    radial_spokes: int = 5,
+    transom_zs: list[float] | None = None,
+    has_double_door: bool = False,
+    y_wall_front: float | None = None,
+) -> None:
+    r = width * 0.5
+    rect_h = z_spring - z_bot
+    wf = (cy - 0.30) if y_wall_front is None else y_wall_front
+    add_box(f"{name}_GlassRect", (cx, cy + 0.04), (width, 0.08, rect_h), z_bot, collection, glass_mat)
+    add_semicircular_disc_y(f"{name}_GlassArch", cx, cy + 0.04, z_spring, r, 0.08, collection, glass_mat, segments=segments)
+    add_semicircular_arch_band(f"{name}_ArchTrim", cx, wf - 0.02, z_spring, r - 0.04, r + 0.30, 0.36, collection, trim_mat, segments=segments)
+    add_semicircular_arch_band(f"{name}_ArchTrimOuter", cx, wf - 0.14, z_spring, r + 0.24, r + 0.44, 0.22, collection, trim_mat, segments=segments)
+    add_semicircular_arch_band(f"{name}_FanRing", cx, cy - 0.02, z_spring, r * 0.46, r * 0.53, 0.12, collection, mull_mat, segments=segments)
+
+    trim_boxes = [
+        ((cx - r - 0.14, wf - 0.02, z_bot + rect_h * 0.5), (0.32, 0.36, rect_h), (0, 0, 0)),
+        ((cx + r + 0.14, wf - 0.02, z_bot + rect_h * 0.5), (0.32, 0.36, rect_h), (0, 0, 0)),
+        ((cx - r - 0.24, wf - 0.10, z_spring), (0.54, 0.34, 0.22), (0, 0, 0)),
+        ((cx + r + 0.24, wf - 0.10, z_spring), (0.54, 0.34, 0.22), (0, 0, 0)),
+    ]
+    add_batched_boxes(f"{name}_Jambs", trim_boxes, collection, trim_mat)
+
+    mulls = [
+        ((cx, cy - 0.02, z_spring), (width + 0.08, 0.14, 0.12), (0, 0, 0)),
+        ((cx - r + 0.04, cy - 0.02, z_bot + rect_h * 0.5), (0.10, 0.12, rect_h), (0, 0, 0)),
+        ((cx + r - 0.04, cy - 0.02, z_bot + rect_h * 0.5), (0.10, 0.12, rect_h), (0, 0, 0)),
+    ]
+    n_cols = 3 if width >= 5.0 else 2
+    for i in range(1, n_cols):
+        mx = cx - r + width * i / n_cols
+        mulls.append(((mx, cy - 0.02, z_bot + rect_h * 0.5), (0.09, 0.12, rect_h), (0, 0, 0)))
+    for tz in (transom_zs or []):
+        if z_bot + 0.3 < tz < z_spring - 0.2:
+            mulls.append(((cx, cy - 0.02, tz), (width, 0.12, 0.10), (0, 0, 0)))
+    for k in range(1, radial_spokes + 1):
+        ang = math.pi * k / (radial_spokes + 1)
+        lx = cx + math.cos(ang) * (r * 0.5)
+        lz = z_spring + math.sin(ang) * (r * 0.5)
+        mulls.append(((lx, cy - 0.02, lz), (r, 0.10, 0.08), (0.0, -math.degrees(ang), 0.0)))
+    if has_double_door:
+        door_h = 2.65
+        mulls.append(((cx, cy - 0.05, z_bot + door_h), (width * 0.52, 0.16, 0.12), (0, 0, 0)))
+        mulls.append(((cx, cy - 0.05, z_bot + door_h * 0.5), (0.08, 0.14, door_h), (0, 0, 0)))
+        for sgn in (-1.0, 1.0):
+            mulls.append(((cx + sgn * 0.16, cy - 0.11, z_bot + 1.15), (0.04, 0.08, 0.65), (0, 0, 0)))
+    add_batched_boxes(f"{name}_Mullions", mulls, collection, mull_mat)
+
+
+def add_3d_text_mesh(
+    name: str,
+    text: str,
+    center_xyz: tuple[float, float, float],
+    target_width: float,
+    extrude_depth: float,
+    bevel_depth: float,
+    font_path: str,
+    collection: bpy.types.Collection,
+    mat: bpy.types.Material,
+) -> bpy.types.Object:
+    curve = bpy.data.curves.new(name=f"{name}_curve", type="FONT")
+    curve.body = text
+    curve.align_x = "CENTER"
+    curve.align_y = "CENTER"
+    curve.size = 1.0
+    curve.space_character = 1.04
+    curve.extrude = extrude_depth * 0.5
+    curve.bevel_depth = bevel_depth
+    curve.bevel_resolution = 1
+    curve.resolution_u = 3
+    try:
+        curve.font = bpy.data.fonts.load(font_path, check_existing=True)
+    except RuntimeError:
+        pass
+
+    tmp_obj = bpy.data.objects.new(f"{name}_tmp", curve)
+    collection.objects.link(tmp_obj)
+    deps = bpy.context.evaluated_depsgraph_get()
+    eval_obj = tmp_obj.evaluated_get(deps)
+    tmp_mesh = bpy.data.meshes.new_from_object(eval_obj)
+
+    bm = bmesh.new()
+    bm.from_mesh(tmp_mesh)
+    bpy.data.meshes.remove(tmp_mesh)
+    bpy.data.objects.remove(tmp_obj, do_unlink=True)
+    bpy.data.curves.remove(curve, do_unlink=True)
+
+    if len(bm.verts) > 0:
+        xs = [v.co.x for v in bm.verts]
+        ys = [v.co.y for v in bm.verts]
+        zs = [v.co.z for v in bm.verts]
+        raw_w = max(1e-3, max(xs) - min(xs))
+        cx0 = 0.5 * (min(xs) + max(xs))
+        cy0 = 0.5 * (min(ys) + max(ys))
+        cz0 = 0.5 * (min(zs) + max(zs))
+        scale = target_width / raw_w
+        bmesh.ops.translate(bm, vec=(-cx0, -cy0, -cz0), verts=bm.verts)
+        bmesh.ops.scale(bm, vec=(scale, scale, 1.0), verts=bm.verts)
+        rot_m = Euler((math.radians(90.0), 0.0, 0.0), "XYZ").to_matrix().to_4x4()
+        bmesh.ops.transform(bm, matrix=rot_m, verts=bm.verts)
+        bmesh.ops.translate(bm, vec=center_xyz, verts=bm.verts)
+    return link_mesh_obj(name, bm, collection, [mat])
 
 
 def add_sloped_ramp(
