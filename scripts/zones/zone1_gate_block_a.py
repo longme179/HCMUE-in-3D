@@ -7,6 +7,7 @@ import math
 import random
 
 import bmesh
+import bpy
 
 from lib_arch import (
     add_3d_text_mesh,
@@ -684,6 +685,47 @@ def build_gate2_buildings(spec, P, col, assets: AssetLibrary):
     add_box("FLC1_BlueEntryAwning", (144.0, -0.15), (5.0, 1.0, 0.07), 2.9, col, blue, rot_xyz_deg=(-10, 0, 0))
 
 
+def _get_sanh_a_glow_mat() -> bpy.types.Material:
+    name = "mat_sanh_a_warm_glow"
+    existing = bpy.data.materials.get(name)
+    if existing is not None:
+        return existing
+    mat = bpy.data.materials.new(name=name)
+    mat.use_nodes = True
+    nt = mat.node_tree
+    bsdf = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
+    if bsdf is not None:
+        warm = (1.0, 0.90, 0.72, 1.0)
+        bsdf.inputs["Base Color"].default_value = warm
+        bsdf.inputs["Roughness"].default_value = 0.20
+        if "Emission Color" in bsdf.inputs:
+            bsdf.inputs["Emission Color"].default_value = warm
+        if "Emission Strength" in bsdf.inputs:
+            bsdf.inputs["Emission Strength"].default_value = 14.0
+    return mat
+
+
+def _add_sanh_a_area_light(
+    name: str,
+    loc_xyz: tuple[float, float, float],
+    size_xy: tuple[float, float],
+    energy: float,
+    col,
+    rot_deg: tuple[float, float, float] = (0.0, 0.0, 0.0),
+) -> bpy.types.Object:
+    ldata = bpy.data.lights.new(name=name, type="AREA")
+    ldata.shape = "RECTANGLE"
+    ldata.size = size_xy[0]
+    ldata.size_y = size_xy[1]
+    ldata.energy = energy
+    ldata.color = (1.0, 0.89, 0.72)
+    lobj = bpy.data.objects.new(name, ldata)
+    lobj.location = loc_xyz
+    lobj.rotation_euler = tuple(math.radians(a) for a in rot_deg)
+    col.objects.link(lobj)
+    return lobj
+
+
 def add_sanh_a_interior(P, col, assets: AssetLibrary):
     cream = P("mat_wall_block_a_cream")
     pcream = P("mat_pillar_white")
@@ -693,7 +735,7 @@ def add_sanh_a_interior(P, col, assets: AssetLibrary):
     charcoal = P("mat_wall_louver_charcoal", "mat_metal_iron_black")
     gold_mat = P("mat_gold_frieze", "mat_wall_colonial_ochre")
     marble = P("mat_ground_sanh_b_marble")
-    lamp_mat = P("mat_lamp_globe", "mat_pillar_white")
+    glow_mat = _get_sanh_a_glow_mat()
     blue = P("mat_metal_shed_blue")
     sign_red = P("mat_sign_red_header")
 
@@ -763,7 +805,7 @@ def add_sanh_a_interior(P, col, assets: AssetLibrary):
     add_batched_boxes("SanhA_WallPilasters", wall_pilasters, col, pcream)
     add_batched_boxes("SanhA_PerimeterCornice", cornice_trim, col, pcream)
     add_batched_boxes("SanhA_WallSconceMounts", sconce_metal, col, gold_mat)
-    add_batched_boxes("SanhA_WallSconceGlobes", sconce_glow, col, lamp_mat)
+    add_batched_boxes("SanhA_WallSconceGlobes", sconce_glow, col, glow_mat)
 
     add_box("SanhA_CofferedCeilingDeck", (0.5 * (cx0 + cx1), 0.5 * (cy0 + cy1)), (cx1 - cx0 - 0.1, cy1 - cy0 - 0.1, 0.24), 17.16, col, cream)
     c_beams, c_lights, c_bezels = [], [], []
@@ -784,7 +826,7 @@ def add_sanh_a_interior(P, col, assets: AssetLibrary):
             c_lights.append(((lx, ly, 17.11), (0.48, 0.48, 0.05), (0, 0, 0)))
     add_batched_boxes("SanhA_CeilingCofferBeams", c_beams, col, pcream)
     add_batched_boxes("SanhA_CeilingLightBezels", c_bezels, col, gold_mat)
-    add_batched_boxes("SanhA_CeilingFlushLights", c_lights, col, lamp_mat)
+    add_batched_boxes("SanhA_CeilingFlushLights", c_lights, col, glow_mat)
 
     chand_metal, chand_globes = [], []
     for ch_x, ch_y, drop_z in ((76.5, 33.0, 12.2), (72.25, 33.0, 13.0), (80.75, 33.0, 13.0)):
@@ -800,7 +842,10 @@ def add_sanh_a_interior(P, col, assets: AssetLibrary):
             chand_metal.append(((gx, gy, drop_z + 0.25), (0.04, 0.04, 0.24), (0, 0, 0)))
             chand_globes.append(((gx, gy, drop_z + 0.10), (0.20, 0.20, 0.22), (0, 0, 0)))
     add_batched_boxes("SanhA_PendantChandeliers_Brass", chand_metal, col, gold_mat)
-    add_batched_boxes("SanhA_PendantChandeliers_Globes", chand_globes, col, lamp_mat)
+    add_batched_boxes("SanhA_PendantChandeliers_Globes", chand_globes, col, glow_mat)
+
+    _add_sanh_a_area_light("SanhA_AreaLight_Center", (76.5, 31.8, 13.5), (7.5, 5.0), 2600.0, col)
+    _add_sanh_a_area_light("SanhA_AreaLight_StairHonor", (82.5, 34.8, 12.8), (6.5, 4.2), 2500.0, col, (24.0, -14.0, 0.0))
 
     crest_x, crest_y = 76.5, cy1 - 0.08
     add_box("SanhA_HonorWall_Backing", (crest_x, crest_y - 0.04), (7.10, 0.10, 4.10), 5.85, col, red_run)

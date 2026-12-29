@@ -48,6 +48,7 @@ SPEC_PATH = DATA_DIR / "hcmue_campus_3d_spec.json"
 MODELS_DIR = REPO_ROOT / "models"
 RENDERS_DIR = REPO_ROOT / "renders"
 CITY_CONTEXT_BLEND_PATH = MODELS_DIR / "city_context_500m.blend"
+CITY_CONTEXT_GLB_PATH = MODELS_DIR / "city_context_500m.glb"
 CITY_CONTEXT_SOURCE_COLLECTION = "CityContext_500m_District5"
 CITY_CONTEXT_BACKDROP_COLLECTION = "98_CityContext_Backdrop"
 GLB_SOFT_BUDGET_BYTES = 42 * 1024 * 1024
@@ -460,24 +461,40 @@ def _configure_color_management(scene: bpy.types.Scene) -> None:
 
 
 def _load_city_context_backdrop() -> bpy.types.Collection | None:
-    if not CITY_CONTEXT_BLEND_PATH.is_file():
-        return None
     backdrop_col = get_or_create_collection(CITY_CONTEXT_BACKDROP_COLLECTION)
-    try:
-        with bpy.data.libraries.load(str(CITY_CONTEXT_BLEND_PATH), link=False) as (data_from, data_to):
-            if CITY_CONTEXT_SOURCE_COLLECTION in data_from.collections:
-                data_to.collections = [CITY_CONTEXT_SOURCE_COLLECTION]
-            else:
-                return None
-    except Exception as exc:
-        print(f"CITY_CONTEXT_BACKDROP_SKIP: failed to load {CITY_CONTEXT_BLEND_PATH}: {exc}")
-        return None
+    if CITY_CONTEXT_BLEND_PATH.is_file():
+        try:
+            with bpy.data.libraries.load(str(CITY_CONTEXT_BLEND_PATH), link=False) as (data_from, data_to):
+                if CITY_CONTEXT_SOURCE_COLLECTION in data_from.collections:
+                    data_to.collections = [CITY_CONTEXT_SOURCE_COLLECTION]
+                else:
+                    data_to.collections = []
+            linked = 0
+            for imported_col in data_to.collections:
+                if imported_col is not None and imported_col.name not in backdrop_col.children:
+                    backdrop_col.children.link(imported_col)
+                    linked += 1
+            if linked > 0:
+                print(f"LOADED_CITY_BACKDROP_BLEND: {CITY_CONTEXT_SOURCE_COLLECTION} -> {CITY_CONTEXT_BACKDROP_COLLECTION}")
+                return backdrop_col
+        except Exception as exc:
+            print(f"CITY_CONTEXT_BLEND_FALLBACK: failed to load {CITY_CONTEXT_BLEND_PATH}: {exc}")
 
-    for imported_col in data_to.collections:
-        if imported_col is not None and imported_col.name not in backdrop_col.children:
-            backdrop_col.children.link(imported_col)
-    print(f"LOADED_CITY_BACKDROP: {CITY_CONTEXT_SOURCE_COLLECTION} -> {CITY_CONTEXT_BACKDROP_COLLECTION}")
-    return backdrop_col
+    if CITY_CONTEXT_GLB_PATH.is_file():
+        try:
+            before_objs = set(bpy.data.objects)
+            _call_operator_safe(bpy.ops.import_scene.gltf, filepath=str(CITY_CONTEXT_GLB_PATH))
+            new_objs = [obj for obj in bpy.data.objects if obj not in before_objs]
+            for obj in new_objs:
+                for col in list(obj.users_collection):
+                    col.objects.unlink(obj)
+                backdrop_col.objects.link(obj)
+            print(f"LOADED_CITY_BACKDROP_GLB: {len(new_objs)} objects -> {CITY_CONTEXT_BACKDROP_COLLECTION}")
+            return backdrop_col
+        except Exception as exc:
+            print(f"CITY_CONTEXT_GLB_SKIP: failed to import {CITY_CONTEXT_GLB_PATH}: {exc}")
+
+    return None
 
 
 def _set_collection_render_visible(col: bpy.types.Collection | None, visible: bool) -> None:
@@ -486,6 +503,9 @@ def _set_collection_render_visible(col: bpy.types.Collection | None, visible: bo
     hidden = not visible
     col.hide_render = hidden
     col.hide_viewport = hidden
+    for obj in col.objects:
+        obj.hide_render = hidden
+        obj.hide_viewport = hidden
     for child in col.children:
         _set_collection_render_visible(child, visible)
 
@@ -500,6 +520,50 @@ def _should_show_city_backdrop(c_spec: dict[str, Any]) -> bool:
     return True
 
 
+def _cycles_exposure_for_camera(c_spec: dict[str, Any]) -> float:
+    cam_id = str(c_spec.get("id", ""))
+    render_file = str(c_spec.get("render_file", ""))
+    if cam_id in {"Interior_01_SanhA_Lobby_Cycles", "Interior_04_GymTDTT_Arena_Cycles"} or render_file in {
+        "interior_01_sanh_a_lobby.png",
+        "interior_04_gym_tdtt_arena.png",
+    }:
+        return 0.55
+    if cam_id in {"Interior_02_SanhB_Pilotis_Cycles", "Interior_03_CanteenC_Hall_Cycles"} or render_file in {
+        "interior_02_sanh_b_pilotis.png",
+        "interior_03_canteen_c_hall.png",
+    }:
+        return -0.35
+    return -0.55
+
+
+def _env_flag(name: str) -> bool:
+    return os.environ.get(name, "").strip().lower() in {"1", "true", "yes"}
+
+
+def _env_int(name: str, default: int) -> int:
+    raw = os.environ.get(name, "").strip()
+    if not raw:
+        return default
+    try:
+        return max(1, int(raw))
+    except ValueError:
+        return default
+
+
+def _filter_cameras(
+    cams: list[tuple[bpy.types.Object, dict[str, Any]]],
+    tokens: list[str],
+) -> list[tuple[bpy.types.Object, dict[str, Any]]]:
+    if not tokens:
+        return cams
+    out: list[tuple[bpy.types.Object, dict[str, Any]]] = []
+    for cam_obj, c_spec in cams:
+        fname = str(c_spec.get("render_file", "")).lower()
+        if any(tok in fname for tok in tokens):
+            out.append((cam_obj, c_spec))
+    return out
+
+
 def render_views(
     inspection_cams: list[tuple[bpy.types.Object, dict[str, Any]]],
     hero_cams: list[tuple[bpy.types.Object, dict[str, Any]]],
@@ -512,50 +576,99 @@ def render_views(
 
     backdrop_col = _load_city_context_backdrop()
 
-    fast_preview = os.environ.get("HCMUE_FAST_PREVIEW", "").strip().lower() in {"1", "true", "yes"}
+    fast_preview = _env_flag("HCMUE_FAST_PREVIEW")
+    eevee_samples = _env_int("HCMUE_EEVEE_SAMPLES", 12)
+    default_cycles_samples = 16 if fast_preview else 24
+    cycles_samples = _env_int("HCMUE_CYCLES_SAMPLES", default_cycles_samples)
+
     if fast_preview:
         eevee_queue = inspection_cams[:2]
         cycles_queue = hero_cams[:1]
-        cycles_samples = 16
         print("FAST_PREVIEW_MODE=ON (rendering 3 quick check views)")
     else:
         eevee_queue = inspection_cams
         cycles_queue = hero_cams
-        cycles_samples = 32
 
-    configure_eevee(scene)
-    _configure_color_management(scene)
-    for cam_obj, c_spec in eevee_queue:
-        _set_collection_render_visible(backdrop_col, _should_show_city_backdrop(c_spec))
-        t0 = time.time()
-        scene.camera = cam_obj
-        scene.render.resolution_x = int(c_spec["resolution"][0])
-        scene.render.resolution_y = int(c_spec["resolution"][1])
-        out_file = RENDERS_DIR / c_spec["render_file"]
-        scene.render.filepath = str(out_file)
-        bpy.ops.render.render(write_still=True)
-        print(f"RENDERED_EEVEE: {out_file.name} ({time.time() - t0:.2f}s)")
+    cam_filter_raw = os.environ.get("HCMUE_CAM_FILTER", "").strip()
+    filter_tokens = [t.strip().lower() for t in cam_filter_raw.split(",") if t.strip()]
+    if filter_tokens:
+        eevee_queue = _filter_cameras(eevee_queue, filter_tokens)
+        cycles_queue = _filter_cameras(cycles_queue, filter_tokens)
+        print(f"CAM_FILTER={filter_tokens} (eevee={len(eevee_queue)}, cycles={len(cycles_queue)})")
 
-    configure_cycles(scene, samples=cycles_samples)
-    _configure_color_management(scene)
-    for cam_obj, c_spec in cycles_queue:
-        _set_collection_render_visible(backdrop_col, _should_show_city_backdrop(c_spec))
-        t0 = time.time()
-        scene.camera = cam_obj
-        scene.render.resolution_x = int(c_spec["resolution"][0])
-        scene.render.resolution_y = int(c_spec["resolution"][1])
-        out_file = RENDERS_DIR / c_spec["render_file"]
-        scene.render.filepath = str(out_file)
-        bpy.ops.render.render(write_still=True)
-        print(f"RENDERED_CYCLES: {out_file.name} ({time.time() - t0:.2f}s)")
+    if eevee_queue:
+        configure_eevee(scene)
+        if hasattr(scene.eevee, "taa_render_samples"):
+            scene.eevee.taa_render_samples = eevee_samples
+        _configure_color_management(scene)
+        for cam_obj, c_spec in eevee_queue:
+            _set_collection_render_visible(backdrop_col, _should_show_city_backdrop(c_spec))
+            t0 = time.time()
+            scene.camera = cam_obj
+            scene.render.resolution_x = int(c_spec["resolution"][0])
+            scene.render.resolution_y = int(c_spec["resolution"][1])
+            out_file = RENDERS_DIR / c_spec["render_file"]
+            scene.render.filepath = str(out_file)
+            bpy.ops.render.render(write_still=True)
+            print(f"RENDERED_EEVEE: {out_file.name} ({time.time() - t0:.2f}s)")
+
+    if cycles_queue:
+        configure_cycles(scene, samples=cycles_samples)
+        _configure_color_management(scene)
+        for cam_obj, c_spec in cycles_queue:
+            _set_collection_render_visible(backdrop_col, _should_show_city_backdrop(c_spec))
+            scene.view_settings.exposure = _cycles_exposure_for_camera(c_spec)
+            t0 = time.time()
+            scene.camera = cam_obj
+            scene.render.resolution_x = int(c_spec["resolution"][0])
+            scene.render.resolution_y = int(c_spec["resolution"][1])
+            out_file = RENDERS_DIR / c_spec["render_file"]
+            scene.render.filepath = str(out_file)
+            bpy.ops.render.render(write_still=True)
+            print(
+                f"RENDERED_CYCLES: {out_file.name} "
+                f"(spp={cycles_samples}, exp={scene.view_settings.exposure:+.2f}, {time.time() - t0:.2f}s)"
+            )
 
     _set_collection_render_visible(backdrop_col, False)
     configure_eevee(scene)
     _configure_color_management(scene)
 
 
+def _collect_existing_cameras(
+    spec: dict[str, Any],
+) -> tuple[list[tuple[bpy.types.Object, dict[str, Any]]], list[tuple[bpy.types.Object, dict[str, Any]]]]:
+    cam_col = get_or_create_collection("99_Cameras_Lighting")
+    all_cam_specs = list(spec.get("cameras", []))
+    existing_ids = {c["id"] for c in all_cam_specs}
+    for extra in EXTRA_INSPECTION_CAMERAS:
+        if extra["id"] not in existing_ids:
+            all_cam_specs.append(extra)
+
+    def resolve(cam_specs: list[dict[str, Any]]) -> list[tuple[bpy.types.Object, dict[str, Any]]]:
+        resolved: list[tuple[bpy.types.Object, dict[str, Any]]] = []
+        for c_spec in cam_specs:
+            cam_obj = bpy.data.objects.get(c_spec["id"])
+            if cam_obj is None:
+                cam_obj = _create_camera(c_spec, cam_col)
+            resolved.append((cam_obj, c_spec))
+        return resolved
+
+    return resolve(all_cam_specs), resolve(HERO_CYCLES_CAMERAS)
+
+
 def main() -> None:
     spec = json.loads(SPEC_PATH.read_text(encoding="utf-8"))
+
+    if _env_flag("HCMUE_RENDER_ONLY"):
+        blend_path = MODELS_DIR / "hcmue_campus_3d.blend"
+        bpy.ops.wm.open_mainfile(filepath=str(blend_path))
+        bpy.context.preferences.filepaths.save_version = 0
+        inspection_cams, hero_cams = _collect_existing_cameras(spec)
+        render_views(inspection_cams, hero_cams)
+        print("BLENDER_RENDER_ONLY_COMPLETE=OK")
+        return
+
     clear_scene()
 
     scene = bpy.context.scene
@@ -589,7 +702,10 @@ def main() -> None:
     inspection_cams, hero_cams = setup_cameras_and_lighting(spec, cols)
 
     export_models_and_inventory(cols, assets)
-    render_views(inspection_cams, hero_cams)
+    if _env_flag("HCMUE_SKIP_RENDERS"):
+        print("SKIP_RENDERS=ON (build and export complete)")
+    else:
+        render_views(inspection_cams, hero_cams)
     print("BLENDER_BUILD_COMPLETE=OK")
 
 

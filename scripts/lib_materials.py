@@ -960,8 +960,8 @@ def _build_pbr_surface_material(
     bsdf.inputs["Metallic"].default_value = metallic
     bsdf.inputs["Alpha"].default_value = float(rgba[3])
     if "lamp_globe" in lname:
-        bsdf.inputs["Emission Color"].default_value = (1.0, 0.96, 0.84, 1.0)
-        bsdf.inputs["Emission Strength"].default_value = 0.45
+        bsdf.inputs["Emission Color"].default_value = (1.0, 0.95, 0.82, 1.0)
+        bsdf.inputs["Emission Strength"].default_value = 1.80
 
 
 def _make_sign_material(name: str, img_path: Path, roughness: float = 0.42, emission_strength: float = 0.0) -> bpy.types.Material:
@@ -1110,12 +1110,12 @@ def setup_saigon_lighting(scene: bpy.types.Scene, col: bpy.types.Collection) -> 
         env = nt.nodes.new("ShaderNodeTexEnvironment")
         env.location = (-60, 0)
         env.image = _load_image_cached(hdri_path, non_color=False)
-        bg.inputs["Strength"].default_value = 0.82
+        bg.inputs["Strength"].default_value = 0.95
         nt.links.new(tc.outputs["Generated"], mp.inputs["Vector"])
         nt.links.new(mp.outputs["Vector"], env.inputs["Vector"])
         nt.links.new(env.outputs["Color"], bg.inputs["Color"])
     else:
-        bg.inputs["Strength"].default_value = 0.56
+        bg.inputs["Strength"].default_value = 0.65
         tc = nt.nodes.new("ShaderNodeTexCoord")
         tc.location = (-460, 0)
         sep = nt.nodes.new("ShaderNodeSeparateXYZ")
@@ -1136,15 +1136,16 @@ def setup_saigon_lighting(scene: bpy.types.Scene, col: bpy.types.Collection) -> 
     nt.links.new(bg.outputs["Background"], out.inputs["Surface"])
 
     interior_lights = [
-        ("Area_SanhA_Lobby", (76.5, 32.0, 17.6), (16.0, 11.0), 650.0, (1.0, 0.96, 0.90)),
-        ("Area_SanhB_West", (56.0, 79.0, 3.82), (14.0, 9.0), 480.0, (1.0, 0.97, 0.92)),
-        ("Area_SanhB_Core", (72.0, 79.5, 3.82), (14.0, 9.0), 620.0, (1.0, 0.97, 0.92)),
-        ("Area_SanhB_East", (83.0, 77.0, 3.82), (12.0, 8.0), 460.0, (1.0, 0.97, 0.92)),
-        ("Area_CanteenC_Hall", (132.0, 53.5, 3.72), (14.0, 10.0), 480.0, (1.0, 0.95, 0.88)),
-        ("Area_GymTDTT_W", (135.86, 124.31, 7.55), (10.0, 10.0), 1250.0, (1.0, 0.97, 0.93)),
-        ("Area_GymTDTT_E", (147.23, 124.06, 7.55), (10.0, 10.0), 1250.0, (1.0, 0.97, 0.93)),
+        ("Area_SanhA_Lobby", (76.5, 32.0, 12.6), (14.0, 9.0), 4200.0, (1.0, 0.96, 0.89), (0.0, 0.0, 0.0)),
+        ("Area_SanhA_HonorFill", (76.5, 30.5, 8.5), (10.0, 5.0), 2600.0, (1.0, 0.96, 0.90), (math.radians(52.0), 0.0, 0.0)),
+        ("Area_SanhB_West", (56.0, 79.0, 3.82), (14.0, 9.0), 580.0, (1.0, 0.97, 0.92), (0.0, 0.0, 0.0)),
+        ("Area_SanhB_Core", (72.0, 79.5, 3.82), (14.0, 9.0), 750.0, (1.0, 0.97, 0.92), (0.0, 0.0, 0.0)),
+        ("Area_SanhB_East", (83.0, 77.0, 3.82), (12.0, 8.0), 560.0, (1.0, 0.97, 0.92), (0.0, 0.0, 0.0)),
+        ("Area_CanteenC_Hall", (132.0, 53.5, 3.72), (14.0, 10.0), 580.0, (1.0, 0.95, 0.88), (0.0, 0.0, 0.0)),
+        ("Area_GymTDTT_W", (135.86, 124.31, 7.20), (10.0, 10.0), 2400.0, (1.0, 0.97, 0.93), (0.0, 0.0, 0.0)),
+        ("Area_GymTDTT_E", (147.23, 124.06, 7.20), (10.0, 10.0), 2400.0, (1.0, 0.97, 0.93), (0.0, 0.0, 0.0)),
     ]
-    for lname, loc, (sx, sy), energy, color in interior_lights:
+    for lname, loc, (sx, sy), energy, color, rot in interior_lights:
         old = bpy.data.objects.get(lname)
         if old is not None:
             bpy.data.objects.remove(old, do_unlink=True)
@@ -1156,7 +1157,7 @@ def setup_saigon_lighting(scene: bpy.types.Scene, col: bpy.types.Collection) -> 
         ldata.color = color
         lobj = bpy.data.objects.new(lname, ldata)
         lobj.location = loc
-        lobj.rotation_euler = Euler((0.0, 0.0, 0.0), "XYZ")
+        lobj.rotation_euler = Euler(rot, "XYZ")
         col.objects.link(lobj)
 
 
@@ -1189,5 +1190,5 @@ def configure_cycles(scene: bpy.types.Scene, samples: int = 48) -> None:
     scene.cycles.transparent_max_bounces = 6
     if hasattr(scene.cycles, "use_denoising"):
         scene.cycles.use_denoising = True
-    scene.view_settings.exposure = -0.78
+    scene.view_settings.exposure = -0.55
     scene.view_settings.gamma = 1.0

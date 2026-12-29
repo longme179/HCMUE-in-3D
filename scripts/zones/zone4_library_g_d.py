@@ -9,7 +9,6 @@ from typing import Any
 import bpy
 
 from lib_arch import (
-    add_baobab_tree,
     add_batched_boxes,
     add_box,
     add_cylinder,
@@ -455,18 +454,7 @@ def _build_library(spec, buildings, cols, mats, assets: AssetLibrary):
 
     sp = spec["landmarksAndTrees"]["baobab_tree"]
     bx, by = sp["center_xy"]
-    add_baobab_tree(
-        "CayBaoBap_Angola1993",
-        (bx, by),
-        sp["planter_radius_m"],
-        sp["trunk_radius_m"],
-        sp["canopy_radius_m"],
-        sp["height_m"],
-        col,
-        mats["mat_wall_terracotta"],
-        mats["mat_bark_trunk"],
-        mats["mat_foliage_canopy"],
-    )
+    add_cylinder("CayBaoBap_Planter", (bx, by), sp["planter_radius_m"], 0.0, 0.42, 28, col, mats["mat_wall_terracotta"])
     add_cylinder("CayBaoBap_StoneTreeCurb", (bx, by), sp["planter_radius_m"] + 0.14, 0.0, 0.34, 28, col, mats["mat_wall_cool_concrete"])
     picket_r = sp["planter_radius_m"] + 0.28
     pickets = []

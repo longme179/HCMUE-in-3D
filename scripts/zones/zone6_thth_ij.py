@@ -11,7 +11,6 @@ import bpy
 from lib_arch import (
     add_balustrade_strip,
     add_batched_boxes,
-    add_botanical_tree,
     add_box,
     add_classical_column,
     add_curved_prism,
@@ -31,6 +30,7 @@ def _ensure_mint_balustrade_mat(mats):
     if "mat_balustrade_mint" in mats:
         return mats["mat_balustrade_mint"]
     mat = bpy.data.materials.get("mat_balustrade_mint") or bpy.data.materials.new("mat_balustrade_mint")
+    mat.use_nodes = True
     nt = mat.node_tree
     bsdf = nt.nodes.get("Principled BSDF")
     if bsdf is None:
@@ -312,7 +312,7 @@ def _thth_colonial(spec_b, col, P, assets):
     tree_spec = spec_b.get("heritage_tree") or {}
     tx, ty = tree_spec.get("center_xy", [34.0, 231.0])
     add_cylinder("THTH_HeritageTree_Curb", (tx, ty), 1.85, 0.0, 0.42, 20, col, P["stone_bench"])
-    add_botanical_tree("THTH_HeritageTree", (tx, ty), 0.60, 5.2, 13.0, col, P["bark"], P["foliage"], seed=61)
+    assets.place("botanical_tree_b", "THTH_HeritageTree", (tx, ty, 0.0), 28.0, col, scale_xyz=(1.25, 1.25, 1.25))
 
 
 def _mobile_hoop(name, x, y_base, direction, col, P):

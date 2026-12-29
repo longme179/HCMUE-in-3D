@@ -7,6 +7,7 @@ import math
 import random
 
 import bmesh
+from mathutils import Euler, Vector
 
 from lib_arch import (
     add_balustrade_strip,
@@ -61,6 +62,182 @@ def inset_polygon(pts: list[tuple[float, float]], inset_m: float) -> list[list[f
         scale = max(0.25, (d - inset_m) / d)
         out.append([cx + vx * scale, cy + vy * scale])
     return out
+
+
+def _add_organic_pergola_vines(
+    name: str,
+    x_spans: list[tuple[float, float]],
+    y_front: float,
+    y_back: float,
+    z_top: float,
+    post_xy_list: list[tuple[float, float]],
+    col,
+    stem_mat,
+    canopy_mat,
+    vine_mat,
+    flower_mat=None,
+    seed: int = 2026,
+) -> None:
+    """Organic pergola greenery: slender woody stems, smooth-shaded irregular foliage tufts, drooping tendrils & blossom accents."""
+    rng = random.Random(seed)
+    bm_stems = bmesh.new()
+    bm_canopy = bmesh.new()
+    bm_vine = bmesh.new()
+    bm_flower = bmesh.new()
+
+    def _add_tube_segment(bm, p0: Vector, p1: Vector, r0: float, r1: float, segs: int = 5) -> None:
+        vec = p1 - p0
+        ln = vec.length
+        if ln < 1e-4:
+            return
+        z_axis = vec.normalized()
+        up = Vector((0.0, 0.0, 1.0)) if abs(z_axis.z) < 0.9 else Vector((1.0, 0.0, 0.0))
+        x_axis = up.cross(z_axis).normalized()
+        y_axis = z_axis.cross(x_axis).normalized()
+        ring0, ring1 = [], []
+        for s in range(segs):
+            ang = 2.0 * math.pi * s / segs
+            ca, sa = math.cos(ang), math.sin(ang)
+            off0 = (x_axis * ca + y_axis * sa) * r0
+            off1 = (x_axis * ca + y_axis * sa) * r1
+            ring0.append(bm.verts.new(p0 + off0))
+            ring1.append(bm.verts.new(p1 + off1))
+        for s in range(segs):
+            sn = (s + 1) % segs
+            f = bm.faces.new((ring0[s], ring0[sn], ring1[sn], ring1[s]))
+            f.smooth = True
+
+    def _add_organic_tuft(bm, center: tuple[float, float, float], rx: float, ry: float, rz: float) -> None:
+        res = bmesh.ops.create_icosphere(bm, subdivisions=1, radius=1.0)
+        verts = res["verts"]
+        rot = Euler(
+            (rng.uniform(-0.45, 0.45), rng.uniform(-0.45, 0.45), rng.uniform(0.0, math.tau)),
+            "XYZ",
+        ).to_matrix()
+        cx, cy, cz = center
+        for v in verts:
+            jitter = rng.uniform(0.72, 1.24)
+            p = Vector((v.co.x * rx * jitter, v.co.y * ry * jitter, v.co.z * rz * jitter))
+            p = rot @ p
+            v.co = Vector((cx + p.x, cy + p.y, cz + p.z))
+        for v in verts:
+            for f in v.link_faces:
+                f.smooth = True
+
+    # 1. Climbing woody stems & foliage spiraling gently up pergola posts
+    for px, py in post_xy_list:
+        ang0 = rng.uniform(0.0, math.tau)
+        n_steps = 6
+        prev_pt = Vector((px + math.cos(ang0) * 0.10, py + math.sin(ang0) * 0.10, 0.25))
+        for s in range(1, n_steps + 1):
+            t = s / n_steps
+            ang = ang0 + t * 3.4
+            rad = 0.10 + rng.uniform(-0.015, 0.025)
+            cur_pt = Vector((px + math.cos(ang) * rad, py + math.sin(ang) * rad, 0.25 + (z_top - 0.30) * t))
+            _add_tube_segment(bm_stems, prev_pt, cur_pt, 0.026 * (1.0 - 0.35 * t), 0.022 * (1.0 - 0.35 * t))
+            if s >= 2:
+                target_bm = bm_vine if (s % 2 == 0) else bm_canopy
+                _add_organic_tuft(
+                    target_bm,
+                    (cur_pt.x + math.cos(ang) * 0.06, cur_pt.y + math.sin(ang) * 0.06, cur_pt.z),
+                    rng.uniform(0.11, 0.18),
+                    rng.uniform(0.11, 0.18),
+                    rng.uniform(0.10, 0.17),
+                )
+            prev_pt = cur_pt
+
+    # 2. Overhead meandering woody runners, layered organic canopy tufts & drooping front tendrils
+    y_depth = max(0.8, y_back - y_front)
+    for x0, x1 in x_spans:
+        span = x1 - x0
+        # 3 meandering longitudinal woody runners across the rafters
+        for r_idx in range(3):
+            ry_base = y_front + y_depth * (0.20 + 0.30 * r_idx)
+            n_r = max(5, int(round(span / 2.2)))
+            prev_r = Vector((x0, ry_base + rng.uniform(-0.18, 0.18), z_top + 0.03))
+            for k in range(1, n_r + 1):
+                tk = k / n_r
+                cur_r = Vector((
+                    x0 + span * tk,
+                    ry_base + math.sin(tk * math.pi * 2.5 + r_idx) * 0.24 + rng.uniform(-0.10, 0.10),
+                    z_top + 0.04 + rng.uniform(-0.03, 0.05),
+                ))
+                _add_tube_segment(bm_stems, prev_r, cur_r, 0.024, 0.022)
+                prev_r = cur_r
+
+        # Layered organic canopy clusters (natural gaps so timber pergola rafters peek through)
+        n_clusters = max(14, int(round(span * 3.0)))
+        for _ in range(n_clusters):
+            vx = rng.uniform(x0 - 0.12, x1 + 0.12)
+            vy = rng.uniform(y_front - 0.12, y_back + 0.12)
+            vz = z_top + rng.uniform(0.04, 0.24)
+            target_bm = bm_canopy if rng.random() < 0.55 else bm_vine
+            _add_organic_tuft(
+                target_bm,
+                (vx, vy, vz),
+                rng.uniform(0.22, 0.40),
+                rng.uniform(0.18, 0.34),
+                rng.uniform(0.10, 0.20),
+            )
+            if flower_mat is not None and rng.random() < 0.18:
+                _add_organic_tuft(
+                    bm_flower,
+                    (vx + rng.uniform(-0.14, 0.14), vy + rng.uniform(-0.14, 0.14), vz + rng.uniform(0.04, 0.12)),
+                    rng.uniform(0.09, 0.16),
+                    rng.uniform(0.09, 0.16),
+                    rng.uniform(0.07, 0.12),
+                )
+
+        # Graceful drooping leafy vine tendrils along front eave (and sparse back edge)
+        n_tendrils = max(8, int(round(span * 1.35)))
+        for k in range(n_tendrils):
+            tx = x0 + span * ((k + rng.uniform(0.15, 0.85)) / n_tendrils)
+            ty = y_front - rng.uniform(0.02, 0.16)
+            drop_len = rng.uniform(0.45, 1.08)
+            n_seg = 4
+            prev_t = Vector((tx, ty, z_top + 0.02))
+            for s in range(1, n_seg + 1):
+                ts = s / n_seg
+                cur_t = Vector((
+                    tx + math.sin(ts * 3.1 + k) * 0.07,
+                    ty - 0.04 * ts + rng.uniform(-0.02, 0.02),
+                    z_top + 0.02 - drop_len * ts,
+                ))
+                _add_tube_segment(bm_stems, prev_t, cur_t, 0.014 * (1.0 - 0.5 * ts), 0.010 * (1.0 - 0.5 * ts), segs=4)
+                taper = 1.0 - 0.42 * ts
+                _add_organic_tuft(
+                    bm_vine if (s % 2 == 1) else bm_canopy,
+                    (cur_t.x, cur_t.y, cur_t.z),
+                    rng.uniform(0.09, 0.15) * taper,
+                    rng.uniform(0.08, 0.14) * taper,
+                    rng.uniform(0.11, 0.18) * taper,
+                )
+                prev_t = cur_t
+            if flower_mat is not None and rng.random() < 0.22:
+                _add_organic_tuft(
+                    bm_flower,
+                    (tx, ty - 0.04, z_top - drop_len * 0.45),
+                    rng.uniform(0.08, 0.13),
+                    rng.uniform(0.08, 0.13),
+                    rng.uniform(0.08, 0.12),
+                )
+
+    if len(bm_stems.verts) > 0:
+        link_mesh_obj(f"{name}_VineStems", bm_stems, col, [stem_mat])
+    else:
+        bm_stems.free()
+    if len(bm_canopy.verts) > 0:
+        link_mesh_obj(f"{name}_VinesCanopy", bm_canopy, col, [canopy_mat])
+    else:
+        bm_canopy.free()
+    if len(bm_vine.verts) > 0:
+        link_mesh_obj(f"{name}_VinesDrape", bm_vine, col, [vine_mat])
+    else:
+        bm_vine.free()
+    if flower_mat is not None and len(bm_flower.verts) > 0:
+        link_mesh_obj(f"{name}_VinesBougainvillea", bm_flower, col, [flower_mat])
+    else:
+        bm_flower.free()
 
 
 def _add_west_semicircular_arch_opening(
@@ -241,11 +418,11 @@ def build_block_b(buildings, P, col, assets: AssetLibrary) -> None:
     add_batched_boxes("BlockB_RampAntiSlipGrooves", ramp_grooves, col, base_dark)
     add_batched_boxes("BlockB_RampTactileStrips", ramp_tactile, col, yellow)
 
-    perg_bases, perg_timber, perg_vines_top, perg_vines_drape = [], [], [], []
-    perg_rng = random.Random(2026)
+    perg_bases, perg_timber, perg_post_xy = [], [], []
     y_front, y_back = 65.30, 67.24
     y_mid = (y_front + y_back) * 0.5
-    for x0, x1 in ((36.0, 55.5), (61.0, 78.5)):
+    perg_spans = [(36.0, 55.5), (61.0, 78.5)]
+    for x0, x1 in perg_spans:
         span = x1 - x0
         cx_p = (x0 + x1) * 0.5
         n_posts = max(4, int(round(span / 3.25)) + 1)
@@ -254,13 +431,8 @@ def build_block_b(buildings, P, col, assets: AssetLibrary) -> None:
             for py in (y_front, y_back):
                 perg_bases.append(((px, py, 0.09), (0.22, 0.22, 0.18), (0, 0, 0)))
                 perg_timber.append(((px, py, 1.72), (0.16, 0.16, 3.08), (0, 0, 0)))
-                for k in range(3):
-                    vz = 0.70 + k * 0.85 + perg_rng.uniform(-0.14, 0.14)
-                    ang = perg_rng.uniform(0.0, 6.28)
-                    sz = perg_rng.uniform(0.24, 0.38)
-                    perg_vines_drape.append(
-                        ((px + math.cos(ang) * 0.11, py + math.sin(ang) * 0.11, vz), (sz, sz, sz * 1.15), (0, 0, perg_rng.uniform(0, 90)))
-                    )
+                if i % 2 == 0 or py == y_front:
+                    perg_post_xy.append((px, py))
             perg_timber.append(((px, y_mid, 3.20), (0.12, y_back - y_front + 0.16, 0.12), (0, 0, 0)))
             perg_timber.append(((px, y_front + 0.24, 2.98), (0.10, 0.56, 0.10), (45.0, 0.0, 0.0)))
             perg_timber.append(((px, y_back - 0.24, 2.98), (0.10, 0.56, 0.10), (-45.0, 0.0, 0.0)))
@@ -272,24 +444,22 @@ def build_block_b(buildings, P, col, assets: AssetLibrary) -> None:
             perg_timber.append(((rx_p, y_mid, 3.40), (0.08, 2.30, 0.10), (0, 0, 0)))
         for py_b in (65.48, 66.02, 66.56, 67.10):
             perg_timber.append(((cx_p, py_b, 3.45), (span + 0.24, 0.05, 0.05), (0, 0, 0)))
-        n_canopy = int(span * 2.4)
-        for _ in range(n_canopy):
-            vx = perg_rng.uniform(x0 - 0.15, x1 + 0.15)
-            vy = perg_rng.uniform(65.12, 67.48)
-            sx_v = perg_rng.uniform(0.42, 0.92)
-            sy_v = perg_rng.uniform(0.38, 0.82)
-            sz_v = perg_rng.uniform(0.22, 0.44)
-            target = perg_vines_top if perg_rng.random() < 0.55 else perg_vines_drape
-            target.append(((vx, vy, 3.55 + perg_rng.uniform(-0.08, 0.18)), (sx_v, sy_v, sz_v), (0, 0, perg_rng.uniform(0, 90))))
-        for _ in range(int(span * 1.1)):
-            vx = perg_rng.uniform(x0, x1)
-            vy = perg_rng.uniform(65.10, 65.36)
-            drop_h = perg_rng.uniform(0.45, 0.95)
-            perg_vines_drape.append(((vx, vy, 3.42 - drop_h * 0.5), (0.26, 0.22, drop_h), (0, 0, perg_rng.uniform(0, 90))))
     add_batched_boxes("BlockB_SanhB_PergolaBases", perg_bases, col, base_dark)
     add_batched_boxes("BlockB_SanhB_PergolaTimber", perg_timber, col, wood_louver)
-    add_batched_boxes("BlockB_SanhB_PergolaVines_Canopy", perg_vines_top, col, canopy_leaf)
-    add_batched_boxes("BlockB_SanhB_PergolaVines_Drape", perg_vines_drape, col, vine_leaf)
+    _add_organic_pergola_vines(
+        "BlockB_SanhB_Pergola",
+        perg_spans,
+        y_front,
+        y_back,
+        3.48,
+        perg_post_xy,
+        col,
+        base_dark,
+        canopy_leaf,
+        vine_leaf,
+        P("mat_bougainvillea", "mat_sign_red_header"),
+        seed=2026,
+    )
 
     guard_rails = []
     for x0, x1 in ((35.5, 55.8), (60.2, 79.4), (83.8, 92.2)):
@@ -1366,14 +1536,20 @@ def build_links_and_card_booth(spec, buildings, P, col) -> None:
         p_beams.append(((6.4 + k * 0.96, 48.0, 3.62), (0.08, 4.4, 0.10), (0, 0, 0)))
     add_batched_boxes("CardBooth_VinePergolaFrame", p_beams, col, iron)
 
-    rng = random.Random(42)
-    vines = []
-    for _ in range(55):
-        vx = rng.uniform(6.4, 16.0)
-        vy = rng.uniform(45.8, 50.2)
-        sz = rng.uniform(0.35, 0.85)
-        vines.append(((vx, vy, 3.75 + rng.uniform(-0.1, 0.25)), (sz, sz, sz * 0.55), (0, 0, rng.uniform(0, 90))))
-    add_batched_boxes("CardBooth_VineCanopy", vines, col, leaf)
+    _add_organic_pergola_vines(
+        "CardBooth_VinePergola",
+        [(6.4, 16.0)],
+        46.0,
+        50.0,
+        3.68,
+        pergola_posts,
+        col,
+        P("mat_bark_trunk", "mat_wall_louver_charcoal"),
+        leaf,
+        P("mat_vine_foliage", "mat_foliage_canopy"),
+        P("mat_bougainvillea", "mat_sign_red_header"),
+        seed=42,
+    )
 
     bar_y, bar_k = [], []
     for lane_x in (7.8, 9.6):
