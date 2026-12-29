@@ -361,6 +361,177 @@ class _MeshBuilder:
             pass
         self._tag_faces(faces, mat, smooth)
 
+    def add_loft_profiles(
+        self,
+        profiles: Sequence[Sequence[Sequence[float]]],
+        mat: bpy.types.Material,
+        cap_start: bool = True,
+        cap_end: bool = True,
+        smooth: bool = True,
+    ) -> None:
+        if len(profiles) < 2:
+            return
+        n = len(profiles[0])
+        if n < 3 or any(len(r) != n for r in profiles):
+            return
+        rings = [[self.bm.verts.new(tuple(p)) for p in ring] for ring in profiles]
+        faces = []
+        for i in range(len(rings) - 1):
+            r0, r1 = rings[i], rings[i + 1]
+            for j in range(n):
+                jn = (j + 1) % n
+                try:
+                    faces.append(self.bm.faces.new((r0[j], r0[jn], r1[jn], r1[j])))
+                except ValueError:
+                    pass
+        if cap_start:
+            try:
+                faces.append(self.bm.faces.new(list(reversed(rings[0]))))
+            except ValueError:
+                pass
+        if cap_end:
+            try:
+                faces.append(self.bm.faces.new(rings[-1]))
+            except ValueError:
+                pass
+        self._tag_faces(faces, mat, smooth)
+
+    def add_curved_fender(
+        self,
+        center_yz: Sequence[float],
+        radius: float,
+        width: float,
+        thickness: float,
+        start_deg: float,
+        end_deg: float,
+        mat: bpy.types.Material,
+        steps: int = 8,
+        smooth: bool = True,
+    ) -> None:
+        cy, cz = float(center_yz[0]), float(center_yz[1])
+        hw = width * 0.5
+        profiles: list[list[tuple[float, float, float]]] = []
+        for i in range(steps + 1):
+            t = i / steps
+            ang = math.radians(start_deg + (end_deg - start_deg) * t)
+            ca, sa = math.cos(ang), math.sin(ang)
+            taper = 0.78 + 0.22 * math.sin(t * math.pi)
+            w_cur = hw * taper
+            r_in = radius
+            r_mid = radius + thickness * 0.55
+            r_out = radius + thickness
+            ring = [
+                (-w_cur, cy + r_in * ca, cz + r_in * sa),
+                (-w_cur * 0.65, cy + r_mid * ca, cz + r_mid * sa),
+                (0.0, cy + r_out * ca, cz + r_out * sa),
+                (w_cur * 0.65, cy + r_mid * ca, cz + r_mid * sa),
+                (w_cur, cy + r_in * ca, cz + r_in * sa),
+                (w_cur * 0.84, cy + (r_in - 0.008) * ca, cz + (r_in - 0.008) * sa),
+                (0.0, cy + (r_in + thickness * 0.15) * ca, cz + (r_in + thickness * 0.15) * sa),
+                (-w_cur * 0.84, cy + (r_in - 0.008) * ca, cz + (r_in - 0.008) * sa),
+            ]
+            profiles.append(ring)
+        self.add_loft_profiles(profiles, mat, cap_start=True, cap_end=True, smooth=smooth)
+
+    def add_detailed_moto_wheel(
+        self,
+        center: Sequence[float],
+        radius: float,
+        width: float,
+        tire_mat: bpy.types.Material,
+        rim_mat: bpy.types.Material,
+        dark_mat: bpy.types.Material,
+        spokes: int = 5,
+        disc_side: float = 1.0,
+        segments: int = 18,
+    ) -> None:
+        cx, cy, cz = float(center[0]), float(center[1]), float(center[2])
+        hw = width * 0.5
+        r_in = radius * 0.63
+        r_mid = radius * 0.81
+        r_sh = radius * 0.945
+        r_out = radius
+
+        tire_sec = [
+            (-hw * 0.70, r_in),
+            (-hw * 1.00, r_mid),
+            (-hw * 0.84, r_sh),
+            (-hw * 0.34, r_out),
+            (hw * 0.34, r_out),
+            (hw * 0.84, r_sh),
+            (hw * 1.00, r_mid),
+            (hw * 0.70, r_in),
+        ]
+        tire_rings: list[list[bmesh.types.BMVert]] = []
+        for s in range(segments):
+            ang = (2.0 * math.pi * s) / segments
+            ca, sa = math.cos(ang), math.sin(ang)
+            tire_rings.append([self.bm.verts.new((cx + dx, cy + r * ca, cz + r * sa)) for dx, r in tire_sec])
+        tire_faces = []
+        ns = len(tire_sec)
+        for s in range(segments):
+            r0, r1 = tire_rings[s], tire_rings[(s + 1) % segments]
+            for j in range(ns):
+                jn = (j + 1) % ns
+                try:
+                    tire_faces.append(self.bm.faces.new((r0[j], r0[jn], r1[jn], r1[j])))
+                except ValueError:
+                    pass
+        self._tag_faces(tire_faces, tire_mat, True)
+
+        r_rim_out = radius * 0.655
+        r_rim_in = radius * 0.565
+        rim_hw = hw * 0.72
+        rim_sec = [
+            (-rim_hw, r_rim_in),
+            (-rim_hw, r_rim_out),
+            (rim_hw, r_rim_out),
+            (rim_hw, r_rim_in),
+        ]
+        rim_rings: list[list[bmesh.types.BMVert]] = []
+        for s in range(segments):
+            ang = (2.0 * math.pi * s) / segments
+            ca, sa = math.cos(ang), math.sin(ang)
+            rim_rings.append([self.bm.verts.new((cx + dx, cy + r * ca, cz + r * sa)) for dx, r in rim_sec])
+        rim_faces = []
+        for s in range(segments):
+            r0, r1 = rim_rings[s], rim_rings[(s + 1) % segments]
+            for j in range(4):
+                jn = (j + 1) % 4
+                try:
+                    rim_faces.append(self.bm.faces.new((r0[j], r0[jn], r1[jn], r1[j])))
+                except ValueError:
+                    pass
+        self._tag_faces(rim_faces, rim_mat, True)
+
+        self.add_cylinder((cx - hw * 0.90, cy, cz), (cx + hw * 0.90, cy, cz), radius * 0.17, radius * 0.17, rim_mat, segments=10)
+        self.add_cylinder((cx - hw * 1.05, cy, cz), (cx + hw * 1.05, cy, cz), 0.020, 0.020, dark_mat, segments=8)
+
+        spoke_r = 0.013 if spokes <= 5 else 0.009
+        for k in range(spokes):
+            ang = (2.0 * math.pi * k) / spokes
+            ca, sa = math.cos(ang), math.sin(ang)
+            p0 = (cx, cy + radius * 0.14 * ca, cz + radius * 0.14 * sa)
+            p1 = (cx, cy + radius * 0.58 * ca, cz + radius * 0.58 * sa)
+            self.add_cylinder(p0, p1, spoke_r, spoke_r * 0.82, rim_mat, segments=5)
+
+        if abs(disc_side) > 0.1:
+            dx_disc = disc_side * (hw * 0.56)
+            self.add_cylinder(
+                (cx + dx_disc - 0.004, cy, cz),
+                (cx + dx_disc + 0.004, cy, cz),
+                radius * 0.44,
+                radius * 0.44,
+                rim_mat,
+                segments=14,
+            )
+            self.add_box(
+                (cx + dx_disc + disc_side * 0.012, cy - radius * 0.28, cz + radius * 0.26),
+                (0.032, 0.068, 0.082),
+                dark_mat,
+                rot_deg=(-28.0, 0.0, 0.0),
+            )
+
     def finalize(self, name: str, ground_z: bool = True, uv_scale: float = 1.0) -> bpy.types.Mesh:
         if ground_z and len(self.bm.verts) > 0:
             min_z = min(v.co.z for v in self.bm.verts)
@@ -390,6 +561,8 @@ class AssetLibrary:
             "motorbike_scooter_white": lambda: self._build_motorbike("white", underbone=False),
             "motorbike_scooter_blue": lambda: self._build_motorbike("blue", underbone=False),
             "motorbike_scooter_black": lambda: self._build_motorbike("black", underbone=False),
+            "motorbike_scooter_cream": lambda: self._build_motorbike("cream", underbone=False),
+            "motorbike_sport_grey": lambda: self._build_motorbike("grey", underbone=False, sport=True),
             "motorbike_underbone_silver": lambda: self._build_motorbike("silver", underbone=True),
             "sedan_white": lambda: self._build_sedan("white"),
             "sedan_silver": lambda: self._build_sedan("silver"),
@@ -510,69 +683,357 @@ class AssetLibrary:
         }
 
 
-    def _build_motorbike(self, color: str, underbone: bool = False) -> bpy.types.Mesh:
+    def _build_motorbike(self, color: str, underbone: bool = False, sport: bool = False) -> bpy.types.Mesh:
         mb = _MeshBuilder()
         body_map = {
-            "red": (("mat_motorbike_red",), (0.76, 0.14, 0.12, 1.0)),
-            "white": (("mat_motorbike_white", "mat_wall_cream_white"), (0.93, 0.93, 0.91, 1.0)),
-            "blue": (("mat_motorbike_blue",), (0.12, 0.30, 0.70, 1.0)),
-            "black": (("mat_motorbike_black", "mat_car_sedan_dark"), (0.11, 0.12, 0.14, 1.0)),
-            "silver": (("mat_motorbike_silver", "mat_car_sedan_silver"), (0.74, 0.76, 0.79, 1.0)),
+            "red": (("mat_moto_red", "mat_motorbike_red"), (0.76, 0.12, 0.12, 1.0), 0.26, 0.22),
+            "white": (("mat_moto_white", "mat_motorbike_white", "mat_wall_cream_white"), (0.94, 0.94, 0.95, 1.0), 0.24, 0.08),
+            "blue": (("mat_moto_blue", "mat_motorbike_blue"), (0.10, 0.30, 0.74, 1.0), 0.26, 0.25),
+            "black": (("mat_moto_black", "mat_motorbike_black", "mat_car_sedan_dark"), (0.10, 0.11, 0.13, 1.0), 0.30, 0.20),
+            "cream": (("mat_moto_cream",), (0.91, 0.87, 0.76, 1.0), 0.26, 0.08),
+            "grey": (("mat_moto_sport_grey",), (0.28, 0.31, 0.36, 1.0), 0.25, 0.45),
+            "silver": (("mat_moto_silver", "mat_motorbike_silver", "mat_car_sedan_silver"), (0.74, 0.77, 0.80, 1.0), 0.24, 0.65),
         }
-        names, rgba = body_map[color]
-        body_mat = self._pick(*names, fallback_rgba=rgba, roughness=0.38, metallic=0.35)
+        names, rgba, rough, metal = body_map[color]
+        body_mat = self._pick(*names, fallback_rgba=rgba, roughness=rough, metallic=metal)
         tire_mat = self._pick("mat_rubber_tire", fallback_rgba=(0.08, 0.08, 0.09, 1.0), roughness=0.88)
-        rim_mat = self._pick("mat_chrome_metal", fallback_rgba=(0.78, 0.80, 0.83, 1.0), roughness=0.25, metallic=0.88)
-        dark_mat = self._pick("mat_metal_iron_black", fallback_rgba=(0.12, 0.13, 0.16, 1.0), roughness=0.50, metallic=0.55)
+        rim_mat = self._pick("mat_chrome_inox", "mat_chrome_metal", fallback_rgba=(0.86, 0.88, 0.91, 1.0), roughness=0.16, metallic=0.95)
+        dark_mat = self._pick("mat_metal_iron_black", fallback_rgba=(0.12, 0.13, 0.16, 1.0), roughness=0.48, metallic=0.58)
+        plastic_mat = self._pick("mat_moto_plastic_dark", fallback_rgba=(0.13, 0.14, 0.16, 1.0), roughness=0.68, metallic=0.05)
         seat_mat = self._pick("mat_leather_dark", fallback_rgba=(0.14, 0.13, 0.13, 1.0), roughness=0.72)
-        head_mat = self._pick("mat_lamp_globe", fallback_rgba=(0.98, 0.96, 0.86, 1.0), roughness=0.15)
-        tail_mat = self._pick("mat_sign_red_header", fallback_rgba=(0.82, 0.12, 0.10, 1.0), roughness=0.22)
+        head_mat = self._pick("mat_headlight_glass", "mat_lamp_globe", fallback_rgba=(0.96, 0.97, 0.90, 0.88), roughness=0.10)
+        tail_mat = self._pick("mat_taillight_red", "mat_sign_red_header", fallback_rgba=(0.82, 0.08, 0.08, 0.92), roughness=0.14)
+        amber_mat = self._pick("mat_moto_amber", fallback_rgba=(0.95, 0.58, 0.08, 0.92), roughness=0.16)
         plate_mat = self._pick("mat_court_line_white", fallback_rgba=(0.96, 0.96, 0.94, 1.0), roughness=0.45)
 
-        r_wheel = 0.25 if not underbone else 0.28
-        w_tire = 0.09 if not underbone else 0.075
-        y_front, y_rear = 0.65, -0.62
+        def _d_ring(z: float, y_front_pt: float, y_back_pt: float, hw: float, nose_pinch: float = 0.45) -> list[tuple[float, float, float]]:
+            y_mid = y_back_pt + (y_front_pt - y_back_pt) * 0.52
+            return [
+                (0.0, y_front_pt, z),
+                (hw * nose_pinch, y_front_pt - (y_front_pt - y_mid) * 0.30, z),
+                (hw, y_mid, z),
+                (hw * 0.86, y_back_pt, z),
+                (0.0, y_back_pt - 0.015, z),
+                (-hw * 0.86, y_back_pt, z),
+                (-hw, y_mid, z),
+                (-hw * nose_pinch, y_front_pt - (y_front_pt - y_mid) * 0.30, z),
+            ]
 
-        mb.add_wheel((0.0, y_front, r_wheel), r_wheel, w_tire, tire_mat, rim_mat, segments=12)
-        mb.add_wheel((0.0, y_rear, r_wheel), r_wheel, w_tire * 1.05, tire_mat, rim_mat, segments=12)
+        def _hull_ring(y: float, hw: float, z_bot: float, z_top: float, crown_w: float = 0.72) -> list[tuple[float, float, float]]:
+            zm = z_bot + (z_top - z_bot) * 0.56
+            return [
+                (0.0, y, z_top),
+                (hw * crown_w, y, z_top - 0.025),
+                (hw, y, zm),
+                (hw * 0.72, y, z_bot + 0.03),
+                (0.0, y, z_bot),
+                (-hw * 0.72, y, z_bot + 0.03),
+                (-hw, y, zm),
+                (-hw * crown_w, y, z_top - 0.025),
+            ]
 
-        for sx in (-0.075, 0.075):
-            mb.add_cylinder((sx, y_front, r_wheel), (sx, y_front - 0.13, 0.72), 0.018, 0.018, rim_mat, segments=6)
-        mb.add_tapered_box((0.0, y_front + 0.04, r_wheel + 0.21), (0.16, 0.34, 0.10), (0.13, 0.24, 0.06), body_mat)
+        def _seat_ring(y: float, hw: float, z_bot: float, z_top: float) -> list[tuple[float, float, float]]:
+            zm = (z_bot + z_top) * 0.52
+            return [
+                (0.0, y, z_top),
+                (hw * 0.68, y, z_top - 0.012),
+                (hw, y, zm),
+                (hw * 0.84, y, z_bot),
+                (0.0, y, z_bot - 0.008),
+                (-hw * 0.84, y, z_bot),
+                (-hw, y, zm),
+                (-hw * 0.68, y, z_top - 0.012),
+            ]
 
         if underbone:
-            mb.add_tapered_box((0.0, 0.26, 0.56), (0.34, 0.28, 0.36), (0.28, 0.22, 0.28), body_mat, rot_deg=(-18, 0, 0))
-            mb.add_box((0.0, 0.0, 0.32), (0.22, 0.56, 0.18), dark_mat)
-            mb.add_tapered_box((0.0, -0.36, 0.58), (0.30, 0.74, 0.22), (0.24, 0.64, 0.16), body_mat, rot_deg=(7, 0, 0))
+            r_wheel = 0.285
+            w_front, w_rear = 0.068, 0.078
+            y_front, y_rear = 0.65, -0.61
+            spokes = 6
+        elif sport:
+            r_wheel = 0.255
+            w_front, w_rear = 0.092, 0.105
+            y_front, y_rear = 0.66, -0.62
+            spokes = 5
         else:
-            mb.add_tapered_box((0.0, 0.42, 0.56), (0.44, 0.28, 0.48), (0.36, 0.20, 0.36), body_mat, rot_deg=(-14, 0, 0))
-            mb.add_box((0.0, 0.10, 0.27), (0.38, 0.56, 0.08), dark_mat)
-            mb.add_tapered_box((0.0, -0.40, 0.54), (0.42, 0.78, 0.34), (0.34, 0.68, 0.26), body_mat, rot_deg=(6, 0, 0))
+            r_wheel = 0.245
+            w_front, w_rear = 0.088, 0.098
+            y_front, y_rear = 0.64, -0.62
+            spokes = 5
 
-        mb.add_tapered_box((0.0, -0.28, 0.75), (0.28, 0.66, 0.11), (0.23, 0.58, 0.08), seat_mat, rot_deg=(4, 0, 0))
-        mb.add_ring_tube(
-            [(-0.12, -0.58, 0.79), (-0.11, -0.74, 0.81), (0.0, -0.78, 0.81), (0.11, -0.74, 0.81), (0.12, -0.58, 0.79)],
-            [0.015] * 5,
-            rim_mat,
-            segments=6,
+        # Multi-segment profiled wheels with alloy spokes, hubs & front disc brake
+        mb.add_detailed_moto_wheel((0.0, y_front, r_wheel), r_wheel, w_front, tire_mat, rim_mat, dark_mat, spokes=spokes, disc_side=1.0, segments=18)
+        mb.add_detailed_moto_wheel((0.0, y_rear, r_wheel), r_wheel, w_rear, tire_mat, rim_mat, dark_mat, spokes=spokes, disc_side=0.0, segments=18)
+
+        # Front telescopic forks (dark lower sliders + chrome upper stanchions) & curved front fender
+        fork_x = 0.074 if underbone else 0.084
+        for sx in (-fork_x, fork_x):
+            p_ax = (sx, y_front, r_wheel)
+            p_mid = (sx, y_front - 0.09, r_wheel + 0.22)
+            p_top = (sx * 0.90, y_front - 0.175, 0.74)
+            mb.add_cylinder(p_ax, p_mid, 0.022, 0.021, dark_mat, segments=8)
+            mb.add_cylinder(p_mid, p_top, 0.0155, 0.0155, rim_mat, segments=8)
+        mb.add_box((0.0, y_front - 0.145, 0.66), (fork_x * 2.2, 0.06, 0.04), dark_mat, rot_deg=(-20.0, 0.0, 0.0))
+        mb.add_curved_fender(
+            (y_front, r_wheel),
+            radius=r_wheel + 0.028,
+            width=w_front + 0.044,
+            thickness=0.026,
+            start_deg=34.0,
+            end_deg=146.0,
+            mat=body_mat,
+            steps=8,
         )
 
-        mb.add_tapered_box((0.0, 0.46, 0.90), (0.30, 0.20, 0.16), (0.24, 0.16, 0.14), body_mat)
-        mb.add_cylinder((-0.34, 0.40, 0.93), (0.34, 0.40, 0.93), 0.016, 0.016, dark_mat, segments=8)
-        for sx in (-1.0, 1.0):
-            mb.add_cylinder((sx * 0.22, 0.40, 0.93), (sx * 0.34, 0.39, 0.93), 0.022, 0.022, tire_mat, segments=6)
-            mb.add_cylinder((sx * 0.16, 0.43, 0.95), (sx * 0.23, 0.42, 1.07), 0.008, 0.008, dark_mat, segments=5)
-            mb.add_box((sx * 0.26, 0.42, 1.08), (0.09, 0.025, 0.06), dark_mat)
+        # Rear dark hugger mudguard + license plate assembly
+        mb.add_curved_fender(
+            (y_rear, r_wheel),
+            radius=r_wheel + 0.032,
+            width=w_rear + 0.042,
+            thickness=0.020,
+            start_deg=118.0,
+            end_deg=194.0,
+            mat=plastic_mat,
+            steps=7,
+        )
+        mb.add_box((0.0, y_rear - 0.21, 0.49), (0.14, 0.045, 0.24), plastic_mat, rot_deg=(20.0, 0.0, 0.0))
+        mb.add_box((0.0, y_rear - 0.235, 0.45), (0.195, 0.012, 0.145), dark_mat, rot_deg=(20.0, 0.0, 0.0))
+        mb.add_box((0.0, y_rear - 0.242, 0.45), (0.180, 0.010, 0.130), plate_mat, rot_deg=(20.0, 0.0, 0.0))
+        mb.add_box((0.0, y_rear - 0.228, 0.56), (0.055, 0.014, 0.022), tail_mat, rot_deg=(20.0, 0.0, 0.0))
 
-        mb.add_box((0.0, 0.56, 0.90 if underbone else 0.72), (0.17, 0.05, 0.11), head_mat)
-        mb.add_box((0.0, -0.77, 0.72), (0.16, 0.05, 0.07), tail_mat)
-        mb.add_cylinder((0.18, -0.18, 0.24), (0.21, -0.68, 0.34), 0.045, 0.052, rim_mat, segments=8)
-        mb.add_cylinder((-0.10, -0.05, 0.22), (-0.14, -0.08, 0.0), 0.012, 0.012, dark_mat, segments=5)
-        mb.add_cylinder((0.10, -0.05, 0.22), (0.14, -0.08, 0.0), 0.012, 0.012, dark_mat, segments=5)
-        mb.add_box((0.0, -0.82, 0.48), (0.18, 0.018, 0.13), plate_mat, rot_deg=(18, 0, 0))
-        mb.add_box((0.0, -0.78, 0.55), (0.10, 0.14, 0.18), dark_mat, rot_deg=(18, 0, 0))
+        if underbone:
+            # Honda Wave / Future: slim central nose + flared winged leg-shields + arched step-through + exposed engine
+            apron_rings = [
+                _d_ring(0.42, 0.50, 0.34, 0.095, 0.45),
+                _d_ring(0.56, 0.55, 0.33, 0.135, 0.48),
+                _d_ring(0.72, 0.57, 0.35, 0.155, 0.46),
+                _d_ring(0.84, 0.52, 0.37, 0.125, 0.44),
+            ]
+            mb.add_loft_profiles(apron_rings, body_mat, smooth=True)
+            for sgn in (-1.0, 1.0):
+                wing = [
+                    [
+                        (sgn * 0.08, 0.48, 0.36),
+                        (sgn * 0.20, 0.40, 0.36),
+                        (sgn * 0.21, 0.36, 0.36),
+                        (sgn * 0.08, 0.42, 0.36),
+                    ],
+                    [
+                        (sgn * 0.11, 0.53, 0.56),
+                        (sgn * 0.24, 0.43, 0.56),
+                        (sgn * 0.23, 0.38, 0.56),
+                        (sgn * 0.10, 0.44, 0.56),
+                    ],
+                    [
+                        (sgn * 0.12, 0.54, 0.74),
+                        (sgn * 0.21, 0.45, 0.74),
+                        (sgn * 0.19, 0.41, 0.74),
+                        (sgn * 0.10, 0.45, 0.74),
+                    ],
+                ]
+                mb.add_loft_profiles(wing, body_mat, smooth=True)
 
-        key = "motorbike_underbone_silver" if underbone else f"motorbike_scooter_{color}"
+            # Arched step-through backbone
+            backbone = [
+                _hull_ring(0.35, 0.09, 0.44, 0.57),
+                _hull_ring(0.18, 0.085, 0.41, 0.53),
+                _hull_ring(0.02, 0.105, 0.43, 0.59),
+            ]
+            mb.add_loft_profiles(backbone, body_mat, smooth=True)
+            mb.add_box((0.0, 0.18, 0.53), (0.12, 0.32, 0.05), plastic_mat, rot_deg=(-8.0, 0.0, 0.0))
+
+            # Exposed engine crankcase, horizontal cylinder & rider footpegs
+            mb.add_box((0.0, 0.08, 0.31), (0.20, 0.24, 0.16), dark_mat)
+            mb.add_cylinder((-0.115, 0.06, 0.30), (0.115, 0.06, 0.30), 0.068, 0.068, rim_mat, segments=10)
+            mb.add_cylinder((0.0, 0.18, 0.34), (0.0, 0.33, 0.38), 0.062, 0.056, dark_mat, segments=8)
+            mb.add_cylinder((-0.24, 0.05, 0.25), (0.24, 0.05, 0.25), 0.014, 0.014, dark_mat, segments=6)
+            for sgn in (-1.0, 1.0):
+                mb.add_cylinder((sgn * 0.15, 0.05, 0.25), (sgn * 0.25, 0.05, 0.25), 0.021, 0.021, tire_mat, segments=6)
+
+            # Slim sculpted rear side body fairings
+            rear_hull = [
+                _hull_ring(-0.02, 0.140, 0.38, 0.65),
+                _hull_ring(-0.22, 0.165, 0.44, 0.70),
+                _hull_ring(-0.46, 0.160, 0.52, 0.73),
+                _hull_ring(-0.68, 0.128, 0.59, 0.75),
+                _hull_ring(-0.82, 0.088, 0.64, 0.74),
+            ]
+            mb.add_loft_profiles(rear_hull, body_mat, smooth=True)
+
+            # Enclosed chain guard (left) + twin chrome rear coil shocks
+            mb.add_box((-0.11, -0.32, 0.30), (0.055, 0.58, 0.11), rim_mat, rot_deg=(4.0, 0.0, 0.0))
+            for sgn in (-1.0, 1.0):
+                mb.add_cylinder((sgn * 0.112, y_rear + 0.02, r_wheel + 0.02), (sgn * 0.105, -0.45, 0.62), 0.020, 0.020, rim_mat, segments=8)
+                mb.add_cylinder((sgn * 0.112, y_rear + 0.02, r_wheel + 0.02), (sgn * 0.109, -0.52, 0.45), 0.025, 0.025, dark_mat, segments=8)
+
+            # Full-length right-side chrome exhaust pipe & muffler
+            mb.add_ring_tube(
+                [(0.02, 0.24, 0.28), (0.12, 0.14, 0.21), (0.155, -0.08, 0.22), (0.168, -0.28, 0.25)],
+                [0.018, 0.019, 0.020, 0.024],
+                rim_mat,
+                segments=8,
+            )
+            mb.add_cylinder((0.168, -0.26, 0.25), (0.185, -0.74, 0.36), 0.040, 0.048, rim_mat, segments=10)
+            mb.add_cylinder((0.185, -0.74, 0.36), (0.188, -0.77, 0.367), 0.044, 0.026, dark_mat, segments=10)
+        else:
+            # Scooter (Vision/Lead/Grande) or Sport Scooter (Air Blade/Vario)
+            apron_w = 0.215 if sport else 0.228
+            apron_rings = [
+                _d_ring(0.24, 0.49, 0.33, apron_w * 0.64, 0.40 if sport else 0.48),
+                _d_ring(0.39, 0.58 if sport else 0.56, 0.31, apron_w * 0.90, 0.42 if sport else 0.50),
+                _d_ring(0.57, 0.63 if sport else 0.60, 0.32, apron_w, 0.44 if sport else 0.52),
+                _d_ring(0.74, 0.59 if sport else 0.57, 0.36, apron_w * 0.88, 0.42 if sport else 0.50),
+                _d_ring(0.84, 0.51, 0.39, apron_w * 0.58, 0.44),
+            ]
+            mb.add_loft_profiles(apron_rings, body_mat, smooth=True)
+            # Matte dark inner leg-shield panel & glove pocket
+            mb.add_tapered_box((0.0, 0.33, 0.56), (apron_w * 1.65, 0.07, 0.54), (apron_w * 1.38, 0.06, 0.50), plastic_mat, rot_deg=(-11.0, 0.0, 0.0))
+            # Front apron center V-garnish & DRL/turn-signal lenses
+            mb.add_tapered_box((0.0, 0.595 if sport else 0.585, 0.65), (0.07, 0.03, 0.22), (0.11, 0.025, 0.18), plastic_mat, rot_deg=(-16.0, 0.0, 0.0))
+            if sport:
+                for sgn in (-1.0, 1.0):
+                    mb.add_box((sgn * 0.095, 0.615, 0.63), (0.11, 0.04, 0.08), head_mat, rot_deg=(-18.0, 0.0, sgn * 18.0))
+                    mb.add_box((sgn * 0.145, 0.58, 0.71), (0.055, 0.03, 0.03), amber_mat, rot_deg=(-16.0, 0.0, sgn * 24.0))
+            else:
+                for sgn in (-1.0, 1.0):
+                    mb.add_box((sgn * 0.125, 0.575, 0.67), (0.055, 0.03, 0.105), amber_mat, rot_deg=(-15.0, 0.0, sgn * 22.0))
+
+            # Step-through floorboard + painted lower side skirts (+ center tunnel on sport)
+            mb.add_box((0.0, 0.12, 0.255), (0.37, 0.48, 0.055), plastic_mat)
+            for sy in (0.02, 0.12, 0.22):
+                mb.add_box((0.0, sy, 0.285), (0.32, 0.022, 0.008), dark_mat)
+            for sgn in (-1.0, 1.0):
+                mb.add_tapered_box((sgn * 0.175, 0.12, 0.215), (0.045, 0.54, 0.08), (0.035, 0.48, 0.07), body_mat)
+            mb.add_box((0.0, 0.05, 0.185), (0.28, 0.56, 0.06), dark_mat)
+            if sport:
+                tunnel = [
+                    _hull_ring(0.32, 0.085, 0.27, 0.44),
+                    _hull_ring(0.14, 0.095, 0.27, 0.45),
+                    _hull_ring(-0.04, 0.110, 0.28, 0.49),
+                ]
+                mb.add_loft_profiles(tunnel, body_mat, smooth=True)
+                mb.add_box((0.0, 0.14, 0.44), (0.10, 0.34, 0.04), plastic_mat)
+
+            # Sculpted side body panels tapering cleanly into rear tail
+            rear_w = 0.205 if sport else 0.225
+            rear_hull = [
+                _hull_ring(-0.02, rear_w * 0.78, 0.28, 0.64),
+                _hull_ring(-0.18, rear_w * 0.94, 0.34, 0.69),
+                _hull_ring(-0.38, rear_w, 0.40, 0.72),
+                _hull_ring(-0.58, rear_w * 0.86, 0.48, 0.74),
+                _hull_ring(-0.74, rear_w * 0.64, 0.58, 0.75),
+                _hull_ring(-0.84, rear_w * 0.42, 0.64, 0.74),
+            ]
+            mb.add_loft_profiles(rear_hull, body_mat, smooth=True)
+
+            # CVT transmission cover & airbox (left) + rear suspension shock(s)
+            mb.add_cylinder((-0.115, -0.22, 0.26), (-0.110, y_rear, r_wheel), 0.062, 0.052, dark_mat, segments=10)
+            mb.add_box((-0.125, -0.44, 0.37), (0.09, 0.28, 0.13), plastic_mat)
+            shock_xs = (-0.108, 0.108) if sport else (-0.105,)
+            for sx in shock_xs:
+                mb.add_cylinder((sx, y_rear + 0.03, r_wheel + 0.03), (sx, -0.46, 0.57), 0.020, 0.020, rim_mat, segments=8)
+                mb.add_cylinder((sx, y_rear + 0.03, r_wheel + 0.03), (sx, -0.52, 0.42), 0.026, 0.026, dark_mat, segments=8)
+
+            # Right-side exhaust header, matte muffler canister & chrome heat shield
+            mb.add_ring_tube(
+                [(0.06, -0.08, 0.19), (0.16, -0.22, 0.21), (0.19, -0.34, 0.25)],
+                [0.018, 0.020, 0.025],
+                dark_mat,
+                segments=7,
+            )
+            mb.add_cylinder((0.188, -0.32, 0.245), (0.212, -0.73, 0.355), 0.048, 0.055, dark_mat, segments=10)
+            mb.add_cylinder((0.212, -0.73, 0.355), (0.218, -0.77, 0.366), 0.046, 0.028, rim_mat, segments=10)
+            mb.add_box((0.256, -0.52, 0.305), (0.014, 0.30, 0.068), rim_mat, rot_deg=(15.0, 0.0, 3.0))
+
+        # Two-tier ergonomic padded black leather seat
+        s_w = 0.145 if underbone else (0.162 if sport else 0.174)
+        seat_rings = [
+            _seat_ring(-0.02, s_w * 0.66, 0.65, 0.725),
+            _seat_ring(-0.18, s_w * 0.90, 0.68, 0.750),
+            _seat_ring(-0.34, s_w, 0.70, 0.768),
+            _seat_ring(-0.46, s_w * 0.96, 0.72, 0.812),
+            _seat_ring(-0.62, s_w * 0.86, 0.73, 0.818),
+            _seat_ring(-0.74, s_w * 0.62, 0.73, 0.785),
+        ]
+        mb.add_loft_profiles(seat_rings, seat_mat, smooth=True)
+
+        # Metallic chrome rear grab rail / rack
+        gw = 0.135 if underbone else 0.155
+        mb.add_ring_tube(
+            [
+                (-gw, -0.56, 0.755),
+                (-gw, -0.76, 0.795),
+                (-gw * 0.55, -0.835, 0.805),
+                (0.0, -0.855, 0.808),
+                (gw * 0.55, -0.835, 0.805),
+                (gw, -0.76, 0.795),
+                (gw, -0.56, 0.755),
+            ],
+            [0.0135] * 7,
+            rim_mat,
+            segments=8,
+        )
+        for sgn in (-1.0, 1.0):
+            mb.add_cylinder((sgn * gw * 0.88, -0.68, 0.71), (sgn * gw, -0.70, 0.785), 0.011, 0.011, rim_mat, segments=6)
+
+        # Angled steering column, handlebar cowl, speedometer & headlight bezel
+        mb.add_cylinder((0.0, y_front - 0.17, 0.74), (0.0, 0.44, 0.91), 0.030, 0.026, dark_mat, segments=8)
+        mb.add_tapered_box((0.0, 0.45, 0.92), (0.32, 0.21, 0.15), (0.26, 0.17, 0.13), body_mat, rot_deg=(-8.0, 0.0, 0.0))
+        mb.add_tapered_box((0.0, 0.39, 0.965), (0.20, 0.10, 0.055), (0.17, 0.08, 0.045), plastic_mat, rot_deg=(-22.0, 0.0, 0.0))
+        if sport:
+            mb.add_tapered_box((0.0, 0.50, 1.01), (0.20, 0.04, 0.11), (0.14, 0.025, 0.10), dark_mat, rot_deg=(-28.0, 0.0, 0.0))
+        else:
+            mb.add_box((0.0, 0.545, 0.925), (0.195, 0.036, 0.118), rim_mat, rot_deg=(-10.0, 0.0, 0.0))
+            mb.add_box((0.0, 0.556, 0.925), (0.176, 0.032, 0.100), head_mat, rot_deg=(-10.0, 0.0, 0.0))
+
+        # Swept handlebars, rubber grips, chrome brake levers & dual chrome-stalk rear-view mirrors
+        for sgn in (-1.0, 1.0):
+            mb.add_cylinder((sgn * 0.12, 0.435, 0.925), (sgn * 0.335, 0.375, 0.920), 0.014, 0.014, dark_mat, segments=8)
+            mb.add_cylinder((sgn * 0.215, 0.408, 0.922), (sgn * 0.335, 0.375, 0.920), 0.021, 0.021, tire_mat, segments=8)
+            mb.add_cylinder((sgn * 0.335, 0.375, 0.920), (sgn * 0.352, 0.370, 0.919), 0.017, 0.015, rim_mat, segments=6)
+            mb.add_box((sgn * 0.195, 0.415, 0.925), (0.045, 0.052, 0.056), plastic_mat)
+            mb.add_cylinder((sgn * 0.21, 0.445, 0.918), (sgn * 0.315, 0.430, 0.912), 0.006, 0.005, rim_mat, segments=5)
+            # Dual chrome mirror stalks + tapered housings with reflective mirror face
+            mb.add_ring_tube(
+                [
+                    (sgn * 0.155, 0.435, 0.965),
+                    (sgn * 0.205, 0.425, 1.055),
+                    (sgn * 0.258, 0.412, 1.105),
+                ],
+                [0.0065, 0.0060, 0.0055],
+                rim_mat,
+                segments=6,
+            )
+            mb.add_tapered_box(
+                (sgn * 0.295, 0.408, 1.115),
+                (0.108, 0.028, 0.068),
+                (0.094, 0.022, 0.060),
+                plastic_mat,
+                rot_deg=(0.0, 0.0, -sgn * 14.0),
+            )
+            mb.add_box(
+                (sgn * 0.292, 0.394, 1.115),
+                (0.092, 0.008, 0.054),
+                rim_mat,
+                rot_deg=(0.0, 0.0, -sgn * 14.0),
+            )
+
+        # Ruby rear taillight + amber rear turn indicators
+        mb.add_box((0.0, -0.835, 0.695), (0.145, 0.042, 0.072), tail_mat, rot_deg=(10.0, 0.0, 0.0))
+        for sgn in (-1.0, 1.0):
+            mb.add_box((sgn * 0.088, -0.818, 0.690), (0.038, 0.032, 0.052), amber_mat, rot_deg=(10.0, 0.0, -sgn * 18.0))
+
+        # Left-side kickstand deployed to ground + tucked center-stand pivot
+        mb.add_cylinder((-0.11, -0.06, 0.22), (-0.255, -0.135, 0.012), 0.011, 0.009, dark_mat, segments=6)
+        mb.add_box((-0.262, -0.140, 0.008), (0.048, 0.040, 0.014), dark_mat)
+        mb.add_cylinder((-0.09, -0.18, 0.17), (0.09, -0.18, 0.17), 0.010, 0.010, dark_mat, segments=5)
+
+        if underbone:
+            key = f"motorbike_underbone_{color}"
+        elif sport:
+            key = f"motorbike_sport_{color}"
+        else:
+            key = f"motorbike_scooter_{color}"
         return mb.finalize(key)
 
     def _build_sedan(self, color: str) -> bpy.types.Mesh:

@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import math
+import random
 from typing import Any
 
 import bmesh
@@ -178,12 +179,18 @@ def _terrain(spec: dict[str, Any], ter: bpy.types.Collection, mats: dict[str, bp
 
     px0, px1, py0, py1 = rect_of("parking_central_west")
     add_box("Parking_Central_Lot", ((px0 + px1) / 2, (py0 + py1) / 2), (px1 - px0, py1 - py0, LOT_TOP + 0.02), -0.02, ter, mats["mat_ground_asphalt_street"])
-    stalls: list[Box] = []
-    for yr in (45.0, 49.0, 55.0, 59.0, 65.0):
-        xs = 24.0
-        while xs <= 96.0:
-            stalls.append(_rect_box(xs - 0.03, xs + 0.03, yr - 1.1, yr + 1.1, LOT_TOP, LINE_H))
-            xs += 1.2
+    # Informal West-half motorbike bay guide lines only (X <= 54.5m); East half toward Block C stays a clean open paved plaza
+    stalls: list[Box] = [
+        _rect_box(23.5, 54.5, 43.95, 44.07, LOT_TOP, LINE_H),
+        _rect_box(23.5, 54.5, 52.85, 52.97, LOT_TOP, LINE_H),
+        _rect_box(23.5, 54.5, 65.75, 65.87, LOT_TOP, LINE_H),
+        _rect_box(54.44, 54.56, 44.0, 65.8, LOT_TOP, LINE_H),
+    ]
+    for yr in (45.2, 59.5):
+        xs = 25.0
+        while xs <= 53.0:
+            stalls.append(_rect_box(xs - 0.03, xs + 0.03, yr - 0.85, yr + 0.85, LOT_TOP, LINE_H))
+            xs += 4.0
     add_batched_boxes("Parking_Central_Stall_Lines", stalls, ter, mats["mat_court_line_white"])
 
     add_box("Front_Yard_Parking_Apron", (113.0, 7.4), (56.0, 8.4, LOT_TOP + 0.02), -0.02, ter, mats["mat_ground_asphalt_street"])
@@ -331,35 +338,84 @@ def _vehicles(props: bpy.types.Collection, mats: dict[str, bpy.types.Material], 
         assets.place(sedan_keys[(i + 1) % 3], f"Sedan_LibraryPlaza_{i:02d}", (x, y, PLAZA_TOP), 0.0, props)
 
     moto_mix = [
-        "motorbike_scooter_red",
         "motorbike_scooter_white",
-        "motorbike_scooter_blue",
+        "motorbike_scooter_red",
         "motorbike_scooter_black",
+        "motorbike_scooter_blue",
+        "motorbike_scooter_cream",
+        "motorbike_sport_grey",
+        "motorbike_underbone_silver",
         "motorbike_underbone_silver",
     ]
     bike_mix = ["bicycle_blue", "bicycle_white"]
-    for r_idx, yr in enumerate((45.0, 49.0, 55.0, 59.0, 65.0)):
-        assets.place_row(moto_mix, f"Moto_Central_W{r_idx}", (25.2, yr), (52.0, yr), 18, LOT_TOP, 0.0, props, yaw_jitter_deg=6.0, pos_jitter_m=0.06, seed=100 + r_idx)
-        assets.place_row(moto_mix, f"Moto_Central_E{r_idx}", (57.0, yr), (93.6, yr), 22, LOT_TOP, 0.0, props, yaw_jitter_deg=6.0, pos_jitter_m=0.06, seed=200 + r_idx)
 
-    red_mat = mats["mat_sign_red_header"]
-    barriers: list[Box] = []
-    for yb in (47.0, 52.0, 57.0, 62.0):
-        for xa, xb in ((24.2, 53.0), (56.0, 94.8)):
-            barriers.append((((xa + xb) * 0.5, yb, LOT_TOP + 0.85), (xb - xa, 0.06, 0.06), (0.0, 0.0, 0.0)))
-            barriers.append((((xa + xb) * 0.5, yb, LOT_TOP + 0.45), (xb - xa, 0.06, 0.06), (0.0, 0.0, 0.0)))
-            xp = xa
-            while xp <= xb + 0.05:
-                barriers.append(((xp, yb, LOT_TOP + 0.48), (0.06, 0.06, 0.96), (0.0, 0.0, 0.0)))
-                xp += 3.2
-    add_batched_boxes("CentralParking_RedSteelBarriers", barriers, props, red_mat)
+    # Organic, casual scattered motorbike clusters ONLY on the West half (X = 24.0..54.0m, Y = 44.5..65.0m).
+    # No red steel barriers between rows, and East half (X >= 56.0m near Block C) stays 100% empty open plaza.
+    rng = random.Random(2802026)
+    obstacles_xy = [
+        (20.5, 48.5, 2.8),  # West central shade tree S
+        (20.5, 59.5, 2.8),  # West central shade tree N
+        (26.5, 42.8, 1.8),  # South stone bench W
+        (48.5, 42.8, 1.8),  # South stone bench C
+        (36.0, 43.2, 1.8),  # South lamp
+        (36.0, 67.2, 1.8),  # North lamp
+    ]
+    placed_motos: list[tuple[float, float, float]] = []
 
-    assets.place_row(moto_mix, "Moto_Gate2Canopy_S", (2.6, 51.0), (2.6, 76.0), 16, ROAD_TOP, 90.0, props, yaw_jitter_deg=5.0, pos_jitter_m=0.05, seed=301)
-    assets.place_row(bike_mix, "Bike_Gate2Canopy_N", (2.6, 80.0), (2.6, 98.0), 10, ROAD_TOP, 90.0, props, yaw_jitter_deg=6.0, pos_jitter_m=0.05, seed=302)
+    def _moto_clear(cx: float, cy: float, yaw_deg: float) -> bool:
+        if not (24.0 <= cx <= 54.0 and 44.5 <= cy <= 65.0):
+            return False
+        for ox, oy, rad in obstacles_xy:
+            if math.hypot(cx - ox, cy - oy) < rad:
+                return False
+        yr = math.radians(yaw_deg)
+        # Forward vector in local +Y rotated by yaw around +Z: (-sin(yaw), cos(yaw))
+        fx, fy = -math.sin(yr) * 0.56, math.cos(yr) * 0.56
+        pts_new = ((cx, cy), (cx + fx, cy + fy), (cx - fx, cy - fy))
+        for px, py, pyaw in placed_motos:
+            if math.hypot(cx - px, cy - py) < 1.25:
+                return False
+            pr = math.radians(pyaw)
+            pfx, pfy = -math.sin(pr) * 0.56, math.cos(pr) * 0.56
+            pts_old = ((px, py), (px + pfx, py + pfy), (px - pfx, py - pfy))
+            for ax, ay in pts_new:
+                for bx, by in pts_old:
+                    if math.hypot(ax - bx, ay - by) < 0.92:
+                        return False
+        return True
 
-    assets.place_row(moto_mix, "Moto_WestLane", (15.2, 70.0), (15.2, 102.0), 20, ROAD_TOP, 90.0, props, yaw_jitter_deg=6.0, pos_jitter_m=0.05, seed=303)
+    # Loose organic pockets leaving natural walkways & empty breathing patches between clusters
+    west_clusters: list[tuple[tuple[float, float], tuple[float, float], int, tuple[float, ...], float]] = [
+        # (x_range, y_range, target_count, base_yaws_deg, yaw_spread_deg)
+        ((24.4, 35.2), (44.8, 50.6), 11, (0.0, 0.0, 180.0, 32.0, -28.0), 22.0),
+        ((24.4, 34.8), (57.6, 64.6), 10, (180.0, 180.0, 0.0, -35.0, 28.0), 24.0),
+        ((25.2, 33.4), (51.8, 56.2), 5, (28.0, -32.0, 165.0, 12.0), 20.0),
+        ((39.4, 53.2), (44.8, 50.8), 10, (0.0, 180.0, 0.0, -34.0, 38.0), 24.0),
+        ((38.4, 48.8), (58.0, 64.6), 8, (180.0, 0.0, 180.0, 90.0, -32.0), 22.0),
+        ((43.2, 53.0), (52.6, 57.2), 4, (-38.0, 152.0, 24.0, -144.0), 18.0),
+    ]
+    moto_idx = 0
+    for (xa, xb), (ya, yb), target_n, base_yaws, spread in west_clusters:
+        placed_in_cluster = 0
+        for _ in range(target_n * 45):
+            if placed_in_cluster >= target_n:
+                break
+            cx = rng.uniform(xa, xb)
+            cy = rng.uniform(ya, yb)
+            yaw = base_yaws[rng.randrange(len(base_yaws))] + rng.uniform(-spread, spread)
+            if _moto_clear(cx, cy, yaw):
+                key = moto_mix[rng.randrange(len(moto_mix))]
+                assets.place(key, f"Moto_Central_W_{moto_idx:02d}", (cx, cy, LOT_TOP), yaw, props)
+                placed_motos.append((cx, cy, yaw))
+                moto_idx += 1
+                placed_in_cluster += 1
 
-    assets.place_row(moto_mix + bike_mix, "Moto_BlockH_South", (19.0, 146.5), (37.0, 146.5), 11, LOT_TOP, 0.0, props, yaw_jitter_deg=6.0, pos_jitter_m=0.05, seed=304)
+    assets.place_row(moto_mix, "Moto_Gate2Canopy_S", (2.6, 51.0), (2.6, 76.0), 16, ROAD_TOP, 90.0, props, yaw_jitter_deg=14.0, pos_jitter_m=0.14, seed=301)
+    assets.place_row(bike_mix, "Bike_Gate2Canopy_N", (2.6, 80.0), (2.6, 98.0), 10, ROAD_TOP, 90.0, props, yaw_jitter_deg=15.0, pos_jitter_m=0.16, seed=302)
+
+    assets.place_row(moto_mix, "Moto_WestLane", (15.2, 70.0), (15.2, 102.0), 20, ROAD_TOP, 90.0, props, yaw_jitter_deg=14.0, pos_jitter_m=0.14, seed=303)
+
+    assets.place_row(moto_mix + bike_mix, "Moto_BlockH_South", (19.0, 146.5), (37.0, 146.5), 11, LOT_TOP, 0.0, props, yaw_jitter_deg=15.0, pos_jitter_m=0.15, seed=304)
 
 
 def _furniture(spec: dict[str, Any], props: bpy.types.Collection, mats: dict[str, bpy.types.Material], assets: AssetLibrary) -> None:
