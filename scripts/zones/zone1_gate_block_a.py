@@ -469,23 +469,51 @@ def build_block_a(spec, buildings, P, col, assets: AssetLibrary):
     add_batched_boxes("BlockA_Apse_CurvedSillLintels", band_arc, col, pcream)
     add_batched_boxes("BlockA_Apse_CurvedMullions", mull_arc, col, iron)
 
+    # Block A South curved stair bays: solid warm-cream curved stucco drum + narrow central vertical green-glass strip
+    # with tilted awning vents + 5th-floor recessed curved loggia tucking flush under the continuous wing Mansard roof
     for tag, bx_, by_, rx, ry in (("W", 37.4, 19.45, 4.2, 2.2), ("E", 113.5, 18.95, 4.7, 2.7)):
-        add_curved_prism(f"BlockA_StairBay{tag}_Ground", (bx_, by_), rx, ry, 0.0, Z_L1, 180, 360, 20, col, terra)
-        add_curved_prism(f"BlockA_StairBay{tag}_Glass", (bx_, by_), rx - 0.10, ry - 0.10, Z_L1, Z_EAVE, 180, 360, 20, col, gl_blue)
-        mu, spandrels, cornice_b = [], [], []
-        arc_posts(bx_, by_, rx + 0.02, ry + 0.02, 180, 360, 12, Z_L1, Z_EAVE, 0.11, mu)
-        for fz in (Z_L1 + 0.35, 8.3, 12.45, 16.6):
-            arc_boxes(bx_, by_, rx + 0.06, ry + 0.06, 180, 360, 20, fz, 0.78, 0.24, spandrels)
-            arc_boxes(bx_, by_, rx + 0.14, ry + 0.14, 180, 360, 20, fz + 0.42, 0.12, 0.28, cornice_b)
-            arc_boxes(bx_, by_, rx + 0.14, ry + 0.14, 180, 360, 20, fz - 0.42, 0.12, 0.28, cornice_b)
-        arc_boxes(bx_, by_, rx + 0.08, ry + 0.08, 180, 360, 20, Z_EAVE - 0.35, 0.72, 0.26, spandrels)
-        arc_boxes(bx_, by_, rx + 0.28, ry + 0.28, 180, 360, 20, Z_EAVE + 0.04, 0.30, 0.42, cornice_b)
-        add_batched_boxes(f"BlockA_StairBay{tag}_VerticalMullions", mu, col, iron)
-        add_batched_boxes(f"BlockA_StairBay{tag}_CreamSpandrels", spandrels, col, cream)
+        add_curved_prism(f"BlockA_StairBay{tag}_GroundBase", (bx_, by_), rx, ry, 0.0, 0.95, 180, 360, 22, col, terra)
+        add_curved_prism(f"BlockA_StairBay{tag}_GroundCream", (bx_, by_), rx, ry, 0.95, Z_L1, 180, 360, 22, col, cream)
+        add_curved_prism(f"BlockA_StairBay{tag}_UpperCreamDrum", (bx_, by_), rx, ry, Z_L1, FLOORS[3], 180, 360, 22, col, cream)
+        add_curved_prism(f"BlockA_StairBay{tag}_L5LoggiaInner", (bx_, by_), rx - 1.05, ry - 0.85, FLOORS[3], Z_EAVE, 180, 360, 18, col, gl_dark)
+        add_curved_prism(f"BlockA_StairBay{tag}_L5FloorSlab", (bx_, by_), rx + 0.06, ry + 0.06, FLOORS[3] - 0.16, FLOORS[3] + 0.04, 180, 360, 22, col, cream)
+        add_curved_prism(f"BlockA_StairBay{tag}_RoofSlab", (bx_, by_), rx + 0.14, ry + 0.14, Z_EAVE - 0.34, Z_EAVE + 0.02, 180, 360, 22, col, pcream)
+
+        bands, loggia_rail, cornice_b = [], [], []
+        for fz in (Z_L1, 8.3, 12.45, FLOORS[3]):
+            arc_boxes(bx_, by_, rx + 0.06, ry + 0.06, 180, 360, 22, fz, 0.16, 0.18, bands)
+        arc_boxes(bx_, by_, rx + 0.20, ry + 0.20, 180, 360, 22, Z_EAVE - 0.02, 0.28, 0.34, cornice_b)
+        arc_boxes(bx_, by_, rx + 0.04, ry + 0.04, 180, 360, 22, FLOORS[3] + 0.52, 0.96, 0.16, loggia_rail)
+        arc_boxes(bx_, by_, rx + 0.10, ry + 0.10, 180, 360, 22, FLOORS[3] + 1.04, 0.12, 0.24, cornice_b)
+        arc_posts(bx_, by_, rx - 0.06, ry - 0.06, 195, 345, 5, FLOORS[3], Z_EAVE - 0.30, 0.28, cornice_b)
+        add_batched_boxes(f"BlockA_StairBay{tag}_HorizMoldings", bands, col, pcream)
+        add_batched_boxes(f"BlockA_StairBay{tag}_L5Parapet", loggia_rail, col, cream)
         add_batched_boxes(f"BlockA_StairBay{tag}_WhiteCornices", cornice_b, col, pcream)
-        ring_b = [(bx_, by_)] + arc_pts(bx_, by_, rx + 0.24, ry + 0.24, 180, 360, 20)
-        ring_t = [(bx_, by_ + 0.2)] + arc_pts(bx_, by_ + 0.2, (rx + 0.24) * 0.62, (ry + 0.24) * 0.62, 180, 360, 20)
-        loft(f"BlockA_StairBay{tag}_SlateMansardCap", ring_b, ring_t, Z_EAVE + 0.16, Z_EAVE + 2.55, col, slate)
+
+        # Narrow central vertical green-teal glass stairwell strip with tilted open hopper/awning vents
+        ay = by_ - ry - 0.04
+        gw = 2.05
+        gz0, gz1 = Z_L1 + 0.28, FLOORS[3] - 0.18
+        gh = gz1 - gz0
+        gzc = 0.5 * (gz0 + gz1)
+        g_panes, g_frames, g_awnings = [], [], []
+        g_panes.append(((bx_, ay + 0.02, gzc), (gw, 0.08, gh), (0, 0, 0)))
+        g_frames.append(((bx_, ay - 0.04, gz1 + 0.08), (gw + 0.26, 0.20, 0.16), (0, 0, 0)))
+        g_frames.append(((bx_, ay - 0.04, gz0 - 0.08), (gw + 0.26, 0.20, 0.16), (0, 0, 0)))
+        for sx in (-gw * 0.5 - 0.07, 0.0, gw * 0.5 + 0.07):
+            g_frames.append(((bx_ + sx, ay - 0.03, gzc), (0.12 if sx != 0.0 else 0.07, 0.18, gh + 0.16), (0, 0, 0)))
+        for fz in (Z_L1 + 0.28, 8.3, 12.45):
+            for dz in (1.25, 2.55, 3.85):
+                tz = fz + dz
+                if tz < gz1 - 0.15:
+                    g_frames.append(((bx_, ay - 0.03, tz), (gw + 0.06, 0.16, 0.09), (0, 0, 0)))
+            aw_z = fz + 2.15
+            if aw_z < gz1 - 0.5:
+                g_awnings.append(((bx_, ay - 0.22, aw_z), (gw - 0.14, 0.05, 0.92), (-24.0, 0.0, 0.0)))
+                g_frames.append(((bx_, ay - 0.23, aw_z - 0.42), (gw - 0.10, 0.08, 0.06), (-24.0, 0.0, 0.0)))
+        add_batched_boxes(f"BlockA_StairBay{tag}_CenterGlassStrip", g_panes, col, gl_blue)
+        add_batched_boxes(f"BlockA_StairBay{tag}_CenterAwningVents", g_awnings, col, gl_blue)
+        add_batched_boxes(f"BlockA_StairBay{tag}_CenterGlassFrame", g_frames, col, pcream)
 
     loft("BlockA_WestWing_Mansard", wp, scale_top(wp, 2.5, keep_x=W1), Z_EAVE, Z_WING, col, slate)
     loft("BlockA_EastWing_Mansard", ep, scale_top(ep, 2.5, keep_x=E0), Z_EAVE, Z_WING, col, slate)

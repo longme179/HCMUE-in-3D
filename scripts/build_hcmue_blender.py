@@ -213,6 +213,67 @@ def setup_cameras_and_lighting(
     return inspection_cams, hero_cams
 
 
+def _compact_obj_file(obj_path: Path) -> None:
+    tmp_path = obj_path.with_suffix(".obj.tmp")
+
+    def fmt(tok: str) -> str:
+        v = round(float(tok), 3)
+        if v == 0.0:
+            return "0"
+        s = f"{v:.3f}".rstrip("0").rstrip(".")
+        return "0" if s == "-0" else s
+
+    vt_map: dict[str, int] = {}
+    vn_map: dict[str, int] = {}
+    vt_remap: list[int] = [0]
+    vn_remap: list[int] = [0]
+    vt_lines: list[str] = []
+    vn_lines: list[str] = []
+
+    with obj_path.open("r", encoding="utf-8") as fin:
+        for line in fin:
+            if line.startswith("vt "):
+                key = " ".join(fmt(p) for p in line.split()[1:])
+                idx = vt_map.get(key)
+                if idx is None:
+                    idx = len(vt_lines) + 1
+                    vt_map[key] = idx
+                    vt_lines.append(f"vt {key}\n")
+                vt_remap.append(idx)
+            elif line.startswith("vn "):
+                key = " ".join(fmt(p) for p in line.split()[1:])
+                idx = vn_map.get(key)
+                if idx is None:
+                    idx = len(vn_lines) + 1
+                    vn_map[key] = idx
+                    vn_lines.append(f"vn {key}\n")
+                vn_remap.append(idx)
+
+    with obj_path.open("r", encoding="utf-8") as fin, tmp_path.open("w", encoding="utf-8") as fout:
+        emitted = False
+        for line in fin:
+            if line.startswith(("vt ", "vn ")):
+                continue
+            if not emitted and line.startswith("o "):
+                fout.writelines(vt_lines)
+                fout.writelines(vn_lines)
+                emitted = True
+            if line.startswith("v "):
+                fout.write("v " + " ".join(fmt(p) for p in line.split()[1:]) + "\n")
+            elif line.startswith("f "):
+                out_toks = ["f"]
+                for tok in line.split()[1:]:
+                    sp = tok.split("/")
+                    vi = sp[0]
+                    ti = str(vt_remap[int(sp[1])]) if len(sp) > 1 and sp[1] else ""
+                    ni = str(vn_remap[int(sp[2])]) if len(sp) > 2 and sp[2] else ""
+                    out_toks.append(f"{vi}/{ti}/{ni}" if ni else (f"{vi}/{ti}" if ti else vi))
+                fout.write(" ".join(out_toks) + "\n")
+            else:
+                fout.write(line)
+    tmp_path.replace(obj_path)
+
+
 def export_models_and_inventory(
     cols: dict[str, bpy.types.Collection],
     assets: AssetLibrary,
@@ -254,6 +315,7 @@ def export_models_and_inventory(
         forward_axis="Y",
         up_axis="Z",
     )
+    _compact_obj_file(obj_path)
     print(f"EXPORTED_OBJ: {obj_path}")
 
     inv: dict[str, Any] = {
