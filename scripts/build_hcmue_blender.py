@@ -523,10 +523,9 @@ def _should_show_city_backdrop(c_spec: dict[str, Any]) -> bool:
 def _cycles_exposure_for_camera(c_spec: dict[str, Any]) -> float:
     cam_id = str(c_spec.get("id", ""))
     render_file = str(c_spec.get("render_file", ""))
-    if cam_id in {"Interior_01_SanhA_Lobby_Cycles", "Interior_04_GymTDTT_Arena_Cycles"} or render_file in {
-        "interior_01_sanh_a_lobby.png",
-        "interior_04_gym_tdtt_arena.png",
-    }:
+    if cam_id == "Interior_01_SanhA_Lobby_Cycles" or render_file == "interior_01_sanh_a_lobby.png":
+        return -1.50
+    if cam_id == "Interior_04_GymTDTT_Arena_Cycles" or render_file == "interior_04_gym_tdtt_arena.png":
         return 0.55
     if cam_id in {"Interior_02_SanhB_Pilotis_Cycles", "Interior_03_CanteenC_Hall_Cycles"} or render_file in {
         "interior_02_sanh_b_pilotis.png",
