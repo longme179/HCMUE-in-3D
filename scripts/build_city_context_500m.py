@@ -377,6 +377,25 @@ def build_city_materials() -> dict[str, bpy.types.Material]:
     m["shrub_green"] = _make_pbr_mat("city_shrub_green", (0.15, 0.40, 0.14, 1.0), 0.86, pbr_set="foliage_grass", uv_scale=1.5, tex_mix=0.45, nor_strength=0.40)
     m["lamp_globe"] = _make_pbr_mat("city_lamp_globe", (0.98, 0.96, 0.86, 1.0), 0.25)
 
+    # Specialized Materials for Verified District 5 Surroundings (EverRich, Lam Son, Zone 3/4)
+    m["everrich_teal_glass"] = _make_pbr_mat("city_everrich_teal_glass", (0.08, 0.38, 0.40, 1.0), 0.08, metallic=0.25, coat=0.68)
+    m["everrich_dark_spandrel"] = _make_pbr_mat("city_everrich_dark_spandrel", (0.24, 0.20, 0.18, 1.0), 0.62, pbr_set="concrete_weathered", uv_scale=0.6, tex_mix=0.35, nor_strength=0.30)
+    m["everrich_red_logo"] = _make_pbr_mat("city_everrich_red_logo", (0.78, 0.10, 0.12, 1.0), 0.35, coat=0.25)
+    m["lamson_turf_dark"] = _make_pbr_mat("city_lamson_turf_dark", (0.13, 0.40, 0.14, 1.0), 0.88, pbr_set="foliage_grass", uv_scale=1.1, tex_mix=0.55, nor_strength=0.44)
+    m["lamson_turf_light"] = _make_pbr_mat("city_lamson_turf_light", (0.21, 0.50, 0.19, 1.0), 0.88, pbr_set="foliage_grass", uv_scale=1.1, tex_mix=0.55, nor_strength=0.44)
+    m["lamson_court_red"] = _make_pbr_mat("city_lamson_court_red", (0.68, 0.23, 0.17, 1.0), 0.72, pbr_set="concrete_weathered", uv_scale=0.8, tex_mix=0.30, nor_strength=0.25)
+    m["lamson_court_blue"] = _make_pbr_mat("city_lamson_court_blue", (0.15, 0.37, 0.64, 1.0), 0.72, pbr_set="concrete_weathered", uv_scale=0.8, tex_mix=0.30, nor_strength=0.25)
+    m["lamson_tan_roof"] = _make_pbr_mat("city_lamson_tan_roof", (0.75, 0.47, 0.30, 1.0), 0.48, metallic=0.28, pbr_set="corrugated_metal", uv_scale=0.9, tex_mix=0.46, nor_strength=0.56)
+    m["lamson_maroon_trim"] = _make_pbr_mat("city_lamson_maroon_trim", (0.44, 0.12, 0.12, 1.0), 0.56, pbr_set="plaster_stucco", uv_scale=0.7, tex_mix=0.30, nor_strength=0.28)
+    m["lamson_bleacher_yellow"] = _make_pbr_mat("city_lamson_bleacher_yellow", (0.88, 0.69, 0.15, 1.0), 0.54)
+    m["lamson_bleacher_red"] = _make_pbr_mat("city_lamson_bleacher_red", (0.76, 0.16, 0.14, 1.0), 0.54)
+    m["saigon_petro_green"] = _make_pbr_mat("city_saigon_petro_green", (0.05, 0.46, 0.22, 1.0), 0.36, coat=0.26)
+    m["saigon_petro_yellow"] = _make_pbr_mat("city_saigon_petro_yellow", (0.94, 0.78, 0.10, 1.0), 0.36, coat=0.22)
+    m["texas_charcoal"] = _make_pbr_mat("city_texas_charcoal", (0.20, 0.21, 0.23, 1.0), 0.66, pbr_set="concrete_weathered", uv_scale=0.7, tex_mix=0.40, nor_strength=0.36)
+    m["shop_awning_blue"] = _make_pbr_mat("city_shop_awning_blue", (0.10, 0.38, 0.76, 1.0), 0.46, metallic=0.24, pbr_set="corrugated_metal", uv_scale=1.1, tex_mix=0.35, nor_strength=0.45)
+    m["shop_awning_yellow"] = _make_pbr_mat("city_shop_awning_yellow", (0.88, 0.66, 0.12, 1.0), 0.48, pbr_set="corrugated_metal", uv_scale=1.1, tex_mix=0.35, nor_strength=0.40)
+    m["median_curb"] = _make_pbr_mat("city_median_curb", (0.76, 0.76, 0.74, 1.0), 0.78, pbr_set="concrete_weathered", uv_scale=0.8, tex_mix=0.42, nor_strength=0.36)
+
     # Signage Textures
     m["sign_sgu_gate"] = _make_sign_material(
         "city_sign_sgu_gate",
@@ -447,6 +466,30 @@ def build_city_materials() -> dict[str, bpy.types.Material]:
         bg_rgb=(24, 34, 52),
         border_rgb=(205, 180, 120),
         size_px=(1024, 192),
+    )
+    m["sign_saigon_petro"] = _make_sign_material(
+        "city_sign_saigon_petro",
+        "city_sign_saigon_petro.png",
+        [("SAIGON PETRO", 66, (255, 230, 60)), ("TRẠM XĂNG DẦU & SẠC XE ĐIỆN", 26, (240, 255, 240))],
+        bg_rgb=(12, 114, 52),
+        border_rgb=(245, 210, 40),
+        size_px=(1024, 224),
+    )
+    m["sign_texas"] = _make_sign_material(
+        "city_sign_texas",
+        "city_sign_texas.png",
+        [("TEXAS CHICKEN", 68, (255, 214, 48)), ("217 NGUYỄN VĂN CỪ", 28, (255, 255, 255))],
+        bg_rgb=(42, 44, 48),
+        border_rgb=(235, 148, 28),
+        size_px=(1024, 224),
+    )
+    m["sign_everrich"] = _make_sign_material(
+        "city_sign_everrich",
+        "city_sign_everrich.png",
+        [("THE EVERRICH INFINITY", 56, (255, 246, 220)), ("290 AN DƯƠNG VƯƠNG • PHÁT ĐẠT", 26, (220, 232, 245))],
+        bg_rgb=(28, 36, 48),
+        border_rgb=(210, 178, 104),
+        size_px=(1024, 200),
     )
     return m
 
@@ -570,6 +613,7 @@ class CityBatcher:
         sz: float,
         yaw_rad: float = 0.0,
         pitch_rad: float = 0.0,
+        roll_rad: float = 0.0,
     ) -> None:
         if sx <= 0.01 or sy <= 0.01 or sz <= 0.01:
             return
@@ -578,6 +622,7 @@ class CityBatcher:
             Matrix.Translation((cx, cy, z0 + sz * 0.5))
             @ Matrix.Rotation(yaw_rad, 4, "Z")
             @ Matrix.Rotation(pitch_rad, 4, "Y")
+            @ Matrix.Rotation(roll_rad, 4, "X")
             @ Matrix.Diagonal((sx, sy, sz, 1.0))
         )
         bmesh.ops.create_cube(bm, size=1.0, matrix=m)
@@ -1606,8 +1651,99 @@ def build_le_hong_phong_campus(
 
 
 # ---------------------------------------------------------------------------
-# Secondary District 5 Landmarks + Cau Vuot Bo Hanh Nguyen Van Cu
+# Secondary District 5 Landmarks, 4 Verified Detail Zones & NVC Overpass
 # ---------------------------------------------------------------------------
+def _add_facade_grid_wing(
+    batch: CityBatcher,
+    cx: float,
+    cy: float,
+    z0: float,
+    w: float,
+    d: float,
+    n_floors: int,
+    fl_h: float = 3.25,
+    wall_mat: str = "urban_cream",
+    spandrel_mat: str = "everrich_dark_spandrel",
+    glass_mat: str = "glass_sky",
+    top_glass_mat: str | None = None,
+) -> None:
+    """Build a crisp high-rise wing with horizontal spandrels, recessed glazing, white floor slabs & vertical pilasters on all 4 sides."""
+    h_tot = n_floors * fl_h
+    batch.add_box(wall_mat, cx, cy, z0, w, d, h_tot)
+    for fi in range(n_floors):
+        zf = z0 + fi * fl_h
+        g_mat = top_glass_mat if (top_glass_mat and fi >= n_floors - 2) else glass_mat
+        # Horizontal window ribbons + dark spandrel bands wrapping all 4 faces
+        batch.add_box(spandrel_mat, cx, cy, zf + 0.12, w + 0.24, d + 0.24, 0.78)
+        batch.add_box(g_mat, cx, cy, zf + 0.90, w + 0.18, d + 0.18, fl_h - 1.28)
+        batch.add_box("trim_white", cx, cy, zf + fl_h - 0.34, w + 0.36, d + 0.36, 0.32)
+    # Vertical cream pilasters along X & Y faces so corners/balconies read clearly!
+    nx = max(2, int(w / 6.8))
+    for i in range(nx + 1):
+        px = (cx - w * 0.5) + w * (i / nx)
+        batch.add_box(wall_mat, px, cy - d * 0.5 - 0.14, z0, 0.72, 0.42, h_tot)
+        batch.add_box(wall_mat, px, cy + d * 0.5 + 0.14, z0, 0.72, 0.42, h_tot)
+    ny = max(2, int(d / 6.8))
+    for j in range(ny + 1):
+        py = (cy - d * 0.5) + d * (j / ny)
+        batch.add_box(wall_mat, cx - w * 0.5 - 0.14, py, z0, 0.42, 0.72, h_tot)
+        batch.add_box(wall_mat, cx + w * 0.5 + 0.14, py, z0, 0.42, 0.72, h_tot)
+    # Rooftop parapet rim
+    batch.add_box("trim_white", cx, cy - d * 0.5 + 0.25, z0 + h_tot, w + 0.4, 0.50, 1.35)
+    batch.add_box("trim_white", cx, cy + d * 0.5 - 0.25, z0 + h_tot, w + 0.4, 0.50, 1.35)
+    batch.add_box("trim_white", cx - w * 0.5 + 0.25, cy, z0 + h_tot, 0.50, d + 0.4, 1.35)
+    batch.add_box("trim_white", cx + w * 0.5 - 0.25, cy, z0 + h_tot, 0.50, d + 0.4, 1.35)
+    batch.add_box("roof_dark", cx, cy, z0 + h_tot, w - 0.8, d - 0.8, 0.40)
+
+
+def _add_mini_soccer_pitch(
+    batch: CityBatcher,
+    x0: float,
+    x1: float,
+    y0: float,
+    y1: float,
+    z0: float = 0.01,
+) -> None:
+    """Build an authentic striped artificial-turf soccer pitch with white touchlines, center circle, penalty boxes & white goalposts."""
+    cx, cy = 0.5 * (x0 + x1), 0.5 * (y0 + y1)
+    pw, pd = x1 - x0, y1 - y0
+    # Alternating mowed green turf stripes along Y
+    n_stripes = 8
+    sh = pd / n_stripes
+    for k in range(n_stripes):
+        ym = y0 + (k + 0.5) * sh
+        batch.add_box("lamson_turf_dark" if k % 2 == 0 else "lamson_turf_light", cx, ym, z0, pw, sh, 0.05)
+    zl = z0 + 0.052
+    # Crisp white boundary lines + halfway line + penalty boxes + center square/circle
+    batch.add_box("road_line_white", cx, y0 + 0.9, zl, pw - 1.6, 0.20, 0.02)
+    batch.add_box("road_line_white", cx, y1 - 0.9, zl, pw - 1.6, 0.20, 0.02)
+    batch.add_box("road_line_white", x0 + 0.9, cy, zl, 0.20, pd - 1.6, 0.02)
+    batch.add_box("road_line_white", x1 - 0.9, cy, zl, 0.20, pd - 1.6, 0.02)
+    batch.add_box("road_line_white", cx, cy, zl, pw - 1.6, 0.18, 0.02)
+    # Center circle polygon (12 segments)
+    cr = min(pw, pd) * 0.16
+    for s in range(12):
+        a0 = 2.0 * math.pi * s / 12.0
+        a1 = 2.0 * math.pi * (s + 1) / 12.0
+        ax0, ay0 = cx + cr * math.cos(a0), cy + cr * math.sin(a0)
+        ax1, ay1 = cx + cr * math.cos(a1), cy + cr * math.sin(a1)
+        seg_l = math.hypot(ax1 - ax0, ay1 - ay0) + 0.08
+        yaw = math.atan2(ay1 - ay0, ax1 - ax0)
+        batch.add_box("road_line_white", 0.5 * (ax0 + ax1), 0.5 * (ay0 + ay1), zl, seg_l, 0.16, 0.02, yaw_rad=yaw)
+    # Penalty boxes & white goalposts at South & North ends
+    pen_w, pen_d = pw * 0.52, pd * 0.14
+    for gy, sgn in ((y0 + 0.9, 1.0), (y1 - 0.9, -1.0)):
+        batch.add_box("road_line_white", cx, gy + sgn * pen_d, zl, pen_w, 0.16, 0.02)
+        batch.add_box("road_line_white", cx - pen_w * 0.5, gy + sgn * pen_d * 0.5, zl, 0.16, pen_d, 0.02)
+        batch.add_box("road_line_white", cx + pen_w * 0.5, gy + sgn * pen_d * 0.5, zl, 0.16, pen_d, 0.02)
+        # Goalposts
+        gw = 3.6
+        batch.add_cylinder("trim_white", cx - gw * 0.5, gy, zl, 0.08, 0.08, 2.2, segs=6)
+        batch.add_cylinder("trim_white", cx + gw * 0.5, gy, zl, 0.08, 0.08, 2.2, segs=6)
+        batch.add_box("trim_white", cx, gy, zl + 2.15, gw + 0.16, 0.14, 0.14)
+        batch.add_box("iron_dark", cx, gy - sgn * 0.45, zl + 0.05, gw, 0.90, 2.05)
+
+
 def build_secondary_landmarks(
     batch: CityBatcher,
     ways: dict[int, dict[str, Any]],
@@ -1615,73 +1751,469 @@ def build_secondary_landmarks(
     sign_col: bpy.types.Collection,
     handled_ways: set[int],
 ) -> None:
-    # 0. Iconic Cau Vuot Bo Hanh Nguyen Van Cu (Pedestrian Skybridge between HCMUS & Le Hong Phong / Nowzone!)
+    # 0. Iconic Cau Vuot Bo Hanh Nguyen Van Cu (spanning true 3-carriageway boulevard X=180.2..212.2!)
     ov_y = 290.5
-    ov_x0, ov_x1 = 180.5, 204.5
+    ov_x0, ov_x1 = 180.2, 212.2
     ov_xc = (ov_x0 + ov_x1) * 0.5
     ov_span = ov_x1 - ov_x0
-    # Elevated bridge deck + blue steel truss frame + arched cyan/blue metal roof canopy!
     batch.add_box("roof_concrete", ov_xc, ov_y, 5.4, ov_span, 3.6, 0.35)
     batch.add_box("skybridge_steel", ov_xc, ov_y - 1.75, 5.75, ov_span, 0.14, 1.35)
     batch.add_box("skybridge_steel", ov_xc, ov_y + 1.75, 5.75, ov_span, 0.14, 1.35)
     batch.add_box("glass_sky", ov_xc, ov_y - 1.72, 6.2, ov_span - 0.8, 0.06, 0.85)
     batch.add_box("glass_sky", ov_xc, ov_y + 1.72, 6.2, ov_span - 0.8, 0.06, 0.85)
     batch.add_box("roof_metal_blue", ov_xc, ov_y, 8.25, ov_span + 1.2, 4.4, 0.28)
-    for px in (ov_x0 + 0.6, ov_x1 - 0.6):
+    # Support columns on West sidewalk, West median (187.6), East median (204.4), East sidewalk
+    for px in (ov_x0 + 0.6, 187.6, 204.4, ov_x1 - 0.6):
         for py in (ov_y - 1.6, ov_y + 1.6):
             batch.add_cylinder("roof_concrete", px, py, 0.0, 0.38, 0.34, 5.45, segs=10)
             batch.add_box("skybridge_steel", px, py, 5.45, 0.18, 0.18, 2.85)
-        # Sidewalk stair access towers with blue pitched roofs
-        batch.add_box("skybridge_steel", px, ov_y - 6.8, 0.0, 2.6, 9.6, 5.5, pitch_rad=0.0)
-        batch.add_box("roof_metal_blue", px, ov_y - 6.8, 6.2, 3.2, 10.2, 0.22)
+    # Sidewalk stair access towers cleanly on outer West & East sidewalks
+    for px in (ov_x0 + 0.6, ov_x1 - 0.6):
+        batch.add_box("skybridge_steel", px, ov_y - 6.8, 0.0, 2.5, 9.6, 5.5)
+        batch.add_box("roof_metal_blue", px, ov_y - 6.8, 6.2, 3.1, 10.2, 0.22)
 
-    # 1. Ho Boi Lam Son + Lam Son Football Field + Nha thi dau Lam Son
+    # -----------------------------------------------------------------------
+    # ZONE 2: Ho Boi Lam Son + TT TDTT Quan 5 / San Bong Lam Son + THTH Sai Gon + PennSchool
+    # -----------------------------------------------------------------------
+    # 1A. Ho Boi Lam Son (242 Tran Binh Trong - 3 real pools: 50m Olympic + 25m Intermediate + Covered North Kids Pool!)
     if 140703177 in ways:
         pts = ensure_ccw([latlon_to_xy(*nodes[nid]) for nid in ways[140703177]["nodes"] if nid in nodes])
         x0, x1, y0, y1 = poly_bbox(pts)
-        cx, cy = (x0 + x1) * 0.5, (y0 + y1) * 0.5
         batch.add_flat_poly("sidewalk_paver", pts, -0.01)
-        batch.add_box("pool_water", cx - 2.0, cy - 1.0, 0.02, 24.0, 46.0, 0.12)
-        for lx in (-8.0, -4.0, 0.0, 4.0, 8.0):
-            batch.add_box("trim_white", cx - 2.0 + lx, cy - 1.0, 0.14, 0.18, 45.0, 0.05)
-        batch.add_box("hcmus_tower_white", x1 - 4.5, cy, 0.0, 6.5, 44.0, 4.2)
-        batch.add_box("roof_metal_blue", x1 - 5.2, cy, 4.4, 9.5, 45.0, 0.45)
-        # Iconic concrete mushroom water tower at SE edge of Ho Boi Lam Son (visible beside Library G!)
-        batch.add_cylinder("roof_concrete", x1 - 3.5, y0 + 8.0, 0.0, 1.4, 1.1, 14.5, segs=12)
-        batch.add_cylinder("roof_concrete", x1 - 3.5, y0 + 8.0, 14.5, 3.4, 3.8, 4.6, segs=14)
-        batch.add_cylinder("roof_concrete", x1 - 3.5, y0 + 8.0, 19.1, 3.9, 1.2, 1.2, segs=14)
+        # Pool 1: 50m Olympic Competition Pool (East side, 8 lanes + starting blocks!)
+        p50_cx, p50_cy, p50_w, p50_l = -25.8, 179.0, 20.5, 44.0
+        batch.add_box("trim_white", p50_cx, p50_cy, 0.01, p50_w + 1.4, p50_l + 1.4, 0.10)
+        batch.add_box("pool_water", p50_cx, p50_cy, 0.04, p50_w, p50_l, 0.11)
+        for lane_i in range(-3, 4):
+            batch.add_box("road_line_white", p50_cx + lane_i * 2.5, p50_cy, 0.155, 0.12, p50_l - 0.8, 0.04)
+        for sb_i in range(-3, 5):
+            sb_x = p50_cx + (sb_i - 0.5) * 2.5
+            batch.add_box("trim_white", sb_x, p50_cy - p50_l * 0.5 - 0.35, 0.11, 0.52, 0.55, 0.52)
+            batch.add_box("trim_white", sb_x, p50_cy + p50_l * 0.5 + 0.35, 0.11, 0.52, 0.55, 0.52)
 
+        # Pool 2: 25m Intermediate Pool (West side, parallel!) + Yellow/Red Tiered Spectator Bleachers
+        p25_cx, p25_cy, p25_w, p25_l = -48.5, 179.5, 13.5, 34.0
+        batch.add_box("trim_white", p25_cx, p25_cy, 0.01, p25_w + 1.2, p25_l + 1.2, 0.10)
+        batch.add_box("pool_water", p25_cx, p25_cy, 0.04, p25_w, p25_l, 0.11)
+        for lane_i in (-1, 0, 1):
+            batch.add_box("road_line_white", p25_cx + lane_i * 3.2, p25_cy, 0.155, 0.10, p25_l - 0.8, 0.04)
+        # Yellow/Red Tiered Spectator Bleachers on deck between pools & west edge
+        for tier in range(4):
+            batch.add_box(
+                "lamson_bleacher_yellow" if tier % 2 == 0 else "lamson_bleacher_red",
+                -39.2 + tier * 0.45,
+                179.0,
+                0.10 + tier * 0.42,
+                0.55,
+                26.0,
+                0.42,
+            )
+
+        # Pool 3: North Kids / Teaching Pool beneath large dark-blue steel-truss shade roof!
+        batch.add_box("pool_water", -34.5, 206.5, 0.04, 34.0, 7.6, 0.10)
+        batch.add_box("roof_metal_blue", -34.5, 206.5, 5.2, 40.0, 11.2, 0.32)
+        for px in (-53.5, -41.0, -28.0, -15.5):
+            for py in (201.5, 211.2):
+                batch.add_cylinder("trim_white", px, py, 0.0, 0.18, 0.16, 5.2, segs=8)
+
+        # Pool Clubhouse / Locker Wing along East edge + Iconic Concrete Mushroom Water Tower!
+        batch.add_box("hcmus_tower_white", x1 - 3.6, 182.0, 0.0, 5.6, 36.0, 4.4)
+        batch.add_box("glass_dark", x1 - 6.5, 182.0, 1.2, 0.20, 30.0, 2.2)
+        batch.add_box("roof_metal_blue", x1 - 4.0, 182.0, 4.4, 7.4, 38.0, 0.45)
+        batch.add_cylinder("roof_concrete", x1 - 3.5, y0 + 7.5, 0.0, 1.4, 1.1, 14.5, segs=12)
+        batch.add_cylinder("roof_concrete", x1 - 3.5, y0 + 7.5, 14.5, 3.4, 3.8, 4.6, segs=14)
+        batch.add_cylinder("roof_concrete", x1 - 3.5, y0 + 7.5, 19.1, 3.9, 1.2, 1.2, segs=14)
+
+    # 1B. Lam Son Multi-Sport Complex (Soccer Pitches + Zone E Covered Pavilion + Volleyball + Barrel-Vault Sports Hall!)
     if 140703175 in ways:
         pts = ensure_ccw([latlon_to_xy(*nodes[nid]) for nid in ways[140703175]["nodes"] if nid in nodes])
-        x0, x1, y0, y1 = poly_bbox(pts)
-        cx, cy = (x0 + x1) * 0.5, (y0 + y1) * 0.5
-        batch.add_flat_poly("grass_lawn", pts, -0.01)
-        batch.add_box("trim_white", cx - 18.0, cy, 0.02, 92.0, 0.35, 0.04)
+        batch.add_flat_poly("campus_yard", pts, -0.015)
 
+        # 3 Adjacent Striped Artificial-Turf Mini-Soccer Pitches (exact OSM 1447254332, 1447254333 + west pitch!)
+        for px0, px1, py0, py1 in [
+            (-153.0, -130.5, 221.0, 265.5),
+            (-127.7, -106.5, 221.4, 265.9),
+            (-105.0, -86.2, 220.3, 265.5),
+        ]:
+            _add_mini_soccer_pitch(batch, px0, px1, py0, py1, z0=0.01)
+
+        # Perimeter Black Mesh Fence Posts + 6 Tall Floodlight Poles around the Soccer Pitches!
+        for fx in (-154.0, -129.0, -105.8, -85.5):
+            for fy in (220.0, 243.0, 266.2):
+                batch.add_cylinder("iron_dark", fx, fy, 0.0, 0.10, 0.08, 6.0, segs=6)
+        for fl_x in (-154.2, -118.0, -85.2):
+            for fl_y in (219.5, 267.0):
+                batch.add_cylinder("iron_dark", fl_x, fl_y, 0.0, 0.18, 0.10, 15.8, segs=8)
+                batch.add_box("trim_white", fl_x, fl_y, 15.6, 1.8, 0.45, 0.65)
+
+        # Covered Multi-Sport Court Pavilion (Zone E, exact OSM 1447254335: X[-86.5,-50.5], Y[220.1,265.2])
+        ze_x0, ze_x1, ze_y0, ze_y1 = -85.0, -51.5, 220.5, 265.0
+        ze_cx, ze_cy, ze_w, ze_d = 0.5 * (ze_x0 + ze_x1), 0.5 * (ze_y0 + ze_y1), ze_x1 - ze_x0, ze_y1 - ze_y0
+        # Painted red & blue outdoor courts underneath
+        batch.add_box("lamson_court_blue", ze_cx, ze_cy, 0.01, ze_w - 2.0, ze_d - 2.0, 0.05)
+        batch.add_box("lamson_court_red", ze_cx, ze_cy, 0.062, ze_w - 6.0, ze_d - 6.0, 0.03)
+        batch.add_box("road_line_white", ze_cx, ze_cy, 0.094, ze_w - 6.0, 0.18, 0.02)
+        # Tall Open-Sided Steel Truss Columns + Striped Terracotta-Tan & Beige Gable Roof!
+        for px in (ze_x0 + 0.8, ze_x1 - 0.8):
+            for py in (221.5, 232.5, 243.5, 254.5, 264.0):
+                batch.add_box("iron_dark", px, py, 0.0, 0.36, 0.36, 9.2)
+        # Pitched striped corrugated roof panels (terracotta-tan & cream alternating ribs)
+        half_w = ze_w * 0.5 + 1.2
+        slope_len = math.hypot(half_w, 3.4)
+        slope_ang = math.atan2(3.4, half_w)
+        n_strips = 7
+        strip_d = (ze_d + 1.6) / n_strips
+        for si in range(n_strips):
+            sy = ze_y0 - 0.8 + (si + 0.5) * strip_d
+            rmat = "lamson_tan_roof" if si % 2 == 0 else "hcmus_wing_beige"
+            batch.add_box(rmat, ze_cx - half_w * 0.5, sy, 9.2 + 1.7, slope_len, strip_d - 0.06, 0.24, roll_rad=0.0, pitch_rad=-slope_ang)
+            batch.add_box(rmat, ze_cx + half_w * 0.5, sy, 9.2 + 1.7, slope_len, strip_d - 0.06, 0.24, roll_rad=0.0, pitch_rad=slope_ang)
+
+        # Outdoor Volleyball Court (exact OSM 1447254336: X[-51.4,-36.3], Y[225.1,260.3])
+        batch.add_box("lamson_court_blue", -44.2, 242.5, 0.01, 12.0, 32.0, 0.05)
+        batch.add_box("lamson_court_red", -44.2, 242.5, 0.062, 9.0, 18.0, 0.03)
+        batch.add_box("road_line_white", -44.2, 242.5, 0.094, 9.2, 0.16, 0.02)
+
+    # 1C. Nha thi dau Lam Son (exact OSM 1447254330 — Low-Arched Barrel-Vault Terracotta Roof + Maroon Fascia!)
     if 1447254330 in ways:
         handled_ways.add(1447254330)
         pts = ensure_ccw([latlon_to_xy(*nodes[nid]) for nid in ways[1447254330]["nodes"] if nid in nodes])
         x0, x1, y0, y1 = poly_bbox(pts)
         cx, cy, w, d = (x0 + x1) * 0.5, (y0 + y1) * 0.5, x1 - x0, y1 - y0
-        batch.add_prism_poly("hcmus_tower_white", pts, 0.0, 10.5)
-        batch.add_hipped_roof("roof_metal_blue", cx, cy, 10.5, w, d, 3.6, overhang=0.8)
+        h_wall = 10.2
+        batch.add_prism_poly("hcmus_tower_white", pts, 0.0, h_wall)
+        # Clerestory dark window ribbon + maroon cornice fascia wrapping the hall
+        batch.add_box("glass_dark", cx, cy, 6.8, w + 0.24, d * 0.86, 2.0)
+        batch.add_box("lamson_maroon_trim", cx, cy, h_wall - 1.1, w + 0.55, d + 0.55, 1.15)
+        # Multi-segment Curved Barrel-Vault Terracotta-Tan Roof!
+        n_arc = 8
+        rx = w * 0.54
+        rz = 4.2
+        for ai in range(n_arc):
+            a0 = math.pi * (0.14 + 0.72 * (ai / n_arc))
+            a1 = math.pi * (0.14 + 0.72 * ((ai + 1) / n_arc))
+            am = 0.5 * (a0 + a1)
+            px0, pz0 = -rx * math.cos(a0), rz * math.sin(a0)
+            px1, pz1 = -rx * math.cos(a1), rz * math.sin(a1)
+            seg_w = math.hypot(px1 - px0, pz1 - pz0) + 0.16
+            ang = math.atan2(pz1 - pz0, px1 - px0)
+            batch.add_box(
+                "lamson_tan_roof",
+                cx + 0.5 * (px0 + px1),
+                cy,
+                h_wall - 1.3 + 0.5 * (pz0 + pz1),
+                seg_w,
+                d + 1.4,
+                0.28,
+                pitch_rad=-ang,
+            )
 
-    # 2. The Everrich Infinity (25F luxury high-rise West of HCMUE Gate 2!)
+    # 1D. Truong Trung hoc Thuc hanh Sai Gon (220 Tran Binh Trong — way/140703185 + way/1293362922) + PennSchool!
+    if 140703185 in ways:
+        pts = ensure_ccw([latlon_to_xy(*nodes[nid]) for nid in ways[140703185]["nodes"] if nid in nodes])
+        batch.add_flat_poly("campus_yard", pts, -0.02)
+        # South, West & East 3F Classroom/Admin Wings framing THTH Sai Gon's open central courtyard!
+        for wx, wy, ww, wd, wh in [
+            (-58.0, 91.5, 68.0, 14.0, 11.2),   # South wing along EverRich North wall
+            (-100.0, 114.0, 16.0, 56.0, 11.2), # West wing along Tran Binh Trong
+            (-24.0, 113.5, 13.0, 38.0, 11.2),  # East wing facing HCMUE West fence
+        ]:
+            batch.add_box("sgu_modern_cream", wx, wy, 0.0, ww, wd, wh)
+            for fl in range(1, 4):
+                batch.add_box("trim_white", wx, wy, fl * 3.55, ww + 0.3, wd + 0.3, 0.24)
+                batch.add_box("glass_dark", wx, wy, fl * 3.55 - 2.3, ww * 0.88, wd + 0.18, 1.55)
+                batch.add_box("glass_dark", wx, wy, fl * 3.55 - 2.3, ww + 0.18, wd * 0.88, 1.55)
+            batch.add_hipped_roof("roof_concrete", wx, wy, wh, ww, wd, 2.2, overhang=0.5)
+        batch.add_flagpole(-60.0, 116.0, 0.0, height=10.8, flag_dir_rad=0.1)
+
+    if 1293362922 in ways:
+        handled_ways.add(1293362922)
+        pts = ensure_ccw([latlon_to_xy(*nodes[nid]) for nid in ways[1293362922]["nodes"] if nid in nodes])
+        x0, x1, y0, y1 = poly_bbox(pts)
+        cx, cy, w, d = (x0 + x1) * 0.5, (y0 + y1) * 0.5, x1 - x0, y1 - y0
+        batch.add_prism_poly("sgu_modern_cream", pts, 0.0, 14.2)
+        for fl in range(1, 4):
+            batch.add_box("trim_white", cx, cy, fl * 3.55, w + 0.35, d + 0.35, 0.26)
+            batch.add_box("glass_dark", cx, y0 - 0.08, fl * 3.55 - 2.4, w - 2.2, 0.24, 1.65)
+            batch.add_box("glass_dark", cx, y1 + 0.08, fl * 3.55 - 2.4, w - 2.2, 0.24, 1.65)
+        batch.add_hipped_roof("clay_tile_red", cx, cy, 14.2, w, d, 2.9, overhang=0.7)
+
+    # PennSchool / Cong ty In Sach Giao Khoa (SW corner of Zone 2: X[-152,-68], Y[156,198])
+    for wx, wy, ww, wd, wh in [
+        (-112.0, 186.0, 74.0, 18.0, 13.5),
+        (-138.0, 166.0, 22.0, 24.0, 11.0),
+        (-82.0, 166.0, 22.0, 22.0, 11.0),
+    ]:
+        batch.add_box("urban_cream", wx, wy, 0.0, ww, wd, wh)
+        for fl in range(1, int(wh / 3.4)):
+            batch.add_box("glass_dark", wx, wy, fl * 3.4 - 1.8, ww * 0.88, wd + 0.16, 1.45)
+        batch.add_hipped_roof("roof_concrete", wx, wy, wh, ww, wd, 1.9, overhang=0.45)
+
+    # Exact Real CC0 Tree Clusters across Zone 2 (Lam Son Pool/Stadium Borders + THTH Sai Gon Courtyard!)
+    for tx, ty, sc, tk in [
+        # Dividing row between Soccer Pitches / Zone E and PennSchool (Y=206..212)
+        (-146.0, 209.0, 1.25, "shade_a"), (-126.0, 209.0, 1.20, "shade_b"),
+        (-106.0, 209.0, 1.25, "shade_c"), (-86.0, 209.0, 1.15, "shade_a"),
+        (-68.0, 208.0, 1.20, "shade_b"),
+        # East fence tree line between Lam Son Complex & HCMUE Library G / San M (X=-7.2)
+        (-6.8, 155.0, 1.15, "shade_a"), (-6.8, 172.0, 1.20, "shade_b"),
+        (-6.8, 192.0, 1.15, "shade_c"), (-6.8, 214.0, 1.20, "shade_a"),
+        (-6.8, 238.0, 1.25, "shade_b"), (-6.8, 260.0, 1.20, "shade_c"),
+        # South border between Ho Boi Lam Son & THTH Sai Gon (Y=151..154)
+        (-48.0, 152.5, 1.15, "shade_a"), (-28.0, 152.5, 1.20, "shade_c"),
+        # THTH Sai Gon Courtyard Shade Trees
+        (-74.0, 118.0, 1.20, "shade_b"), (-36.0, 118.0, 1.25, "shade_a"),
+        (-66.0, 102.0, 1.10, "shade_c"), (-38.0, 102.0, 1.15, "shade_b"),
+        # North perimeter of Lam Son Stadium (Y=274)
+        (-144.0, 274.0, 1.25, "shade_a"), (-114.0, 274.0, 1.20, "shade_b"),
+        (-80.0, 274.0, 1.25, "shade_c"), (-46.0, 274.0, 1.20, "shade_a"),
+    ]:
+        batch.add_tree(tx, ty, 0.0, scale=sc, kind=tk)
+
+    # -----------------------------------------------------------------------
+    # ZONE 1: The EverRich Infinity (290 An Duong Vuong — 25F U-Tower + 6F Podium + 7F Sky Pool!)
+    # -----------------------------------------------------------------------
     if 585932577 in ways:
         handled_ways.add(585932577)
         pts = ensure_ccw([latlon_to_xy(*nodes[nid]) for nid in ways[585932577]["nodes"] if nid in nodes])
         x0, x1, y0, y1 = poly_bbox(pts)
         cx, cy, w, d = (x0 + x1) * 0.5, (y0 + y1) * 0.5, x1 - x0, y1 - y0
-        batch.add_prism_poly("urban_cream", pts, 0.0, 18.0)
-        batch.add_box("glass_dark", cx, y0 - 0.1, 1.5, w - 4.0, 0.3, 14.0)
-        batch.add_box("urban_cream", cx, cy + d * 0.14, 18.0, w * 0.88, d * 0.44, 64.0)
-        batch.add_box("urban_cream", x0 + w * 0.18, cy - d * 0.16, 18.0, w * 0.28, d * 0.42, 62.0)
-        batch.add_box("urban_cream", x1 - w * 0.18, cy - d * 0.16, 18.0, w * 0.28, d * 0.42, 62.0)
-        for fl in range(6, 25):
-            zf = fl * 3.3
-            batch.add_box("glass_sky", cx, cy + d * 0.14, zf, w * 0.89, d * 0.45, 1.6)
-            batch.add_box("trim_white", cx, cy + d * 0.14, zf + 2.8, w * 0.90, d * 0.46, 0.35)
-        batch.add_box("roof_dark", cx, cy + d * 0.14, 82.0, w * 0.82, d * 0.38, 2.2)
+
+        # 6-Story Commercial & Office-Tel Podium (Z=0..18.0m) with glazed retail bays on ALL 4 sides!
+        h_pod = 18.0
+        batch.add_prism_poly("urban_cream", pts, 0.0, h_pod)
+        # Double-height ground retail storefront (Shinhan Bank teal-blue curtain glass on East + dark retail bays West)
+        batch.add_box("glass_dark", cx - w * 0.18, y0 - 0.14, 0.4, w * 0.52, 0.35, 5.4)
+        batch.add_box("everrich_teal_glass", cx + w * 0.25, y0 - 0.18, 0.4, w * 0.34, 0.42, 7.2)
+        batch.add_sign_panel("sign_everrich", cx - w * 0.12, y0 - 0.45, 6.4, 18.0, 2.2, math.pi, sign_col, "Sign_EverRich_290ADV")
+        # Podium floors 2..6 horizontal glazing & spandrel ledges
+        for p_fl in range(2, 6):
+            zf = p_fl * 3.0
+            batch.add_box("everrich_dark_spandrel", cx, cy, zf, w - 1.2, d + 0.22, 0.72)
+            batch.add_box("glass_sky", cx, cy, zf + 0.72, w - 1.0, d + 0.18, 1.85)
+            batch.add_box("trim_white", cx, cy, zf + 2.65, w + 0.35, d + 0.35, 0.30)
+        # Lower 3F Terracotta-Roofed West Annex on podium flank
+        batch.add_box("urban_cream", x0 - 4.0, y0 + 11.0, 0.0, 12.0, 22.0, 10.5)
+        batch.add_hipped_roof("clay_tile_red", x0 - 4.0, y0 + 11.0, 10.5, 12.0, 22.0, 2.8, overhang=0.5)
+
+        # 7th-Floor Sky Garden & Rectangular Blue-Mosaic Infinity Pool inside the U-Courtyard (Z=18.0m)!
+        pool_cx, pool_cy = cx, y0 + 11.5
+        batch.add_box("wood_brown", pool_cx, pool_cy + 1.0, h_pod, w * 0.46, 17.0, 0.20)
+        batch.add_box("trim_white", pool_cx, pool_cy, h_pod + 0.18, 24.0, 9.2, 0.16)
+        batch.add_box("pool_water", pool_cx, pool_cy, h_pod + 0.24, 22.5, 7.8, 0.14)
+        batch.add_box("grass_lawn", pool_cx, pool_cy + 7.2, h_pod + 0.18, 26.0, 4.5, 0.22)
+        for px_palm in (pool_cx - 13.5, pool_cx - 6.0, pool_cx + 6.0, pool_cx + 13.5):
+            batch.add_tree(px_palm, pool_cy + 7.0, h_pod + 0.30, scale=0.68, kind="palm")
+
+        # 19-Story U-Shaped Residential Tower (Z=18.0..80.0m) — Full Fenestration on ALL 3 WINGS!
+        # North Spine + West Wing + East Wing (with signature teal-green penthouse glass band on top 2 floors!)
+        _add_facade_grid_wing(
+            batch, cx, cy + d * 0.22, h_pod, w * 0.90, d * 0.38,
+            n_floors=19, fl_h=3.25, top_glass_mat="everrich_teal_glass",
+        )
+        _add_facade_grid_wing(
+            batch, x0 + w * 0.16, cy - d * 0.16, h_pod, w * 0.26, d * 0.46,
+            n_floors=18, fl_h=3.25, top_glass_mat="everrich_teal_glass",
+        )
+        _add_facade_grid_wing(
+            batch, x1 - w * 0.16, cy - d * 0.16, h_pod, w * 0.26, d * 0.46,
+            n_floors=18, fl_h=3.25, top_glass_mat="everrich_teal_glass",
+        )
+        # Central Raised Stepped Pediment Crown + Red/White Phat Dat Logo on North Spine!
+        z_top = h_pod + 19 * 3.25
+        batch.add_box("trim_white", cx, cy + d * 0.22, z_top + 0.4, 24.0, d * 0.34, 3.6)
+        batch.add_box("urban_cream", cx, cy + d * 0.03, z_top + 0.4, 18.0, 1.4, 4.4)
+        batch.add_cylinder("everrich_red_logo", cx, cy + d * 0.02 - 0.85, z_top + 2.8, 1.9, 1.9, 0.35, segs=18, rot_euler=(math.pi * 0.5, 0.0, 0.0))
+        batch.add_cylinder("trim_white", cx, cy + d * 0.02 - 0.95, z_top + 2.8, 1.15, 1.15, 0.35, segs=14, rot_euler=(math.pi * 0.5, 0.0, 0.0))
+
+        # Exact Real CC0 Trees surrounding EverRich Infinity (290 ADV Frontage + East Driveway to HCMUE!)
+        for tx in (-136.0, -120.0, -104.0, -88.0, -72.0, -56.0, -40.0):
+            batch.add_tree(tx, -3.5, 0.0, scale=1.18, variant=int(abs(tx)))
+        for ty in (16.0, 32.0, 48.0, 64.0):
+            batch.add_tree(-32.5, ty, 0.0, scale=1.10, variant=int(ty))
+
+    # -----------------------------------------------------------------------
+    # ZONE 3: East of SGU (Hem 271 ADV -> Rita Vo -> Golden Gallery -> Saigon Petro SW Corner -> Vien QHTL!)
+    # -----------------------------------------------------------------------
+    # Mark redundant small OSM boxes handled so our detailed real buildings sit cleanly!
+    for w_z3 in (585932575, 1043358641, 1043358644):
+        handled_ways.add(w_z3)
+    # Paved ground apron across Zone 3 block (X=76..178, Y=-125..-28)
+    batch.add_box("campus_yard", 127.0, -76.5, -0.05, 102.0, 97.0, 0.06)
+    # Hem 271 An Duong Vuong N-S Alley (X=104.5)
+    batch.add_box("asphalt_road", 104.5, -76.5, -0.02, 5.2, 108.0, 0.06)
+
+    # BIDV Bank Tower (way/585932575: X[80.4,99.1], Y[-67.6,-40.8]) + ADV Shophouses West of Hem 271
+    batch.add_box("hcmus_tower_white", 89.8, -54.2, 0.0, 18.6, 26.8, 20.5)
+    for fl in range(1, 6):
+        batch.add_box("glass_sky", 89.8, -54.2, fl * 3.4 - 1.6, 18.8, 25.0, 1.9)
+    batch.add_box("sgu_royal_blue", 89.8, -40.7, 17.5, 18.8, 0.55, 2.8)
+    batch.add_box("roof_concrete", 89.8, -54.2, 20.5, 18.4, 26.4, 0.55)
+    # Commercial 3F Shophouses along 271 ADV (X=79..101, Y=-39..-29.5)
+    for sx, sw, sh, wm, rm in [
+        (84.0, 9.5, 11.5, "urban_cream", "roof_metal_blue"),
+        (95.0, 11.0, 12.8, "urban_ochre", "roof_concrete"),
+    ]:
+        batch.add_box(wm, sx, -34.2, 0.0, sw, 9.4, sh)
+        batch.add_box("glass_dark", sx, -29.4, 0.5, sw - 1.2, 0.25, 3.2)
+        for fl in (1, 2):
+            batch.add_box("glass_dark", sx, -29.4, fl * 3.5 + 1.0, sw - 1.8, 0.22, 1.7)
+        batch.add_box(rm, sx, -34.2, sh, sw + 0.3, 9.6, 0.45)
+
+    # 265-269 ADV: Chi nhanh Cong ty TNHH Rita Vo (3F dark louvered showroom, X=108..128, Y=-47..-29.5)
+    batch.add_box("texas_charcoal", 118.0, -38.2, 0.0, 19.6, 17.2, 11.2)
+    batch.add_box("glass_sky", 118.0, -29.5, 0.4, 17.6, 0.30, 3.8)
+    for lx in range(109, 128, 2):
+        batch.add_box("hcmus_louver_grey", float(lx), -29.45, 4.4, 0.35, 0.32, 6.4)
+    batch.add_box("trim_white", 118.0, -29.4, 10.8, 19.8, 0.45, 0.55)
+    batch.add_box("roof_concrete", 118.0, -38.2, 11.2, 19.4, 17.0, 0.40)
+
+    # 261-263 ADV: Golden Gallery Weddings & Events / Mae's Sushi (4F sleek charcoal-olive louvered venue, X=129..152, Y=-52..-29.5)
+    batch.add_box("texas_charcoal", 140.5, -40.8, 0.0, 22.4, 22.2, 15.2)
+    batch.add_box("glass_sky", 140.5, -29.6, 0.4, 20.4, 0.30, 4.2)
+    for fl in (1, 2, 3):
+        zf = 4.6 + (fl - 1) * 3.4
+        batch.add_box("glass_dark", 140.5, -29.6, zf, 20.6, 0.25, 2.1)
+        batch.add_box("trim_white", 140.5, -29.5, zf + 2.3, 22.6, 0.42, 0.28)
+        batch.add_box("shrub_green", 140.5, -29.3, zf + 2.58, 18.0, 0.55, 0.52)
+    batch.add_box("roof_dark", 140.5, -40.8, 15.2, 22.0, 21.8, 0.45)
+
+    # 249-245 ADV — SW Corner of ADV x NVC: SAIGON PETRO Gas Station + EV Chargers (X=154..177.5, Y=-49..-29.5)
+    sp_cx, sp_cy = 167.5, -37.2
+    batch.add_box("trim_white", sp_cx, sp_cy, 0.01, 22.0, 17.0, 0.08)
+    # Green-and-yellow cantilevered canopy facing ADV x NVC corner!
+    batch.add_box("saigon_petro_green", sp_cx, sp_cy, 5.1, 16.5, 11.2, 1.35)
+    batch.add_box("saigon_petro_yellow", sp_cx, sp_cy, 6.45, 16.8, 11.5, 0.24)
+    batch.add_box("saigon_petro_yellow", sp_cx, sp_cy, 4.92, 16.7, 11.4, 0.18)
+    batch.add_sign_panel("sign_saigon_petro", sp_cx, sp_cy + 5.75, 5.78, 11.5, 1.25, math.pi, sign_col, "Sign_SaigonPetro_ADV")
+    batch.add_sign_panel("sign_saigon_petro", sp_cx + 8.40, sp_cy, 5.78, 8.8, 1.25, math.pi * 0.5, sign_col, "Sign_SaigonPetro_NVC")
+    for px in (sp_cx - 4.8, sp_cx + 4.8):
+        for py in (sp_cy - 3.0, sp_cy + 3.0):
+            batch.add_box("trim_white", px, py, 0.08, 0.58, 0.58, 5.05)
+    # Fuel pump islands & EV charging bollards
+    for ix in (sp_cx - 4.8, sp_cx, sp_cx + 4.8):
+        batch.add_box("roof_concrete", ix, sp_cy, 0.08, 1.1, 5.8, 0.22)
+        for py in (sp_cy - 1.5, sp_cy + 1.5):
+            batch.add_box("saigon_petro_green", ix, py, 0.30, 0.62, 0.45, 1.55)
+            batch.add_box("trim_white", ix, py, 1.25, 0.65, 0.48, 0.42)
+    # Station office kiosk at rear-west corner
+    batch.add_box("urban_cream", 156.5, -45.5, 0.08, 6.2, 8.0, 4.8)
+    batch.add_box("saigon_petro_green", 156.5, -45.5, 4.8, 6.6, 8.4, 0.65)
+
+    # Interior Block behind ADV: Vien Quy Hoach Thuy Loi Mien Nam (4F cream + terracotta hipped roof!)
+    batch.add_box("sgu_modern_cream", 121.0, -71.5, 0.0, 24.0, 26.0, 14.5)
+    for fl in range(1, 4):
+        batch.add_box("trim_white", 121.0, -71.5, fl * 3.55, 24.4, 26.4, 0.24)
+        batch.add_box("glass_dark", 121.0, -71.5, fl * 3.55 - 2.3, 22.0, 26.2, 1.55)
+        batch.add_box("glass_dark", 121.0, -71.5, fl * 3.55 - 2.3, 24.2, 23.0, 1.55)
+    batch.add_hipped_roof("clay_tile_red", 121.0, -71.5, 14.5, 24.0, 26.0, 3.2, overhang=0.65)
+
+    # Nha Hang Bien Viet (Seafood Pavilion along NVC West frontage south of Saigon Petro, X=160..177, Y=-82..-54)
+    batch.add_box("urban_ochre", 168.5, -68.0, 0.0, 16.5, 26.0, 6.2)
+    batch.add_box("shop_awning_blue", 177.2, -68.0, 3.2, 2.2, 25.0, 0.16, pitch_rad=0.22)
+    batch.add_hipped_roof("clay_tile_bright", 168.5, -68.0, 6.2, 16.8, 26.4, 2.4, overhang=0.5)
+
+    # Zone 3 Exact Trees (ADV South Sidewalk, SW Corner Spreading Tree, Courtyard & NVC West Southbound)
+    for tx, ty, sc, tk in [
+        (175.8, -26.5, 1.25, "shade_a"),   # Spreading tree right at rounded SW corner beside Saigon Petro!
+        (134.0, -68.0, 1.15, "shade_b"), (144.0, -83.5, 1.20, "shade_a"),
+        (158.0, -83.5, 1.15, "shade_c"), (114.0, -96.0, 1.20, "shade_b"),
+        (180.0, -40.0, 1.10, "shade_a"), (180.0, -60.0, 1.12, "shade_b"),
+        (180.0, -80.0, 1.10, "shade_c"), (180.0, -104.0, 1.15, "shade_a"),
+        (180.0, -124.0, 1.15, "shade_b"),
+    ]:
+        batch.add_tree(tx, ty, 0.0, scale=sc, kind=tk)
+
+    # -----------------------------------------------------------------------
+    # ZONE 4: East of HCMUE Block C + ADV x NVC NW Corner + HCMUE-HCMUS Wedge (Texas Chicken / TT Tin Hoc / Bonchon!)
+    # -----------------------------------------------------------------------
+    for w_z4 in (371827384, 1042586773):
+        handled_ways.add(w_z4)
+    # Continuous ground paving across Zone 4a + 4b wedge (X=142..178.5, Y=0..140)
+    batch.add_box("sidewalk_paver", 161.0, 70.0, -0.04, 36.0, 140.0, 0.06)
+
+    # 4a-1. ADV North Frontage East of HCMUE Block A (X=142..176, Y=0.5..13.5):
+    # Chi nhanh 1 TT Ngoai ngu DHSP + Photocopy Strip (Quan 213, Xuan Thuy, Loc, Double A, Ngoc Yen)
+    for sx, sw, sh, wm, awn_m in [
+        (148.5, 12.6, 7.6, "hcmus_tower_white", "sgu_royal_blue"),       # Chi nhanh 1 TT Ngoai ngu DHSP
+        (158.5, 6.8, 6.8, "urban_cream", "shop_awning_blue"),            # Quan 213 / Xuan Thuy In Mau
+        (165.0, 5.8, 7.4, "urban_pale_blue", "shop_awning_yellow"),      # Photocopy Loc / Double A
+        (171.8, 7.4, 8.2, "urban_ochre", "shop_awning_blue"),            # Photocopy Ngoc Yen (NW Corner!)
+    ]:
+        batch.add_box(wm, sx, 7.0, 0.0, sw, 12.4, sh)
+        batch.add_box("glass_dark", sx, 0.72, 0.4, sw - 1.0, 0.24, 3.0)
+        batch.add_box(awn_m, sx, 0.15, 3.45, sw + 0.1, 2.2, 0.16, roll_rad=0.22)
+        batch.add_box("roof_metal_blue" if awn_m == "shop_awning_blue" else "roof_concrete", sx, 7.0, sh, sw + 0.2, 12.6, 0.40)
+
+    # 4a-2. Prominent 2F Dark-Red Terracotta Hipped-Roof Building Behind NW Corner (exact OSM way/371827384!)
+    batch.add_box("urban_cream", 155.5, 22.8, 0.0, 20.5, 16.5, 8.4)
+    batch.add_box("glass_dark", 155.5, 14.5, 4.6, 17.0, 0.22, 1.9)
+    batch.add_hipped_roof("clay_tile_red", 155.5, 22.8, 8.4, 20.8, 16.8, 3.4, overhang=0.6)
+
+    # 4a-3. NVC West Frontage Shophouse Strip North from Corner past Block C (X=166.5..177.8, Y=14..68):
+    # Photo Thanh Ngoc (blue sign) -> Demon Kitchen -> 213 Kebab -> A Kafe
+    for sy, sd, sh, wm, rm, awn_m in [
+        (21.0, 12.5, 10.2, "urban_cream", "roof_metal_blue", "sgu_royal_blue"),
+        (33.5, 11.5, 11.6, "urban_rose", "roof_metal_red", "shop_awning_blue"),
+        (45.5, 11.5, 9.8, "urban_ochre", "roof_concrete", "shop_awning_yellow"),
+        (58.5, 13.5, 11.2, "urban_mint", "roof_metal_blue", "shop_awning_blue"),
+    ]:
+        batch.add_box(wm, 172.0, sy, 0.0, 11.2, sd, sh)
+        batch.add_box("glass_dark", 177.7, sy, 0.5, 0.24, sd - 1.2, 3.0)
+        for fl in (1, 2):
+            if fl * 3.4 + 1.2 < sh:
+                batch.add_box("glass_dark", 177.7, sy, fl * 3.4 + 0.8, 0.22, sd - 1.8, 1.65)
+        batch.add_box(awn_m, 178.3, sy, 3.4, 2.0, sd - 0.4, 0.16, pitch_rad=0.22)
+        batch.add_box(rm, 172.0, sy, sh, 11.4, sd + 0.2, 0.42)
+
+    # 4b-1. 217 Nguyen Van Cu — TEXAS CHICKEN (2F iconic dark charcoal facade + warm orange trim, X=163..177.5, Y=69..85)
+    batch.add_box("texas_charcoal", 170.2, 77.0, 0.0, 14.4, 15.6, 8.8)
+    batch.add_box("glass_sky", 177.5, 77.0, 0.5, 0.28, 13.6, 3.2)
+    batch.add_box("glass_sky", 177.5, 77.0, 4.8, 0.28, 13.6, 2.5)
+    batch.add_box("nowzone_orange", 177.6, 77.0, 3.85, 0.42, 15.8, 0.68)
+    batch.add_sign_panel("sign_texas", 177.88, 77.0, 4.2, 10.2, 1.55, math.pi * 0.5, sign_col, "Sign_TexasChicken_217NVC")
+    batch.add_box("roof_dark", 170.2, 77.0, 8.8, 14.2, 15.4, 0.45)
+
+    # 4b-2. Trung Tam Tin Hoc DH KHTN + Yellow Entrance Gate Archway (X=154..177.5, Y=86..103)
+    batch.add_box("hcmus_tower_white", 163.5, 94.5, 0.0, 17.5, 16.0, 8.2)
+    batch.add_box("lhp_shutter_green", 163.5, 94.5, 3.8, 17.8, 16.3, 0.35)
+    batch.add_box("lhp_shutter_green", 163.5, 94.5, 7.8, 17.8, 16.3, 0.45)
+    batch.add_box("glass_dark", 172.3, 94.5, 4.5, 0.24, 13.5, 2.2)
+    batch.add_hipped_roof("roof_concrete", 163.5, 94.5, 8.2, 17.8, 16.2, 1.8, overhang=0.4)
+    # Yellow Entrance Gate (Phong Ghi Danh) facing NVC
+    for gy in (91.5, 97.5):
+        batch.add_box("lhp_mustard", 177.2, gy, 0.0, 0.85, 0.85, 4.0)
+    batch.add_box("lhp_mustard", 177.2, 94.5, 3.4, 0.90, 6.8, 1.05)
+
+    # 4b-3. Bonchon + Long Light-Grey Pitched-Roof Hall / Covered Student Parking Shed filling wedge up to HCMUS (Y=105..139)!
+    # Matches exact OSM way/1042586773 (X[125.6,157.5], Y[113.7,134.9]) + East Bonchon/Parking extension to X=177.5!
+    batch.add_box("urban_grey", 143.0, 124.5, 0.0, 32.0, 20.5, 7.8)
+    batch.add_hipped_roof("roof_concrete", 143.0, 124.5, 7.8, 32.4, 21.0, 2.6, overhang=0.6)
+    batch.add_box("urban_cream", 168.5, 113.5, 0.0, 17.5, 14.0, 7.4)
+    batch.add_box("glass_dark", 177.3, 113.5, 0.5, 0.24, 12.0, 3.2)
+    batch.add_box("roof_concrete", 168.5, 113.5, 7.4, 17.8, 14.4, 0.45)
+    # Covered motorbike shed along HCMUS South fence (Y=123..139, X=160..177)
+    batch.add_box("roof_concrete", 168.5, 131.0, 3.6, 16.5, 15.0, 0.24)
+    for px in (161.0, 168.5, 176.0):
+        for py in (124.5, 131.0, 137.5):
+            batch.add_cylinder("iron_dark", px, py, 0.0, 0.14, 0.14, 3.6, segs=6)
+
+    # Zone 4 Exact Trees (Iconic Dense NW Corner Ficus Grove + Wedge Courtyard Trees!)
+    for tx, ty, sc, tk in [
+        (174.5, -2.5, 1.25, "shade_a"),   # Dense NW corner ficus cluster (verified on step_29.png!)
+        (178.8, 3.2, 1.22, "shade_b"),
+        (179.5, 11.2, 1.15, "shade_c"),
+        (154.0, 37.5, 1.15, "shade_a"),   # Courtyard behind way/371827384 & south of Block C
+        (163.0, 37.5, 1.10, "shade_b"),
+        (160.5, 68.5, 1.12, "shade_c"),   # Between Block C East & Texas Chicken
+        (155.5, 86.0, 1.15, "shade_a"),   # Inside HCMUE-HCMUS wedge
+        (160.0, 105.0, 1.10, "shade_b"),
+        # Continuous NVC West Sidewalk Shade Trees from NW corner north to HCMUS Gate 227 (X=179.8)
+        (179.8, 28.0, 1.12, "shade_a"), (179.8, 46.0, 1.10, "shade_b"),
+        (179.8, 64.0, 1.12, "shade_c"), (179.8, 84.0, 1.10, "shade_a"),
+        (179.8, 104.0, 1.12, "shade_b"), (179.8, 124.0, 1.15, "shade_c"),
+    ]:
+        batch.add_tree(tx, ty, 0.0, scale=sc, kind=tk)
 
     # 3. Nowzone Fashion Mall
     if 289968620 in ways:
@@ -1724,21 +2256,6 @@ def build_secondary_landmarks(
         batch.add_pyramid("clay_tile_red", tx, cy, 26.3, 8.4, 8.4, 11.5, top_scale=0.04)
         batch.add_box("gold_accent", tx, cy, 37.8, 0.35, 0.35, 3.2)
         batch.add_box("gold_accent", tx, cy, 39.6, 0.35, 1.8, 0.35)
-
-    # 6. Truong TH Thuc hanh Sai Gon
-    if 140703185 in ways:
-        pts = ensure_ccw([latlon_to_xy(*nodes[nid]) for nid in ways[140703185]["nodes"] if nid in nodes])
-        batch.add_flat_poly("campus_yard", pts, -0.02)
-    if 1293362922 in ways:
-        handled_ways.add(1293362922)
-        pts = ensure_ccw([latlon_to_xy(*nodes[nid]) for nid in ways[1293362922]["nodes"] if nid in nodes])
-        x0, x1, y0, y1 = poly_bbox(pts)
-        cx, cy, w, d = (x0 + x1) * 0.5, (y0 + y1) * 0.5, x1 - x0, y1 - y0
-        batch.add_prism_poly("sgu_modern_cream", pts, 0.0, 14.0)
-        for fl in range(1, 4):
-            batch.add_box("trim_white", cx, cy, fl * 3.5, w + 0.3, d + 0.3, 0.24)
-            batch.add_box("glass_dark", cx, y0 - 0.05, fl * 3.5 - 2.4, w - 2.0, 0.22, 1.65)
-        batch.add_hipped_roof("clay_tile_red", cx, cy, 14.0, w, d, 2.8, overhang=0.6)
 
 
 # ---------------------------------------------------------------------------
@@ -1815,22 +2332,100 @@ def build_district5_roads_and_buildings(
             batch.add_road_strip("asphalt_road", clipped, ROAD_WIDTHS[hw], -0.20)
             road_count += 1
 
-    # Crisp Saigon avenue asphalt deck + lane markings + crosswalks along Nguyen Van Cu (Y=142..410)!
-    batch.add_box("asphalt_road", 191.5, 276.0, -0.18, 19.5, 272.0, 0.14)
-    for dy_dash in range(146, 404, 8):
-        if not (181 <= dy_dash <= 192 or 318 <= dy_dash <= 330):
-            batch.add_box("road_line_white", 187.5, float(dy_dash), -0.02, 0.18, 3.6, 0.02)
-            batch.add_box("road_line_white", 195.5, float(dy_dash), -0.02, 0.18, 3.6, 0.02)
-    batch.add_box("road_line_yellow", 191.3, 276.0, -0.02, 0.14, 265.0, 0.02)
-    batch.add_box("road_line_yellow", 191.7, 276.0, -0.02, 0.14, 265.0, 0.02)
-    # Zebra crosswalks in front of HCMUS Gate 227 & Le Hong Phong Gate 235!
-    for y_cross in (186.5, 323.5):
-        for k in range(-4, 5):
-            batch.add_box("road_line_white", 191.5, y_cross + k * 0.95, -0.015, 13.5, 0.48, 0.02)
+    # -----------------------------------------------------------------------
+    # GRAND 3-CARRIAGEWAY DIVIDED NGUYEN VAN CU BOULEVARD (Y=-165..+410) + ADV x NVC INTERSECTION!
+    # Cross-section (W -> E):
+    #   West Sidewalk: X=178.0..181.6 | West Frontage: 181.6..186.4 | West Planted Median: 186.4..188.8
+    #   Central 4-Lane Carriageway: 188.8..203.2 (center X=196.0)
+    #   East Planted Median: 203.2..205.6 | East Frontage: 205.6..210.4 | East Sidewalk: 210.4..214.6
+    # -----------------------------------------------------------------------
+    z_nvc_top = 0.015
+    # Continuous full-length NVC asphalt deck (eliminates the old blank grey gap south of Y=140!)
+    batch.add_box("asphalt_road", 196.0, 122.5, z_nvc_top - 0.14, 29.0, 575.0, 0.14)
+    # Complete An Duong Vuong South-half & East-of-NVC intersection asphalt cleanly (flush with HCMUE ADV!)
+    batch.add_box("asphalt_road", 48.0, -21.2, -0.14, 446.0, 5.8, 0.14)
+    batch.add_box("asphalt_road", 232.0, -14.1, z_nvc_top - 0.14, 88.0, 20.0, 0.14)
+
+    # West & East Sidewalks + Saigon Red-White Curbs along Nguyen Van Cu (breaking cleanly at ADV intersection Y[-24..0])
+    for sy0, sy1 in [(-165.0, -24.5), (0.0, 140.5), (254.0, 408.0)]:
+        batch.add_box("sidewalk_paver", 179.8, 0.5 * (sy0 + sy1), -0.06, 3.6, sy1 - sy0, 0.15)
+        yc = sy0
+        ci = 0
+        while yc < sy1 - 0.4:
+            batch.add_box("curb_red" if ci % 2 == 0 else "trim_white", 181.6, yc + 0.75, 0.0, 0.28, 1.46, 0.15)
+            yc += 1.5
+            ci += 1
+    for sy0, sy1 in [(-165.0, -24.5), (-3.5, 408.0)]:
+        batch.add_box("sidewalk_paver", 212.5, 0.5 * (sy0 + sy1), -0.06, 4.2, sy1 - sy0, 0.15)
+        yc = sy0
+        ci = 0
+        while yc < sy1 - 0.4:
+            batch.add_box("curb_red" if ci % 2 == 0 else "trim_white", 210.4, yc + 0.75, 0.0, 0.28, 1.46, 0.15)
+            yc += 1.5
+            ci += 1
+
+    # BOTH Raised Planted Medians (West X=187.6 & East X=204.4) with hedges, curbs, traffic gantries & real CC0 trees!
+    median_segments = [
+        (-160.0, -28.0),  # South of ADV
+        (2.0, 175.0),     # ADV x NVC north past HCMUE Block C / Texas Chicken to HCMUS Gate 227
+        (197.0, 313.0),   # HCMUS north past Cau Vuot Bo Hanh to Le Hong Phong Gate 235
+        (334.0, 404.0),   # North of Le Hong Phong
+    ]
+    for my0, my1 in median_segments:
+        mlen = my1 - my0
+        mcy = 0.5 * (my0 + my1)
+        for mx in (187.6, 204.4):
+            batch.add_box("median_curb", mx, mcy, 0.01, 2.35, mlen, 0.22)
+            batch.add_box("shrub_green", mx, mcy, 0.22, 1.65, max(1.0, mlen - 2.4), 0.36)
+            # Red-white warning noses at median ends
+            batch.add_box("curb_red", mx, my0 + 0.55, 0.02, 2.38, 1.1, 0.24)
+            batch.add_box("curb_red", mx, my1 - 0.55, 0.02, 2.38, 1.1, 0.24)
+            # Plant lush shade trees along BOTH medians every ~19m (skip right under Overpass deck Y=284..297)
+            ty = my0 + 7.5
+            while ty <= my1 - 6.5:
+                if not (283.0 <= ty <= 298.0):
+                    batch.add_tree(mx, ty, 0.22, scale=1.08, variant=int(abs(ty + mx)))
+                ty += 19.0
+            # Saigon double-arm boulevard streetlamps along median spine
+            ly = my0 + 16.0
+            while ly <= my1 - 10.0:
+                if not (283.0 <= ly <= 298.0):
+                    batch.add_streetlamp(mx, ly, 0.22, arm_yaw_rad=0.0 if mx < 196.0 else math.pi)
+                ly += 34.0
+
+    # Traffic signal gantry poles at the 4 corners of ADV x NVC intersection!
+    for tx_sig, ty_sig, yaw_sig in [
+        (187.6, -27.2, 0.0), (204.4, 2.8, math.pi),
+        (180.5, -2.5, -math.pi * 0.5), (211.5, -25.2, math.pi * 0.5),
+    ]:
+        batch.add_cylinder("iron_dark", tx_sig, ty_sig, 0.0, 0.14, 0.11, 5.8, segs=8)
+        batch.add_box("iron_dark", tx_sig + math.cos(yaw_sig) * 2.2, ty_sig + math.sin(yaw_sig) * 2.2, 5.5, 4.4, 0.18, 0.18, yaw_rad=yaw_sig)
+
+    # Crisp Lane Markings along full Nguyen Van Cu Boulevard (Y=-162..+405) + 4-Way Crosswalks!
+    z_line = z_nvc_top + 0.012
+    for dy_dash in range(-158, 404, 8):
+        in_xwalk = (-28 <= dy_dash <= 2) or (181 <= dy_dash <= 192) or (318 <= dy_dash <= 330)
+        if not in_xwalk:
+            batch.add_box("road_line_white", 192.4, float(dy_dash), z_line, 0.18, 3.6, 0.02)
+            batch.add_box("road_line_white", 199.6, float(dy_dash), z_line, 0.18, 3.6, 0.02)
+            batch.add_box("road_line_white", 184.0, float(dy_dash), z_line, 0.14, 2.8, 0.02)
+            batch.add_box("road_line_white", 208.0, float(dy_dash), z_line, 0.14, 2.8, 0.02)
+    # Double yellow centerline along central 4-lane carriageway (broken cleanly at intersections & gates)
+    for y0_seg, y1_seg in [(-160.0, -28.0), (2.0, 180.0), (193.0, 317.0), (330.0, 404.0)]:
+        cy_s, slen = 0.5 * (y0_seg + y1_seg), y1_seg - y0_seg
+        batch.add_box("road_line_yellow", 195.8, cy_s, z_line, 0.14, slen, 0.02)
+        batch.add_box("road_line_yellow", 196.2, cy_s, z_line, 0.14, slen, 0.02)
+    # Zebra pedestrian crosswalks at ADV x NVC (all 4 legs!) + HCMUS Gate 227 + Le Hong Phong Gate 235!
+    for y_cross in (-26.0, -1.5, 186.5, 323.5):
+        for k in range(-9, 10):
+            batch.add_box("road_line_white", 196.0 + k * 1.35, y_cross, z_line, 0.55, 4.4, 0.02)
+    for x_cross in (179.5, 212.5):
+        for k in range(-6, 7):
+            batch.add_box("road_line_white", x_cross, -14.1 + k * 1.35, z_line, 4.2, 0.55, 0.02)
 
     bldg_count = 0
     for rel in relations:
-        if rel["id"] == 16007682:
+        if rel["id"] in (16007681, 16007682):
             continue
         tags = rel.get("tags", {})
         if "building" not in tags:
@@ -1909,8 +2504,8 @@ def build_district5_roads_and_buildings(
         bldg_count += 1
 
     fill_zones = [
-        (206.0, 315.0, -90.0, 225.0, 18.0, 22.0),
-        (206.0, 345.0, -250.0, -110.0, 20.0, 22.0),
+        (220.0, 325.0, -90.0, 225.0, 18.0, 22.0),
+        (220.0, 345.0, -250.0, -110.0, 20.0, 22.0),
         (-285.0, -172.0, -180.0, 185.0, 20.0, 22.0),
         (-130.0, 165.0, 422.0, 500.0, 20.0, 22.0),
     ]
@@ -1947,9 +2542,9 @@ def build_district5_roads_and_buildings(
                 y += sy
             x += sx
 
-    # Real CC0 Avenue Shade Trees & Saigon Streetlamps lining ADV (SGU side) & NVC (HCMUS/LHP side)
+    # Real CC0 Avenue Shade Trees & Saigon Streetlamps lining ADV (SGU side) & NVC (HCMUS/LHP + East Sidewalk!)
     # Keeping clean visual gaps right in front of SGU Gate (X=16..40), HCMUS Gate (Y=176..198), LHP Gate (Y=310..338)!
-    for ax in range(-105, 175, 22):
+    for ax in range(-105, 170, 22):
         if 14 <= ax <= 42:
             continue
         batch.add_tree(float(ax), -26.2, 0.0, scale=1.05, variant=abs(ax))
@@ -1957,13 +2552,13 @@ def build_district5_roads_and_buildings(
     for ay in range(145, 405, 24):
         if (174 <= ay <= 200) or (308 <= ay <= 338) or (283 <= ay <= 298):
             continue
-        batch.add_tree(180.4, float(ay), 0.0, scale=1.08, variant=abs(ay))
-        batch.add_streetlamp(181.2, float(ay) + 10.0, 0.06, arm_yaw_rad=0.0)
-    # East side of Nguyen Van Cu avenue trees
-    for ay in range(145, 405, 28):
-        if 283 <= ay <= 298:
+        batch.add_tree(179.8, float(ay), 0.0, scale=1.08, variant=abs(ay))
+        batch.add_streetlamp(180.8, float(ay) + 10.0, 0.06, arm_yaw_rad=0.0)
+    # East side of Nguyen Van Cu boulevard sidewalk trees (X=212.5, full length Y=-145..+405!)
+    for ay in range(-145, 405, 26):
+        if (-29 <= ay <= 2) or (283 <= ay <= 298):
             continue
-        batch.add_tree(202.8, float(ay), 0.0, scale=1.08, variant=abs(ay) + 1)
+        batch.add_tree(212.5, float(ay), 0.0, scale=1.08, variant=abs(ay) + 1)
 
     print(f"[City500m] Roads={road_count}, OSM buildings={bldg_count}, Synth Saigon fill={synth_count}, Real CC0 trees={batch.trees.count if batch.trees else 0}")
     return road_count, bldg_count + synth_count
@@ -1975,7 +2570,7 @@ def build_district5_roads_and_buildings(
 def setup_qa_scene_lighting() -> None:
     scene = bpy.context.scene
     scene.render.engine = "BLENDER_EEVEE"
-    scene.eevee.taa_render_samples = 32
+    scene.eevee.taa_render_samples = 12
     scene.render.resolution_x = 1280
     scene.render.resolution_y = 720
     scene.view_settings.view_transform = "AgX"
@@ -2052,10 +2647,10 @@ def render_qa_previews(out_aerial: Path, out_grid: Path) -> None:
     shots = [
         ("sgu_gate", (28.0, -14.5, 4.2), (28.0, -76.0, 10.5), 24.0, "1A. SGU — Cổng 273 An Dương Vương & Tòa D"),
         ("sgu_hero", (20.0, -50.0, 4.6), (24.5, -90.0, 10.5), 23.0, "1B. SGU — Sân Cổ Điển & Tháp Đồng Hồ Tòa C"),
-        ("hcmus_gate", (196.0, 174.0, 7.5), (146.0, 170.0, 14.5), 22.0, "2A. HCMUS — Cổng 227 NVC & Tòa I 11 Tầng"),
-        ("hcmus_yard", (134.0, 188.5, 4.8), (99.0, 203.0, 7.2), 22.0, "2B. HCMUS — Dãy A Cổ Điển & Cột Cờ Sân Trong"),
-        ("lhp_gate", (197.5, 323.5, 7.5), (160.0, 323.5, 10.5), 22.0, "3A. LÊ HỒNG PHONG — Cổng 235 NVC & Tháp Đồng Hồ"),
-        ("lhp_hero", (186.0, 292.0, 20.0), (138.0, 326.0, 8.5), 25.0, "3B. LÊ HỒNG PHONG — Khu A Indochine & Sân Đôi"),
+        ("hcmus_gate", (196.0, 189.0, 5.2), (146.0, 170.0, 14.5), 22.0, "2A. HCMUS — Cổng 227 NVC & Tòa I 11 Tầng"),
+        ("hcmus_yard", (98.0, 185.5, 3.4), (103.5, 202.0, 6.4), 20.0, "2B. HCMUS — Dãy A Cổ Điển & Cột Cờ Sân Trong"),
+        ("lhp_gate", (200.5, 323.5, 5.8), (160.0, 323.5, 10.5), 22.0, "3A. LÊ HỒNG PHONG — Cổng 235 NVC & Tháp Đồng Hồ"),
+        ("lhp_hero", (192.0, 288.0, 24.0), (135.0, 325.0, 8.5), 25.0, "3B. LÊ HỒNG PHONG — Khu A Indochine & Sân Đôi"),
     ]
     sheet = Image.new("RGB", (1920, 1180), (16, 20, 26))
     draw = ImageDraw.Draw(sheet)
@@ -2074,6 +2669,28 @@ def render_qa_previews(out_aerial: Path, out_grid: Path) -> None:
             draw.text((x0 + 4, y0 - 28), title, font=font_h, fill=(255, 232, 145))
             tmp_p.unlink(missing_ok=True)
     sheet.save(out_grid, format="PNG", optimize=True)
+
+    # 3. 4-Panel Close-Up QA Sheet of ALL 4 Upgraded Surrounding Zones (EverRich, Lam Son, Zone 3 ADV/SGU East, Zone 4 NVC/Corner)!
+    z4_shots = [
+        ("z1_everrich", (-25.0, -45.0, 48.0), (-84.0, 42.0, 32.0), 26.0, "ZONE 1: The EverRich Infinity (290 ADV — U-Tower 25T, Hồ Bơi Tầng 7 & Hàng Cây)"),
+        ("z2_lamson", (-155.0, 115.0, 62.0), (-58.0, 210.0, 6.0), 24.0, "ZONE 2: Hồ Bơi Lam Sơn (3 Hồ), Sân Bóng, Nhà Thi Đấu Mái Vòm & TH Thực Hành SG"),
+        ("z3_adv_sgu_east", (195.0, -10.0, 38.0), (132.0, -56.0, 6.0), 24.0, "ZONE 3: Đông SGU — Hẻm 271, Rita Võ, Golden Gallery, Saigon Petro & Viện QHTL"),
+        ("z4_nvc_corner", (232.0, -48.0, 42.0), (176.0, 66.0, 8.0), 24.0, "ZONE 4: Ngã Tư ADV×NVC, Đại Lộ 3 Làn Cây Xanh, Góc Đông Nhà C & Texas Chicken"),
+    ]
+    z4_sheet = Image.new("RGB", (1920, 1120), (16, 20, 26))
+    z4_draw = ImageDraw.Draw(z4_sheet)
+    zw, zh = 936, 504
+    for idx, (tag, loc, tgt, lens, title) in enumerate(z4_shots):
+        tmp_p = RENDERS_DIR / f"_tmp_{tag}.png"
+        render_camera(f"Cam_{tag}", loc=loc, target=tgt, lens=lens, out_path=tmp_p, res=(960, 540))
+        if tmp_p.is_file():
+            ci, ri = idx % 2, idx // 2
+            x0, y0 = 16 + ci * (zw + 16), 44 + ri * (zh + 44)
+            im = Image.open(tmp_p).convert("RGB").resize((zw, zh), Image.Resampling.LANCZOS)
+            z4_sheet.paste(im, (x0, y0))
+            z4_draw.text((x0 + 4, y0 - 28), title, font=font_h, fill=(255, 232, 145))
+            tmp_p.unlink(missing_ok=True)
+    z4_sheet.save(RENDERS_DIR / "13_4zones_detail_qa.png", format="PNG", optimize=True)
 
 
 def main() -> None:
