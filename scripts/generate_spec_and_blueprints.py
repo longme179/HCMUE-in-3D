@@ -23,11 +23,11 @@ BUILDING_SHORT_LABELS: dict[str, str] = {
     "bldg_block_b": "NHA B / SANH B (7T)",
     "bldg_gym_tdtt": "NHA THI DAU TDTT",
     "bldg_hall_d": "GIANG DUONG D (3T)",
-    "bldg_library_g": "THAP G (11T)",
+    "bldg_library_g": "THU VIEN G (11T)",
     "bldg_hcmus_enclave_west": "DH KHTN (3T)",
     "bldg_hcmus_nuclear_lab": "LAB KHTN",
-    "bldg_block_h_south": "TOA H (4T)",
-    "bldg_north_westwing": "CANH TAY M (3T)",
+    "bldg_block_h_south": "PHU TRO D (3T)",
+    "bldg_north_westwing": "TOA H / TT TIN HOC (4T)",
     "bldg_north_eastwing_k": "DAY K (5T)",
     "bldg_thth_colonial_mid": "CO PHAP THTH (3T)",
     "bldg_block_j_thth": "DAY J THTH (5T)",
@@ -35,7 +35,7 @@ BUILDING_SHORT_LABELS: dict[str, str] = {
 }
 
 VERTICAL_LABEL_BUILDINGS = {
-    "bldg_library_g",
+    "bldg_block_h_south",
     "bldg_hcmus_nuclear_lab",
     "bldg_north_westwing",
     "bldg_north_eastwing_k",
@@ -298,10 +298,11 @@ BUILDING_SPECS: dict[str, dict[str, Any]] = {
         "open_ground_pilotis": True,
         "confidence": "verified",
         "architectural_notes": [
-            "11-story Library & Professors Tower (Ground + Floors 1-10, 40.2m tall). Iconic white frame with charcoal horizontal louvers, white circular/square breeze blocks on NW corner, and terracotta-orange breeze blocks on central stair core.",
-            "Ground floor has deep overhanging covered colonnade on dark charcoal outer columns enclosing full-height dark-framed glass curtain walls, West wheelchair entry ramp beside the 1993 Baobab Tree, and South 4-step entrance.",
+            "11-story Library & Professors Tower (Nagecco 618 m2 site footprint, X=16.6..48.2m, Y=158.2..178.2m, H=40.2m), directly south of San M basketball court and east of Ho Boi Lam Son.",
+            "Iconic symmetrical 31m South & North tripartite facades: crisp white side piers with narrow staggered vertical window slits, central dark-teal/charcoal louvered glass curtain wall, centered L3-L5 terracotta-orange breeze-block square cutout in thick white frame, L8-L9 horizontal recessed loggia, and rooftop white crown pergola.",
+            "Ground floor has double-height glass curtain lobby with white book line-art decals, stainless-steel North entry ramp facing San M & Baobab Tree (11.6, 179.4), turnstiles, and 24/7 Book Return Station.",
         ],
-        "west_ramp": {"center_xy": [54.2, 118.0], "size_xyz": [2.4, 6.0, 0.45]},
+        "north_ramp": {"center_xy": [25.0, 179.2], "size_xyz": [8.5, 1.8, 0.45]},
     },
     "bldg_hcmus_enclave_west": {
         "collection": "04_Zone4_LibraryG_HallD",
@@ -332,8 +333,22 @@ BUILDING_SPECS: dict[str, dict[str, Any]] = {
         ],
     },
     "bldg_block_h_south": {
+        "collection": "04_Zone4_LibraryG_HallD",
+        "height_m": 11.4,
+        "ground_floor_h_m": 3.8,
+        "roof_type": "flat_parapet",
+        "wall_material": "mat_wall_light_grey",
+        "ground_material": "mat_wall_light_grey",
+        "roof_material": "mat_roof_concrete_grey",
+        "open_ground_pilotis": False,
+        "confidence": "verified",
+        "architectural_notes": [
+            "3-story low-rise white/light-grey academic annex (way#1085632347, X=55.1..72.4m, Y=111.6..141.1m, H=11.4m) immediately West of Hall D along the Y=108m internal road.",
+        ],
+    },
+    "bldg_north_westwing": {
         "collection": "05_Zone5_North_BlockH_CourtM",
-        "height_m": 15.2,
+        "height_m": 14.8,
         "ground_floor_h_m": 3.8,
         "roof_type": "flat_parapet",
         "wall_material": "mat_wall_block_b_white",
@@ -342,22 +357,7 @@ BUILDING_SPECS: dict[str, dict[str, Any]] = {
         "open_ground_pilotis": False,
         "confidence": "verified",
         "architectural_notes": [
-            "4-story white academic block (IT Center computer labs & Home Economics H.103-105). Features large yellow 'H' sign + blue awning at West end and exposed black steel exterior fire-escape staircase at East corner.",
-        ],
-        "exterior_fire_escape": {"center_xy": [55.3, 169.5], "size_xyz": [2.0, 5.2, 14.5]},
-    },
-    "bldg_north_westwing": {
-        "collection": "05_Zone5_North_BlockH_CourtM",
-        "height_m": 11.2,
-        "ground_floor_h_m": 3.8,
-        "roof_type": "flat_parapet",
-        "wall_material": "mat_wall_light_grey",
-        "ground_material": "mat_wall_light_grey",
-        "roof_material": "mat_roof_concrete_grey",
-        "open_ground_pilotis": False,
-        "confidence": "verified_massing",
-        "architectural_notes": [
-            "3-story white west wing framing San M basketball court (49.2m long), backing directly onto Lam Son Swimming Pool.",
+            "4-story white Block H / IT Center & West Wing framing San M basketball court (49.2m long), backing directly onto Lam Son Swimming Pool, with yellow 'H' sign & blue IT Center awning on its South gable facing the West Road.",
         ],
     },
     "bldg_north_eastwing_k": {
@@ -651,11 +651,11 @@ def build_unified_spec() -> dict[str, Any]:
         "baobab_tree": {
             "id": "landmark_baobab_1993",
             "name": "Cay Bao Bap (Adansonia digitata L., Angola 1993)",
-            "center_xy": [50.5, 124.0],
+            "center_xy": [11.6, 179.4],
             "trunk_radius_m": 0.85,
             "canopy_radius_m": 4.2,
             "height_m": 11.0,
-            "planter_radius_m": 2.2,
+            "planter_radius_m": 2.0,
         },
         "thth_heritage_tree": {
             "id": "landmark_thth_heritage_tree",
@@ -787,7 +787,7 @@ def build_unified_spec() -> dict[str, Any]:
             "saigonCurbHeightM": 0.16,
             "nguyenVanCuStreet": {"xMin": 176.7, "xMax": 192.0, "yMin": 95.0, "yMax": 142.0},
             "westPocketPark": {"xMin": -0.35, "xMax": 6.1, "yMin": 14.0, "yMax": 45.0},
-            "blockHNorthGrassStrip": {"xMin": 10.0, "xMax": 54.0, "yMin": 177.8, "yMax": 180.8},
+            "blockHNorthGrassStrip": {"xMin": 14.0, "xMax": 45.0, "yMin": 181.2, "yMax": 182.4},
         },
         "gates": gates_precise,
         "outdoorZones": micro["outdoorZones"],
@@ -1256,7 +1256,7 @@ def write_svg_03_elevations(spec: dict[str, Any]) -> None:
         ("bldg_block_a", "#E2E8F0", "#7C2D12", "BLOCK A (27.2m)"),
         ("bldg_block_b", "#F1F5F9", "#334155", "BLOCK B (26.8m)"),
         ("bldg_library_g", "#DBEAFE", "#1D4ED8", "TOWER G (40.2m)"),
-        ("bldg_block_h_south", "#F8FAFC", "#475569", "BLOCK H (15.2m)"),
+        ("bldg_block_h_south", "#F8FAFC", "#475569", "ANNEX 3F (11.4m)"),
         ("bldg_thth_colonial_mid", "#FDE047", "#991B1B", "THTH COL (12.5m)"),
         ("bldg_block_i", "#FEF9C3", "#854D0E", "BLOCK I (11.6m)"),
     ]
@@ -1340,8 +1340,8 @@ def write_svg_04_north_zones(spec: dict[str, Any]) -> None:
     bao = spec["landmarksAndTrees"]["baobab_tree"]
     bx_b, by_b = bao["center_xy"]
     lines.append(f'<circle cx="{tx(bx_b):.1f}" cy="{ty(by_b):.1f}" r="{bao["canopy_radius_m"] * scale * 0.7:.1f}" fill="#15803D" fill-opacity="0.88" stroke="#052E16" stroke-width="1.8"/>')
-    lines.append(f'<line x1="{tx(bx_b):.1f}" y1="{ty(by_b):.1f}" x2="{tx(43.0):.1f}" y2="{ty(121.0):.1f}" stroke="#14532D" stroke-width="1.6"/>')
-    _svg_badge(lines, tx(39.0), ty(120.5), "BAOBAB (1993)", font_size=9.5, text_color="#14532D", border_color="#15803D")
+    lines.append(f'<line x1="{tx(bx_b):.1f}" y1="{ty(by_b):.1f}" x2="{tx(bx_b - 6.0):.1f}" y2="{ty(by_b + 2.0):.1f}" stroke="#14532D" stroke-width="1.6"/>')
+    _svg_badge(lines, tx(bx_b - 7.5), ty(by_b + 2.5), "BAOBAB (1993)", font_size=9.5, text_color="#14532D", border_color="#15803D")
 
     thth_t = spec["landmarksAndTrees"]["thth_heritage_tree"]
     lines.append(f'<circle cx="{tx(thth_t["center_xy"][0]):.1f}" cy="{ty(thth_t["center_xy"][1]):.1f}" r="{thth_t["canopy_radius_m"] * scale * 0.55:.1f}" fill="#16A34A" fill-opacity="0.82" stroke="#052E16" stroke-width="1.6"/>')

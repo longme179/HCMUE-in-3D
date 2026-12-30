@@ -76,8 +76,8 @@ EXTRA_INSPECTION_CAMERAS: list[dict[str, Any]] = [
     {
         "id": "Cam_09_LibraryG_Baobab_Gym",
         "type": "PERSP",
-        "location": [26.0, 105.0, 21.0],
-        "target": [66.0, 128.0, 12.0],
+        "location": [68.0, 118.0, 24.0],
+        "target": [32.4, 168.0, 18.5],
         "lens_mm": 24.0,
         "resolution": [1600, 1000],
         "render_file": "09_library_g_baobab_hall_d.png",
@@ -115,9 +115,9 @@ HERO_CYCLES_CAMERAS: list[dict[str, Any]] = [
     {
         "id": "Hero_03_LibraryG_Baobab_Cycles",
         "type": "PERSP",
-        "location": [24.0, 104.0, 12.5],
-        "target": [62.0, 128.0, 14.0],
-        "lens_mm": 24.0,
+        "location": [8.0, 198.0, 11.5],
+        "target": [31.0, 168.0, 16.5],
+        "lens_mm": 22.0,
         "resolution": [1280, 800],
         "render_file": "hero_03_library_g_baobab_cycles.png",
     },

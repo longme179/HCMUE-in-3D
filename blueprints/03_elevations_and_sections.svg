@@ -22,10 +22,10 @@
 <text x="88" y="195.0" text-anchor="end" font-family="DejaVu Sans Mono, monospace" font-size="10.5" fill="#475569">+35m</text>
 <line x1="95" y1="144.0" x2="1820" y2="144.0" stroke="#CBD5E1" stroke-width="0.8" stroke-dasharray="4,3"/>
 <text x="88" y="148.0" text-anchor="end" font-family="DejaVu Sans Mono, monospace" font-size="10.5" fill="#475569">+40m</text>
-<rect x="671.0" y="142.1" width="172.0" height="377.9" fill="#DBEAFE" fill-opacity="0.55" stroke="#1D4ED8" stroke-width="1.3" stroke-dasharray="5,3"/>
+<rect x="286.0" y="142.1" width="316.0" height="377.9" fill="#DBEAFE" fill-opacity="0.55" stroke="#1D4ED8" stroke-width="1.3" stroke-dasharray="5,3"/>
 <g>
-  <rect x="686.2" y="111.6" width="141.6" height="19.8" rx="3.5" fill="#FFFFFF" fill-opacity="0.93" stroke="#1D4ED8" stroke-width="0.9"/>
-  <text x="757.0" y="124.8" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="9.5" font-weight="bold" fill="#1D4ED8">LIBRARY G (+40.2m, BG)</text>
+  <rect x="373.2" y="111.6" width="141.6" height="19.8" rx="3.5" fill="#FFFFFF" fill-opacity="0.93" stroke="#1D4ED8" stroke-width="0.9"/>
+  <text x="444.0" y="124.8" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="9.5" font-weight="bold" fill="#1D4ED8">LIBRARY G (+40.2m, BG)</text>
 </g>
 <rect x="1137.0" y="148.7" width="596.0" height="371.3" fill="#BAE6FD" fill-opacity="0.65" stroke="#0369A1" stroke-width="1.5" stroke-dasharray="5,3"/>
 <g>
@@ -133,16 +133,16 @@
   <rect x="582.4" y="791.6" width="97.6" height="19.3" rx="3.5" fill="#FFFFFF" fill-opacity="0.93" stroke="#334155" stroke-width="0.9"/>
   <text x="631.1" y="804.5" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="9.2" font-weight="bold" fill="#334155">BLOCK B (26.8m)</text>
 </g>
-<rect x="797.9" y="706.2" width="172.0" height="353.8" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.8"/>
-<rect x="797.9" y="1023.9" width="172.0" height="36.1" fill="#CBD5E1" fill-opacity="0.65" stroke="#1D4ED8" stroke-width="1.2"/>
+<rect x="1070.5" y="706.2" width="117.0" height="353.8" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.8"/>
+<rect x="1070.5" y="1023.9" width="117.0" height="36.1" fill="#CBD5E1" fill-opacity="0.65" stroke="#1D4ED8" stroke-width="1.2"/>
 <g>
-  <rect x="835.1" y="673.7" width="97.6" height="19.3" rx="3.5" fill="#FFFFFF" fill-opacity="0.93" stroke="#1D4ED8" stroke-width="0.9"/>
-  <text x="883.9" y="686.6" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="9.2" font-weight="bold" fill="#1D4ED8">TOWER G (40.2m)</text>
+  <rect x="1080.2" y="673.7" width="97.6" height="19.3" rx="3.5" fill="#FFFFFF" fill-opacity="0.93" stroke="#1D4ED8" stroke-width="0.9"/>
+  <text x="1129.0" y="686.6" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="9.2" font-weight="bold" fill="#1D4ED8">TOWER G (40.2m)</text>
 </g>
-<rect x="1089.2" y="926.2" width="98.3" height="133.8" fill="#F8FAFC" stroke="#475569" stroke-width="1.8"/>
+<rect x="797.9" y="959.7" width="172.0" height="100.3" fill="#F8FAFC" stroke="#475569" stroke-width="1.8"/>
 <g>
-  <rect x="1089.5" y="893.7" width="97.6" height="19.3" rx="3.5" fill="#FFFFFF" fill-opacity="0.93" stroke="#475569" stroke-width="0.9"/>
-  <text x="1138.3" y="906.6" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="9.2" font-weight="bold" fill="#475569">BLOCK H (15.2m)</text>
+  <rect x="832.2" y="927.1" width="103.3" height="19.3" rx="3.5" fill="#FFFFFF" fill-opacity="0.93" stroke="#475569" stroke-width="0.9"/>
+  <text x="883.9" y="940.0" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="9.2" font-weight="bold" fill="#475569">ANNEX 3F (11.4m)</text>
 </g>
 <rect x="1523.3" y="950.0" width="73.7" height="110.0" fill="#FDE047" stroke="#991B1B" stroke-width="1.8"/>
 <g>

@@ -341,12 +341,13 @@ def _terrain(spec: dict[str, Any], ter: bpy.types.Collection, mats: dict[str, bp
     add_box("Library_Car_Plaza", ((lx0 + lx1) / 2, (ly0 + ly1) / 2), (lx1 - lx0, ly1 - ly0, PLAZA_TOP + 0.1), -0.10, ter, mats["mat_ground_sidewalk"])
     z_plaza_mark = PLAZA_TOP + 0.008
     plaza_lines: list[Box] = []
-    xs = 42.0
-    while xs <= 58.0:
-        plaza_lines.append(_rect_box(xs - 0.04, xs + 0.04, 151.8, 157.0, z_plaza_mark, LINE_H))
-        if xs + 2.6 <= 58.2:
-            wheel_stops.append(((xs + 1.3, 156.6, PLAZA_TOP + 0.055), (1.65, 0.16, 0.11), (0.0, 0.0, 0.0)))
-        xs += 2.6
+    # Car parking stalls along West face of Library G (X=9.5..14.8, Y=160..173) matching 7MIoOTSc2co
+    ys = 160.2
+    while ys <= 172.5:
+        plaza_lines.append(_rect_box(9.6, 14.8, ys - 0.04, ys + 0.04, z_plaza_mark, LINE_H))
+        if ys + 2.7 <= 173.0:
+            wheel_stops.append(((14.35, ys + 1.35, PLAZA_TOP + 0.055), (0.16, 1.65, 0.11), (0.0, 0.0, 0.0)))
+        ys += 2.7
     add_batched_boxes("Library_Plaza_Stall_Lines", plaza_lines, ter, mats["mat_court_line_white"])
     add_batched_boxes("Parking_Concrete_WheelStops", wheel_stops, ter, mats["mat_wall_cool_concrete"])
     add_batched_boxes("Storm_Drain_Frames", drain_frames, ter, mats["mat_wall_cool_concrete"])
@@ -475,8 +476,8 @@ def _vehicles(props: bpy.types.Collection, mats: dict[str, bpy.types.Material], 
     front_slots = [88.0 + 2.6 * k for k in (0, 1, 4, 7, 11, 15)]
     for i, sx in enumerate(front_slots):
         assets.place(sedan_keys[i % 3], f"Sedan_FrontYard_{i:02d}", (sx + 1.3, 7.5, LOT_TOP), 90.0 if i % 2 == 0 else -90.0, props)
-    for i, (x, y) in enumerate(((44.8, 154.4), (50.0, 154.4), (55.2, 154.4))):
-        assets.place(sedan_keys[(i + 1) % 3], f"Sedan_LibraryPlaza_{i:02d}", (x, y, PLAZA_TOP), 0.0, props)
+    for i, (x, y, yaw) in enumerate(((12.2, 161.6, 90.0), (12.2, 164.3, 90.0), (12.2, 167.0, 90.0), (12.2, 169.7, 90.0), (38.0, 180.4, 0.0))):
+        assets.place(sedan_keys[(i + 1) % 3], f"Sedan_LibraryPlaza_{i:02d}", (x, y, PLAZA_TOP), yaw, props)
 
     moto_mix = [
         "motorbike_scooter_white",
@@ -556,7 +557,7 @@ def _vehicles(props: bpy.types.Collection, mats: dict[str, bpy.types.Material], 
 
     assets.place_row(moto_mix, "Moto_WestLane", (15.2, 70.0), (15.2, 102.0), 20, ROAD_TOP, 90.0, props, yaw_jitter_deg=14.0, pos_jitter_m=0.14, seed=303)
 
-    assets.place_row(moto_mix + bike_mix, "Moto_BlockH_South", (19.0, 146.5), (37.0, 146.5), 11, LOT_TOP, 0.0, props, yaw_jitter_deg=15.0, pos_jitter_m=0.15, seed=304)
+    assets.place_row(moto_mix + bike_mix, "Moto_LibraryG_South", (40.5, 148.5), (52.5, 148.5), 8, LOT_TOP, 0.0, props, yaw_jitter_deg=15.0, pos_jitter_m=0.15, seed=304)
 
 
 def _furniture(spec: dict[str, Any], props: bpy.types.Collection, mats: dict[str, bpy.types.Material], assets: AssetLibrary) -> None:
@@ -588,8 +589,8 @@ def _furniture(spec: dict[str, Any], props: bpy.types.Collection, mats: dict[str
         (72.0, 42.8, 0.02, 0.0),
         (16.4, 54.0, 0.02, 90.0),
         (16.4, 62.5, 0.02, 90.0),
-        (46.2, 128.6, 0.02, 0.0),
-        (54.8, 128.6, 0.02, 0.0),
+        (15.2, 181.2, 0.02, 0.0),
+        (43.5, 180.8, 0.02, 0.0),
     ]
     for i, (bx, by, bz, yaw) in enumerate(bench_spots):
         assets.place("vnpt_stone_bench", f"VNPT_StoneBench_{i:02d}", (bx, by, bz), yaw, props)
@@ -599,8 +600,8 @@ def _furniture(spec: dict[str, Any], props: bpy.types.Collection, mats: dict[str
         (5.4, 43.8, 0.02, 90.0),
         (18.2, 4.0, 0.02, 0.0),
         (69.2, 4.0, 0.02, 0.0),
-        (44.2, 121.6, 0.02, 0.0),
-        (56.8, 121.6, 0.02, 0.0),
+        (16.8, 179.8, 0.02, 0.0),
+        (46.2, 179.6, 0.02, 0.0),
     ]
     for i, (tx, ty, tz, yaw) in enumerate(bin_spots):
         assets.place("trash_bin_dual", f"TrashBinDual_{i:02d}", (tx, ty, tz), yaw, props)
@@ -675,35 +676,38 @@ def _west_canopy_and_pergola(props: bpy.types.Collection, mats: dict[str, bpy.ty
     wood = mats["mat_wood_pergola_redbrown"]
     vines = mats["mat_vine_foliage"]
 
-    y0, y1 = 48.0, 104.0
-    x_west, x_east = 0.55, 4.55
-    xc = (x_west + x_east) * 0.5
-    half_span = (x_east - x_west) * 0.5
+    # Two clean segments along West boundary (clean intersection gap at Road_EastWest_Y108 Y=104..115!)
+    canopy_segments = [
+        (48.0, 103.5, 0.55, 4.55),
+        (115.5, 174.0, -0.80, 2.60),
+    ]
     z_eave = 2.85
-    arch_rise = 0.72
+    arch_rise = 0.68
     posts: list[Box] = []
     beams: list[Box] = []
-    y = y0
-    while y <= y1 + 0.05:
+    arch_panels: list[Box] = []
+    for y0, y1, x_west, x_east in canopy_segments:
+        xc = (x_west + x_east) * 0.5
+        half_span = (x_east - x_west) * 0.5
+        y = y0
+        while y <= y1 + 0.05:
+            for xp in (x_west, x_east):
+                posts.append(((xp, y, z_eave * 0.5), (0.10, 0.10, z_eave), (0.0, 0.0, 0.0)))
+            beams.append(((xc, y, z_eave), (x_east - x_west, 0.07, 0.07), (0.0, 0.0, 0.0)))
+            y += 4.0
         for xp in (x_west, x_east):
-            posts.append(((xp, y, z_eave * 0.5), (0.10, 0.10, z_eave), (0.0, 0.0, 0.0)))
-        beams.append(((xc, y, z_eave), (x_east - x_west, 0.07, 0.07), (0.0, 0.0, 0.0)))
-        y += 4.0
-    for xp in (x_west, x_east):
-        beams.append(((xp, (y0 + y1) * 0.5, z_eave), (0.08, y1 - y0, 0.09), (0.0, 0.0, 0.0)))
+            beams.append(((xp, (y0 + y1) * 0.5, z_eave), (0.08, y1 - y0, 0.09), (0.0, 0.0, 0.0)))
+        n_seg = 6
+        for i in range(n_seg):
+            a0 = math.pi * i / n_seg
+            a1 = math.pi * (i + 1) / n_seg
+            px0, pz0 = xc - half_span * math.cos(a0), z_eave + arch_rise * math.sin(a0)
+            px1, pz1 = xc - half_span * math.cos(a1), z_eave + arch_rise * math.sin(a1)
+            seg_w = math.hypot(px1 - px0, pz1 - pz0) + 0.03
+            tilt_y = -math.degrees(math.atan2(pz1 - pz0, px1 - px0))
+            arch_panels.append((((px0 + px1) * 0.5, (y0 + y1) * 0.5, (pz0 + pz1) * 0.5), (seg_w, y1 - y0, 0.05), (0.0, tilt_y, 0.0)))
     add_batched_boxes("West_BikeCanopy_Steel_Posts", posts, props, metal)
     add_batched_boxes("West_BikeCanopy_Steel_Frame", beams, props, metal)
-
-    arch_panels: list[Box] = []
-    n_seg = 6
-    for i in range(n_seg):
-        a0 = math.pi * i / n_seg
-        a1 = math.pi * (i + 1) / n_seg
-        px0, pz0 = xc - half_span * math.cos(a0), z_eave + arch_rise * math.sin(a0)
-        px1, pz1 = xc - half_span * math.cos(a1), z_eave + arch_rise * math.sin(a1)
-        seg_w = math.hypot(px1 - px0, pz1 - pz0) + 0.03
-        tilt_y = -math.degrees(math.atan2(pz1 - pz0, px1 - px0))
-        arch_panels.append((((px0 + px1) * 0.5, (y0 + y1) * 0.5, (pz0 + pz1) * 0.5), (seg_w, y1 - y0, 0.05), (0.0, tilt_y, 0.0)))
     add_batched_boxes("West_BikeCanopy_Polycarbonate_Arch", arch_panels, props, poly_cyan)
 
     py0, py1 = 51.5, 66.5

@@ -156,13 +156,13 @@ def _vertical_arch(name, e, t, n, z_spring, r_out, r_in, thick, col, mat, segs=1
     link_mesh_obj(name, bm, col, [mat])
 
 
-def _fire_escape(col, iron, grate):
-    cx, cy, w = 55.45, 169.5, 2.0
+def _fire_escape(col, iron, grate, cx=44.6, cy=186.2, top=18.6, floors=5):
+    w = 2.0
     ymin, ymax = cy - 2.6, cy + 2.6
-    storey, land, top = 3.8, 1.2, 15.2
-    steps = 20
+    storey, land = top / floors, 1.2
+    steps = 18
     b = _Batch()
-    for lvl in range(0, 5):
+    for lvl in range(0, floors + 1):
         z = lvl * storey
         for ya, yb in ((ymin, ymin + land), (ymax - land, ymax)):
             b.add(grate, ((cx, (ya + yb) * 0.5, z + (0.04 if lvl == 0 else -0.04)), (w, yb - ya, 0.08), (0.0, 0.0, 0.0)))
@@ -175,14 +175,14 @@ def _fire_escape(col, iron, grate):
         rail_z = z + 0.95
         for ya, yb in ((ymin, ymin + land), (ymax - land, ymax)):
             ym = (ya + yb) * 0.5
-            b.add(iron, ((cx + w * 0.5, ym, rail_z), (0.06, yb - ya, 0.06), (0.0, 0.0, 0.0)))
-            b.add(iron, ((cx + w * 0.5, ym, z + 0.5), (0.04, yb - ya, 0.04), (0.0, 0.0, 0.0)))
+            b.add(iron, ((cx - w * 0.5, ym, rail_z), (0.06, yb - ya, 0.06), (0.0, 0.0, 0.0)))
+            b.add(iron, ((cx - w * 0.5, ym, z + 0.5), (0.04, yb - ya, 0.04), (0.0, 0.0, 0.0)))
         for ye in (ymin, ymax):
             b.add(iron, ((cx, ye, rail_z), (w, 0.06, 0.06), (0.0, 0.0, 0.0)))
             b.add(iron, ((cx, ye, z + 0.5), (w, 0.04, 0.04), (0.0, 0.0, 0.0)))
         for yy in (ymin + 0.05, ymin + land, ymax - land, ymax - 0.05):
-            b.add(iron, ((cx + w * 0.5, yy, z + 0.5), (0.06, 0.06, 1.0), (0.0, 0.0, 0.0)))
-    for k in range(4):
+            b.add(iron, ((cx - w * 0.5, yy, z + 0.5), (0.06, 0.06, 1.0), (0.0, 0.0, 0.0)))
+    for k in range(floors):
         z0 = k * storey
         up_north = k % 2 == 0
         ya = ymin + land if up_north else ymax - land
@@ -208,20 +208,18 @@ def _fire_escape(col, iron, grate):
     for sx in (-1.0, 1.0):
         for ye in (ymin + 0.1, ymax - 0.1):
             b.add(iron, ((cx + sx * (w * 0.5 - 0.06), ye, (top + 1.0) * 0.5), (0.14, 0.14, top + 1.0), (0.0, 0.0, 0.0)))
-    for k in range(4):
+    for k in range(floors):
         z0 = k * storey
         z_bot = 0.12 if k == 0 else z0
         dz = (z0 + storey) - z_bot
         ang = math.degrees(math.atan2(dz, ymax - ymin - 0.2))
         dlen = math.hypot(ymax - ymin - 0.2, dz)
-        b.add(iron, ((cx + w * 0.5 - 0.06, cy, z_bot + dz * 0.5), (0.06, dlen - 0.08, 0.06), (ang, 0.0, 0.0)))
-        b.add(iron, ((cx + w * 0.5 - 0.06, cy, z_bot + dz * 0.5), (0.06, dlen - 0.08, 0.06), (-ang, 0.0, 0.0)))
+        b.add(iron, ((cx - w * 0.5 + 0.06, cy, z_bot + dz * 0.5), (0.06, dlen - 0.08, 0.06), (ang, 0.0, 0.0)))
+        b.add(iron, ((cx - w * 0.5 + 0.06, cy, z_bot + dz * 0.5), (0.06, dlen - 0.08, 0.06), (-ang, 0.0, 0.0)))
         for sx in (-1.0, 1.0):
             b.add(iron, ((cx + sx * (w * 0.5 - 0.06), cy, z0 + 0.1), (0.1, ymax - ymin, 0.1), (0.0, 0.0, 0.0)))
     b.add(iron, ((cx, cy, top + 0.05), (w + 0.1, ymax - ymin, 0.10), (0.0, 0.0, 0.0)))
-    for ya, yb in ((ymin, ymin + land), (ymax - land, ymax)):
-        b.add(iron, ((cx - w * 0.5 - 0.1, (ya + yb) * 0.5, 0.5 * (top)), (0.06, 0.06, 0.06), (0.0, 0.0, 0.0)))
-    b.flush("BlockH_FireEscape", col)
+    b.flush("BlockK_FireEscape", col)
 
 
 def _hoop(name, x, y_pole, direction, col, pole_mat, board_mat, rim_mat, net_mat, glass_mat=None, pad_mat=None):
@@ -397,24 +395,45 @@ def _block_h(spec_b, col, P, assets):
 
 
 def _west_wing(spec_b, col, P, assets=None):
+    """True Block H / IT Center (4F, H=14.8m) on West edge of San M, facing down the West Road
+    with yellow 'H' sign + blue 'TRUNG TÂM TIN HỌC / PHÒNG MÁY TÍNH' entrance awning at Y=184.7."""
     poly = spec_b["polygonXY_m"]
     h = float(spec_b["height_m"])
-    fh = h / 3.0
-    add_extruded_polygon("NorthWestWing_Mass", poly, 0.0, h, col, P["grey"], P["roof"])
+    fh = h / 4.0
+    zs_up = [fh, fh * 2, fh * 3]
+    zs_all = [0.0, fh, fh * 2, fh * 3]
+    add_extruded_polygon("BlockH_WestWing_Mass", poly, 0.0, h, col, P["white"], P["roof"])
     east = _Edge((5.37, 184.72), (5.97, 233.75))
     west = _Edge((-3.17, 233.9), (-3.78, 184.87))
-    _corridor("NorthWestWing_E", east.sub(1.0, east.length - 1.0), [fh, fh * 2], fh, 1.7, col, P["concrete"], P["iron"], P["white"], 3.4, lamp_mat=P["lamp"])
-    _wing_facade("NorthWestWing_E_Win", east, [0.0, fh, fh * 2], fh, col, P["frame"], P["glass"], 3.2, 1.7, 1.5, sill_mat=P["concrete"])
-    _wing_facade("NorthWestWing_W_Win", west, [0.0, fh, fh * 2], fh, col, P["frame"], P["glass"], 3.6, 1.5, 1.3, sill_mat=P["concrete"])
-    _floor_bands("NorthWestWing_E", east, [0.0], col, P["concrete"])
-    _downspouts("NorthWestWing_E", east, (1.2, 16.5, 32.5, east.length - 1.2), 0.0, h, col, P["pipe"], P["iron"])
-    _parapet("NorthWestWing", poly, h, col, P["grey"], cap_mat=P["concrete"])
-    add_box("NorthWestWing_Roof", (1.3, 209.3), (8.2, 47.0, 0.14), h, col, P["roof"], rot_xyz_deg=(0.0, 0.0, -1.2))
+    south = _Edge((-3.78, 184.87), (5.37, 184.72))
+    _corridor("BlockH_WestWing_E", east.sub(1.0, east.length - 1.0), zs_up, fh, 1.7, col, P["concrete"], P["iron"], P["white"], 3.4, lamp_mat=P["lamp"])
+    _wing_facade("BlockH_WestWing_E_Win", east, zs_all, fh, col, P["frame"], P["glass"], 3.2, 1.7, 1.5, sill_mat=P["concrete"])
+    _wing_facade("BlockH_WestWing_W_Win", west, zs_all, fh, col, P["frame"], P["glass"], 3.6, 1.5, 1.3, sill_mat=P["concrete"])
+    _wing_facade("BlockH_WestWing_S_Win", south.sub(1.0, south.length - 1.0), zs_up, fh, col, P["frame"], P["glass"], 3.0, 1.5, 1.4, sill_mat=P["concrete"])
+    _floor_bands("BlockH_WestWing_E", east, [0.0], col, P["concrete"])
+    _downspouts("BlockH_WestWing_E", east, (1.2, 16.5, 32.5, east.length - 1.2), 0.0, h, col, P["pipe"], P["iron"])
+    _parapet("BlockH_WestWing", poly, h, col, P["white"], cap_mat=P["concrete"])
+    add_box("BlockH_WestWing_Roof", (1.3, 209.3), (8.2, 47.0, 0.14), h, col, P["roof"], rot_xyz_deg=(0.0, 0.0, -1.2))
     for yy in (186.2, 232.2):
-        add_box(f"NorthWestWing_Stairwell_{int(yy)}", (6.8, yy), (1.6, 3.0, h + 1.0), 0.0, col, P["white"], P["roof"])
+        add_box(f"BlockH_WestWing_Stairwell_{int(yy)}", (6.8, yy), (1.6, 3.0, h + 1.0), 0.0, col, P["white"], P["roof"])
+
+    # Signature South end entrance facing straight down West Road: blue IT Center awning + yellow 'H' sign!
+    bs = _Batch()
+    bs.perp(P["blue"], south, south.length * 0.5, 1.15, 3.35, 2.2, south.length - 0.8, 0.14, ry=-10.0)
+    for tt in (0.8, south.length - 0.8):
+        bs.post(P["iron"], south, tt, 2.15, 0.0, 3.1, 0.12)
+    bs.along(P["blue"], south, 0.8, south.length - 0.8, 2.18, 2.98, 0.14, 0.34)
+    bs.flush("BlockH_South_ITAwnings", col)
+    hs_x, hs_y = south.pt(south.length * 0.5, 0.28)
+    add_uv_quad("BlockH_South_SignH_UV", (hs_x, hs_y, 6.2), 2.4, 2.4, south.yaw, col, P["sign_h"])
+
     if assets is not None:
-        assets.place("rooftop_water_tank", "NorthWestWing_RoofTank_01", (1.2, 204.0, h + 0.14), -1.2, col)
-        assets.place("rooftop_water_tank", "NorthWestWing_RoofTank_02", (1.2, 208.0, h + 0.14), -1.2, col)
+        assets.place("rooftop_water_tank", "BlockH_RoofTank_01", (1.2, 204.0, h + 0.14), -1.2, col)
+        assets.place("rooftop_water_tank", "BlockH_RoofTank_02", (1.2, 208.0, h + 0.14), -1.2, col)
+        assets.place("solar_water_heater", "BlockH_SolarHeater_01", (1.2, 214.0, h + 0.14), -1.2, col)
+        for ti, tt in enumerate((8.0, 18.0, 30.0, 40.0)):
+            ax, ay = east.pt(tt, 0.20)
+            assets.place("ac_outdoor_unit", f"BlockH_E_AC_{ti:02d}", (ax, ay, fh * 2 + 2.2), east.yaw, col)
 
 
 def _block_k(spec_b, col, P, assets):
@@ -565,9 +584,11 @@ def build(spec, buildings, cols, mats, assets=None):
         "lamp": _pick(mats, "mat_lamp_globe", "mat_pillar_white"),
         "pipe": _pick(mats, "mat_wall_light_grey", "mat_wall_cool_concrete"),
     }
-    _block_h(buildings["bldg_block_h_south"], col, P, assets)
+    # Note: way#1085632339 is now built as true 11F Library G in zone4, and way#1085632347 as 3F Annex in zone4.
+    # Zone 5 builds true Block H (West Wing, 4F), Block K (East Wing, 5F + black exterior fire escape), Blue Shed & Court M!
     _west_wing(buildings["bldg_north_westwing"], col, P, assets)
     _block_k(buildings["bldg_north_eastwing_k"], col, P, assets)
+    _fire_escape(col, P["iron"], P["grate"], cx=44.6, cy=186.2, top=18.6, floors=5)
     _blue_shed(col, P, assets)
     _hoop("CourtM_Hoop_South", 25.5, 183.3, 1.0, col, P["iron"], P["boardwhite"], P["red"], P["net"], P["glass_clear"], P["blue"])
     _hoop("CourtM_Hoop_North", 25.5, 230.7, -1.0, col, P["iron"], P["boardwhite"], P["red"], P["net"], P["glass_clear"], P["blue"])

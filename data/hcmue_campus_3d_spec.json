@@ -197,10 +197,10 @@
       "yMax": 45.0
     },
     "blockHNorthGrassStrip": {
-      "xMin": 10.0,
-      "xMax": 54.0,
-      "yMin": 177.8,
-      "yMax": 180.8
+      "xMin": 14.0,
+      "xMax": 45.0,
+      "yMin": 181.2,
+      "yMax": 182.4
     }
   },
   "gates": [
@@ -274,11 +274,11 @@
     },
     {
       "id": "library_car_plaza",
-      "name": "Sân đậu ô tô Nhà G & Cây Bao Báp",
-      "x": 26,
-      "y": 141,
-      "w": 32,
-      "h": 20,
+      "name": "Sân đậu ô tô Nhà G (Tây & Bắc) & Cây Bao Báp",
+      "x": 6,
+      "y": 156,
+      "w": 44,
+      "h": 27,
       "type": "courtyard"
     },
     {
@@ -1570,72 +1570,57 @@
     },
     {
       "id": "bldg_library_g",
-      "osmWayId": 1085632347,
+      "osmWayId": 1085632339,
       "code": "NHÀ G — THƯ VIỆN (11T)",
-      "name": "Tòa nhà G: Thư viện & Nhà làm việc Giáo sư (11 tầng: Trệt + Lầu 1–10)",
+      "name": "Tòa nhà G: Thư viện & Nhà làm việc Giáo sư (11 tầng: Trệt + Lầu 1–10 — vị trí thật phía Nam Sân M, sát Hồ bơi Lam Sơn)",
       "zone": "zone_4_mid_library_g",
       "owner": "HCMUE",
       "category": "library",
       "floors": 11,
-      "floorLabel": "11 tầng (Trệt + Lầu 1–10)",
-      "areaM2": 345.1,
+      "floorLabel": "11 tầng (Trệt + Lầu 1–10, 618m² Nagecco)",
+      "areaM2": 589.0,
       "bboxBlenderM": {
-        "xMin": 55.1,
-        "xMax": 72.3,
-        "yMin": 111.6,
-        "yMax": 141.0,
+        "xMin": 16.6,
+        "xMax": 48.2,
+        "yMin": 158.2,
+        "yMax": 178.2,
         "zMin": 0.0,
         "zMax": 40.2,
-        "widthM": 17.2,
-        "depthM": 29.4,
+        "widthM": 31.6,
+        "depthM": 20.0,
         "heightM": 40.2,
-        "cx": 63.7,
-        "cy": 126.3
+        "cx": 32.4,
+        "cy": 168.2
       },
       "polygonXY_m": [
         [
-          69.78,
-          140.59
+          17.2,
+          178.2
         ],
         [
-          69.1,
-          120.17
+          48.2,
+          177.2
         ],
         [
-          72.34,
-          120.05
+          47.6,
+          158.2
         ],
         [
-          72.05,
-          111.56
+          16.6,
+          159.2
         ],
         [
-          55.11,
-          112.22
-        ],
-        [
-          55.41,
-          120.85
-        ],
-        [
-          59.29,
-          120.7
-        ],
-        [
-          59.97,
-          140.97
-        ],
-        [
-          69.78,
-          140.59
+          17.2,
+          178.2
         ]
       ],
       "verifiedBy": [
+        "GoogleMaps Satellite 2026 (10.762172, 106.6813358)",
+        "Nagecco Architect Spec (618m2 / 12F)",
         "K51 Handbook",
         "7MIoOTSc2co (07/2026)",
         "I8OjBK4cL14 (06/2026)",
-        "baCaKfIenMY (2025)",
-        "2FzfF2Bevj4 (03/2026)"
+        "tvWKl2nhc9E Drone"
       ],
       "palette": {
         "wall": "#FFFFFF",
@@ -1653,20 +1638,20 @@
         "restrooms": "Có hành lang WC + cây nước uống bên phải sảnh Lầu 1 & mỗi tầng"
       },
       "floorPlan": {
-        "Trệt (Sảnh chính)": "Ram dốc lối vào mặt Tây + cửa phụ 4 bậc mặt Nam; ngay cạnh ram Tây là CÂY BAO BÁP (Angola 1993); bên trong: Trạm trả sách 24/7 tự động sát cửa kính, quầy bảo vệ giữa kẹp 2 cổng xoay (turnstiles), bàn chờ tự học, cửa kính hậu nhìn ra hàng rào tôn xanh giáp ĐH KHTN & lõi 2 thang máy",
+        "Trệt (Sảnh chính)": "Mặt Bắc nhìn ra Sân M có ram dốc inox + cửa kính lớn họa tiết sách trắng + Cây Bao Báp (Angola 1993) ở góc Tây Bắc sát đường Tây; bên trong: Trạm trả sách 24/7 tự động sát cửa kính, quầy bảo vệ giữa kẹp 2 cổng xoay (turnstiles), bàn chờ tự học, 2 thang máy hậu",
         "Lầu 1 (Hướng dẫn & Tủ đồ)": "Biển 'THƯ VIỆN' trên cửa trượt tự động, bảng danh bạ 11 tầng bên phải; 2 tấm cổng từ kính xanh dương; góc trái: khu check-in '2026 LIBRARY — I ❤️ HCMUE Library' & nón lá; bên phải: bàn trưng bày sách mới → Quầy hướng dẫn chữ L quét thẻ SV → Phòng gửi đồ vách kính chứa 150+ tủ sắt xám khóa móc xanh (BẮT BUỘC gửi balo/túi) + cây nước uống",
         "Lầu 2": "Sách Tiếng Việt (chỉ đọc tại chỗ — tối đa 2 cuốn/lượt), kệ sắt kem, dãy máy tính tra cứu OPAC (4–6+ máy), bàn đọc gỗ tối 4 chỗ & quầy bar sát cửa sổ",
         "Lầu 3": "Sách Tiếng Việt (đọc & mượn về) + MÁY MƯỢN TRẢ TỰ ĐỘNG 'SELF CHECK' (kiosk trắng–xanh dùng RFID)",
         "Lầu 4": "Sách Ngoại văn, Luận văn, Luận án (bìa cứng đỏ/xanh/đen, chỉ đọc tại chỗ), bàn sách mới khăn đỏ đô & kệ tạp chí gỗ nghiêng",
-        "Lầu 5": "Bảng ghi 'Không gian văn hóa các nước' NHƯNG thực tế 06/2026 là khu tự học mở rất đẹp (bàn gỗ bán nguyệt lớn, ghế xanh, ổ cắm sàn — dự kiến mới dựng góc văn hóa các nước sau)",
-        "Lầu 6": "Khu vực học nhóm: ~7–8 phòng vách kính khung nhôm đen dọc 2 bên hành lang (thấy rõ phòng 6.5, 6.6, 6.7), mỗi phòng 1 bàn họp dài 8–10 ghế (quy tắc: ≥5 người & đặt lịch online)",
+        "Lầu 5": "Bảng ghi 'Không gian văn hóa các nước' NHƯNG thực tế 06/2026 là khu tự học mở rất đẹp (bàn gỗ bán nguyệt lớn, ghế xanh, ổ cắm sàn)",
+        "Lầu 6": "Khu vực học nhóm: ~7–8 phòng vách kính khung nhôm đen dọc 2 bên hành lang (6.5, 6.6, 6.7), mỗi phòng 1 bàn họp dài 8–10 ghế (quy tắc: ≥5 người & đặt lịch online)",
         "Lầu 7": "Văn phòng Thư viện (Khu vực dành riêng cho nhân viên) — Phòng Giám đốc, họp, nghiệp vụ/CNTT",
         "Lầu 8": "Hội trường lớn (tổ chức lễ, hội thảo)",
         "Lầu 9–10": "Không gian làm việc Giáo sư"
       },
       "microDetails": [
-        "Mặt đứng cực đặc trưng: khung trắng, mảng lam chắn nắng ngang màu ĐEN, hoa gió hình tròn/vuông trắng ở góc Tây Bắc, hoa gió màu CAM ĐẤT ở lõi thang giữa",
-        "Cây Bao Báp (Adansonia digitata L., thầy Nguyễn Quý Tuấn mang hạt từ Angola về trồng năm 1993 — 1 trong 4 cây ở TP.HCM; truyền thuyết ôm/sờ cây sẽ có người yêu!)"
+        "Mặt đứng cực đặc trưng 2 mặt Nam & Bắc (rộng 31m): 2 cánh trụ trắng với khe cửa sổ hẹp sole, lõi kính lam ngang đen tuyền, ô vuông gạch bông gió màu CAM ĐẤT khung trắng nổi bật chính giữa L3–L5, loggia ngang khung trắng ở L8–L9, mái pergola trắng trên sân thượng",
+        "Cây Bao Báp (Adansonia digitata L., thầy Nguyễn Quý Tuấn mang hạt từ Angola về trồng năm 1993) nằm ngay góc Tây Bắc sân Nhà G sát mái che xanh đường Tây"
       ],
       "collection": "04_Zone4_LibraryG_HallD",
       "height_m": 40.2,
@@ -1691,17 +1676,18 @@
       "open_ground_pilotis": true,
       "confidence": "verified",
       "architectural_notes": [
-        "11-story Library & Professors Tower (Ground + Floors 1-10, 40.2m tall). Iconic white frame with charcoal horizontal louvers, white circular/square breeze blocks on NW corner, and terracotta-orange breeze blocks on central stair core.",
-        "Ground floor has deep overhanging covered colonnade on dark charcoal outer columns enclosing full-height dark-framed glass curtain walls, West wheelchair entry ramp beside the 1993 Baobab Tree, and South 4-step entrance."
+        "11-story Library & Professors Tower (Nagecco 618 m2 site footprint, X=16.6..48.2m, Y=158.2..178.2m, H=40.2m), directly south of San M basketball court and east of Ho Boi Lam Son.",
+        "Iconic symmetrical 31m South & North tripartite facades: crisp white side piers with narrow staggered vertical window slits, central dark-teal/charcoal louvered glass curtain wall, centered L3-L5 terracotta-orange breeze-block square cutout in thick white frame, L8-L9 horizontal recessed loggia, and rooftop white crown pergola.",
+        "Ground floor has double-height glass curtain lobby with white book line-art decals, stainless-steel North entry ramp facing San M & Baobab Tree (11.6, 179.4), turnstiles, and 24/7 Book Return Station."
       ],
-      "west_ramp": {
+      "north_ramp": {
         "center_xy": [
-          54.2,
-          118.0
+          25.0,
+          179.2
         ],
         "size_xyz": [
-          2.4,
-          6.0,
+          8.5,
+          1.8,
           0.45
         ]
       }
@@ -1863,111 +1849,107 @@
     },
     {
       "id": "bldg_block_h_south",
-      "osmWayId": 1085632339,
-      "code": "TÒA H (4T — TT Tin học)",
-      "name": "Tòa H — Trung tâm Tin học (Phòng máy), Tổ GD Nữ công (H.103–105) & Mặt Nam Sân M",
-      "zone": "zone_5_north_sports_hk",
+      "osmWayId": 1085632347,
+      "code": "KHỐI PHỤ TRỢ / TT TIN HỌC (3T)",
+      "name": "Khối nhà 3 tầng phía Tây Giảng đường D (giáp trục đường nội bộ Y=108m & ĐH KHTN)",
+      "zone": "zone_4_mid_library_d",
       "owner": "HCMUE",
-      "category": "academic_north",
-      "floors": 4,
-      "floorLabel": "4 tầng (Trệt + Lầu 1–3)",
-      "areaM2": 651.4,
+      "category": "academic_main",
+      "floors": 3,
+      "floorLabel": "3 tầng (mái bằng trắng, cao 11.4m)",
+      "areaM2": 345.1,
       "bboxBlenderM": {
-        "xMin": 12.1,
-        "xMax": 54.6,
-        "yMin": 161.4,
-        "yMax": 178.1,
+        "xMin": 55.1,
+        "xMax": 72.3,
+        "yMin": 111.6,
+        "yMax": 141.0,
         "zMin": 0.0,
-        "zMax": 15.2,
-        "widthM": 42.5,
-        "depthM": 16.8,
-        "heightM": 15.2,
-        "cx": 33.3,
-        "cy": 169.8
+        "zMax": 11.4,
+        "widthM": 17.2,
+        "depthM": 29.4,
+        "heightM": 11.4,
+        "cx": 63.7,
+        "cy": 126.3
       },
       "polygonXY_m": [
         [
-          12.49,
-          178.13
+          69.78,
+          140.59
         ],
         [
-          54.61,
-          176.83
+          69.1,
+          120.17
         ],
         [
-          54.21,
-          161.38
+          72.34,
+          120.05
         ],
         [
-          12.08,
-          162.68
+          72.05,
+          111.56
         ],
         [
-          12.49,
-          178.13
+          55.11,
+          112.22
+        ],
+        [
+          55.41,
+          120.85
+        ],
+        [
+          59.29,
+          120.7
+        ],
+        [
+          59.97,
+          140.97
+        ],
+        [
+          69.78,
+          140.59
         ]
       ],
       "verifiedBy": [
-        "K51 Handbook",
-        "7MIoOTSc2co (07/2026)",
-        "baCaKfIenMY (2025)",
-        "2FzfF2Bevj4 (03/2026)"
+        "GoogleMaps Satellite 2026",
+        "tvWKl2nhc9E Drone"
       ],
       "palette": {
-        "wall": "#F8FAFC",
-        "accent": "#CA8A04",
-        "awning": "#0284C7",
-        "fireEscape": "#1E293B"
+        "wall": "#F1F5F9",
+        "accent": "#64748B",
+        "roof": "#CBD5E1"
       },
       "circulation": {
         "elevators": 0,
-        "stairs": 2,
-        "stairNote": "Cầu thang nội bộ + cầu thang thoát hiểm bằng SẮT ĐEN lộ thiên rất dễ nhận diện ở góc Đông",
+        "stairs": 1,
         "corridorType": "single_loaded_open"
       },
-      "floorPlan": {
-        "Trệt": "Mặt Tây chắn cuối trục đường mái tôn xanh có chữ 'H' vàng lớn & biển 'TRUNG TÂM TIN HỌC ĐHSP TP.HCM — PHÒNG HỌC / PHÒNG MÁY TÍNH' (PHÒNG MÁY TÍNH 04); mặt Nam có vòm viền vàng, chòi bảo vệ xanh dương nhìn ra bãi đậu ô tô Nhà G",
-        "Lầu 1": "Tổ Giáo dục Nữ công (P.103, P.104, P.105 — dạy nấu tiệc, làm bánh Âu, hoa giấy nhún, trang điểm, cắt may!) + các phòng máy tính",
-        "Lầu 2–3": "Phòng học, phòng máy thực hành & ban công mở nhìn thẳng sang Sân M sơn xanh dương ở phía Bắc!"
-      },
+      "floorPlan": {},
       "microDetails": [
-        "Dải cỏ xanh + đá bước dạo rộng ~3m ngăn cách mặt Bắc Tòa H với Sân M (sân bóng rổ sơn xanh dương)",
-        "Cầu thang thoát hiểm sắt đen ngoài trời góc Đông là landmark định vị cực rõ"
+        "Khối thấp tầng (3 tầng, 11.4m) ngay phía Tây Giảng đường D dọc đường ngang Y=108m — trước đây từng bị gán nhầm làm Tháp Thư viện G 11 tầng!"
       ],
-      "collection": "05_Zone5_North_BlockH_CourtM",
-      "height_m": 15.2,
+      "collection": "04_Zone4_LibraryG_HallD",
+      "height_m": 11.4,
       "ground_floor_h_m": 3.8,
       "roof_type": "flat_parapet",
-      "wall_material": "mat_wall_block_b_white",
-      "ground_material": "mat_wall_block_b_white",
+      "wall_material": "mat_wall_light_grey",
+      "ground_material": "mat_wall_light_grey",
       "roof_material": "mat_roof_concrete_grey",
       "open_ground_pilotis": false,
       "confidence": "verified",
       "architectural_notes": [
-        "4-story white academic block (IT Center computer labs & Home Economics H.103-105). Features large yellow 'H' sign + blue awning at West end and exposed black steel exterior fire-escape staircase at East corner."
-      ],
-      "exterior_fire_escape": {
-        "center_xy": [
-          55.3,
-          169.5
-        ],
-        "size_xyz": [
-          2.0,
-          5.2,
-          14.5
-        ]
-      }
+        "3-story low-rise white/light-grey academic annex (way#1085632347, X=55.1..72.4m, Y=111.6..141.1m, H=11.4m) immediately West of Hall D along the Y=108m internal road."
+      ]
     },
     {
       "id": "bldg_north_westwing",
       "osmWayId": 1085632343,
-      "code": "CÁNH TÂY SÂN M (H/K)",
-      "name": "Dãy cánh Tây ôm Sân M (giáp tường Hồ bơi & Nhà thi đấu Lam Sơn)",
+      "code": "TÒA H — CÁNH TÂY SÂN M (4T)",
+      "name": "Tòa H — Trung tâm Tin học (Phòng máy tính 04), Tổ GD Nữ công & Cánh Tây Sân M (giáp Hồ bơi Lam Sơn)",
       "zone": "zone_5_north_sports_hk",
       "owner": "HCMUE",
       "category": "academic_north",
-      "floors": 3,
-      "floorLabel": "2–3 tầng (tường trắng)",
+      "floors": 4,
+      "floorLabel": "4 tầng (tường trắng, biển H vàng & mái che xanh TT Tin học ở đầu Nam)",
       "areaM2": 448.5,
       "bboxBlenderM": {
         "xMin": -3.8,
@@ -1975,10 +1957,10 @@
         "yMin": 184.7,
         "yMax": 233.9,
         "zMin": 0.0,
-        "zMax": 11.2,
+        "zMax": 14.8,
         "widthM": 9.8,
         "depthM": 49.2,
-        "heightM": 11.2,
+        "heightM": 14.8,
         "cx": 1.1,
         "cy": 209.3
       },
@@ -2005,36 +1987,38 @@
         ]
       ],
       "verifiedBy": [
-        "OSM",
-        "tCbj6-Al1hM (2022)",
+        "GoogleMaps Satellite 2026",
+        "7MIoOTSc2co (07/2026)",
+        "baCaKfIenMY (2025)",
         "2FzfF2Bevj4 (03/2026)"
       ],
       "palette": {
-        "wall": "#F1F5F9",
-        "accent": "#D97706",
+        "wall": "#F8FAFC",
+        "accent": "#CA8A04",
+        "awning": "#0284C7",
         "roof": "#CBD5E1"
       },
       "circulation": {
         "elevators": 0,
-        "stairs": 1,
+        "stairs": 2,
         "corridorType": "single_loaded_open"
       },
       "floorPlan": {},
       "microDetails": [
-        "Chạy dọc biên Tây Sân M dài 49m, sát vách Hồ bơi Lam Sơn & Nhà thi đấu Lam Sơn",
-        "Mép sân phía dãy này đặt trụ bảng rổ phía Tây của Sân M"
+        "Đầu Nam mặt ngoài nhìn thẳng dọc trục đường Tây (Y=184.7m) gắn chữ 'H' vàng lớn và biển 'TRUNG TÂM TIN HỌC / PHÒNG MÁY TÍNH'",
+        "Chạy dọc biên Tây Sân M dài 49m, sát vách Hồ bơi Lam Sơn & Nhà thi đấu Lam Sơn"
       ],
       "collection": "05_Zone5_North_BlockH_CourtM",
-      "height_m": 11.2,
+      "height_m": 14.8,
       "ground_floor_h_m": 3.8,
       "roof_type": "flat_parapet",
-      "wall_material": "mat_wall_light_grey",
-      "ground_material": "mat_wall_light_grey",
+      "wall_material": "mat_wall_block_b_white",
+      "ground_material": "mat_wall_block_b_white",
       "roof_material": "mat_roof_concrete_grey",
       "open_ground_pilotis": false,
-      "confidence": "verified_massing",
+      "confidence": "verified",
       "architectural_notes": [
-        "3-story white west wing framing San M basketball court (49.2m long), backing directly onto Lam Son Swimming Pool."
+        "4-story white Block H / IT Center & West Wing framing San M basketball court (49.2m long), backing directly onto Lam Son Swimming Pool, with yellow 'H' sign & blue IT Center awning on its South gable facing the West Road."
       ]
     },
     {
@@ -2623,13 +2607,13 @@
       "id": "landmark_baobab_1993",
       "name": "Cay Bao Bap (Adansonia digitata L., Angola 1993)",
       "center_xy": [
-        50.5,
-        124.0
+        11.6,
+        179.4
       ],
       "trunk_radius_m": 0.85,
       "canopy_radius_m": 4.2,
       "height_m": 11.0,
-      "planter_radius_m": 2.2
+      "planter_radius_m": 2.0
     },
     "thth_heritage_tree": {
       "id": "landmark_thth_heritage_tree",

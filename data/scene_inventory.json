@@ -424,37 +424,37 @@
           "verts": 8,
           "polys": 6,
           "bbox_m": [
-            26.0,
-            141.0,
+            6.0,
+            156.0,
             -0.1,
-            58.0,
-            161.0,
+            50.0,
+            183.0,
             0.02
           ]
         },
         {
           "name": "Library_Plaza_Stall_Lines",
-          "verts": 56,
-          "polys": 42,
+          "verts": 40,
+          "polys": 30,
           "bbox_m": [
-            41.96,
-            151.8,
+            9.6,
+            160.16,
             0.03,
-            57.64,
-            157.0,
+            14.8,
+            171.04,
             0.04
           ]
         },
         {
           "name": "Parking_Concrete_WheelStops",
-          "verts": 208,
-          "polys": 156,
+          "verts": 192,
+          "polys": 144,
           "bbox_m": [
-            42.47,
+            14.27,
             9.67,
             0.02,
             138.22,
-            156.68,
+            170.47,
             0.13
           ]
         },
@@ -528,11 +528,11 @@
           "verts": 8,
           "polys": 6,
           "bbox_m": [
-            10.0,
-            177.8,
+            14.0,
+            181.2,
             -0.03,
-            54.0,
-            180.8,
+            45.0,
+            182.4,
             0.05
           ]
         },
@@ -541,10 +541,10 @@
           "verts": 152,
           "polys": 114,
           "bbox_m": [
-            11.55,
+            15.55,
             178.44,
             0.05,
-            52.0,
+            56.0,
             180.17,
             0.08
           ]
@@ -18650,746 +18650,642 @@
       ]
     },
     "04_Zone4_LibraryG_HallD": {
-      "mesh_count": 167,
+      "mesh_count": 162,
       "objects": [
         {
           "name": "LibraryG_Upper_L1toL10",
-          "verts": 16,
-          "polys": 10,
+          "verts": 8,
+          "polys": 6,
           "bbox_m": [
-            55.11,
-            111.56,
+            16.6,
+            158.2,
             4.2,
-            72.34,
-            140.97,
-            39.2
+            48.2,
+            178.2,
+            37.7
           ]
         },
         {
           "name": "LibraryG_GF_GlassLobby",
-          "verts": 64,
-          "polys": 48,
+          "verts": 32,
+          "polys": 24,
           "bbox_m": [
-            57.14,
-            113.6,
+            18.42,
+            160.02,
             0.05,
-            70.31,
-            138.93,
-            4.05
+            46.38,
+            176.38,
+            4.11
           ]
         },
         {
           "name": "LibraryG_GF_AluminumMullions",
-          "verts": 640,
-          "polys": 480,
+          "verts": 512,
+          "polys": 384,
           "bbox_m": [
-            57.11,
-            113.57,
+            18.39,
+            159.99,
             0.0,
-            70.34,
-            138.96,
-            4.15
-          ]
-        },
-        {
-          "name": "LibraryG_GF_DoubleGlassDoors",
-          "verts": 16,
-          "polys": 12,
-          "bbox_m": [
-            57.17,
-            113.79,
-            0.0,
-            65.35,
-            118.16,
-            2.7
-          ]
-        },
-        {
-          "name": "LibraryG_GF_DoorFrames",
-          "verts": 112,
-          "polys": 84,
-          "bbox_m": [
-            57.0,
-            113.62,
-            0.0,
-            65.45,
-            118.26,
-            2.76
+            46.41,
+            176.41,
+            4.18
           ]
         },
         {
           "name": "LibraryG_GF_CharcoalColonnade",
-          "verts": 216,
-          "polys": 162,
+          "verts": 192,
+          "polys": 144,
           "bbox_m": [
-            55.31,
-            111.76,
+            16.83,
+            158.43,
             0.0,
-            72.14,
-            140.77,
+            47.97,
+            177.97,
             4.2
           ]
         },
         {
           "name": "LibraryG_GF_ColonnadePlatform",
-          "verts": 16,
-          "polys": 10,
+          "verts": 8,
+          "polys": 6,
           "bbox_m": [
-            55.11,
-            111.56,
+            16.6,
+            158.2,
             0.0,
-            72.34,
-            140.97,
-            0.12
+            48.2,
+            178.2,
+            0.18
           ]
         },
         {
-          "name": "LibraryG_FloorSlabLedges",
-          "verts": 704,
-          "polys": 528,
-          "bbox_m": [
-            54.75,
-            111.2,
-            3.96,
-            72.7,
-            141.33,
-            36.64
-          ]
-        },
-        {
-          "name": "LibraryG_CharcoalSunBreakerLouvers",
-          "verts": 1672,
-          "polys": 1254,
-          "bbox_m": [
-            54.38,
-            110.84,
-            4.3,
-            73.07,
-            141.03,
-            38.98
-          ]
-        },
-        {
-          "name": "LibraryG_Windows_0_Glass",
-          "verts": 480,
-          "polys": 360,
-          "bbox_m": [
-            59.26,
-            122.19,
-            5.0,
-            59.92,
-            139.48,
-            39.0
-          ]
-        },
-        {
-          "name": "LibraryG_Windows_0_Frames",
-          "verts": 2400,
-          "polys": 1800,
-          "bbox_m": [
-            59.15,
-            122.07,
-            4.88,
-            59.93,
-            139.61,
-            39.14
-          ]
-        },
-        {
-          "name": "LibraryG_Windows_2_Glass",
-          "verts": 160,
-          "polys": 120,
-          "bbox_m": [
-            55.09,
-            113.89,
-            5.0,
-            55.35,
-            119.19,
-            39.0
-          ]
-        },
-        {
-          "name": "LibraryG_Windows_2_Frames",
-          "verts": 800,
-          "polys": 600,
-          "bbox_m": [
-            54.97,
-            113.77,
-            4.88,
-            55.37,
-            119.31,
-            39.14
-          ]
-        },
-        {
-          "name": "LibraryG_Windows_3_Glass",
-          "verts": 400,
-          "polys": 300,
-          "bbox_m": [
-            56.43,
-            111.53,
-            5.0,
-            70.72,
-            112.17,
-            39.0
-          ]
-        },
-        {
-          "name": "LibraryG_Windows_3_Frames",
-          "verts": 2000,
-          "polys": 1500,
-          "bbox_m": [
-            56.31,
-            111.42,
-            4.88,
-            70.84,
-            112.18,
-            39.14
-          ]
-        },
-        {
-          "name": "LibraryG_Windows_4_Glass",
-          "verts": 160,
-          "polys": 120,
-          "bbox_m": [
-            72.1,
-            113.15,
-            5.0,
-            72.37,
-            118.45,
-            39.0
-          ]
-        },
-        {
-          "name": "LibraryG_Windows_4_Frames",
-          "verts": 800,
-          "polys": 600,
-          "bbox_m": [
-            72.09,
-            113.03,
-            4.88,
-            72.48,
-            118.57,
-            39.14
-          ]
-        },
-        {
-          "name": "LibraryG_Windows_6a_Glass",
-          "verts": 160,
-          "polys": 120,
-          "bbox_m": [
-            69.15,
-            121.72,
-            5.0,
-            69.4,
-            126.92,
-            39.0
-          ]
-        },
-        {
-          "name": "LibraryG_Windows_6a_Frames",
-          "verts": 800,
-          "polys": 600,
-          "bbox_m": [
-            69.14,
-            121.6,
-            4.88,
-            69.52,
-            127.04,
-            39.14
-          ]
-        },
-        {
-          "name": "LibraryG_Windows_6b_Glass",
-          "verts": 160,
-          "polys": 120,
-          "bbox_m": [
-            69.56,
-            133.83,
-            5.0,
-            69.81,
-            139.03,
-            39.0
-          ]
-        },
-        {
-          "name": "LibraryG_Windows_6b_Frames",
-          "verts": 800,
-          "polys": 600,
-          "bbox_m": [
-            69.54,
-            133.71,
-            4.88,
-            69.92,
-            139.15,
-            39.14
-          ]
-        },
-        {
-          "name": "LibraryG_Windows_7_Glass",
-          "verts": 240,
-          "polys": 180,
-          "bbox_m": [
-            60.73,
-            140.62,
-            5.0,
-            69.02,
-            141.02,
-            39.0
-          ]
-        },
-        {
-          "name": "LibraryG_Windows_7_Frames",
-          "verts": 1200,
-          "polys": 900,
-          "bbox_m": [
-            60.61,
-            140.6,
-            4.88,
-            69.15,
-            141.14,
-            39.14
-          ]
-        },
-        {
-          "name": "LibraryG_TerracottaLatticeStairCore",
-          "verts": 1904,
-          "polys": 1428,
-          "bbox_m": [
-            69.4,
-            128.67,
-            4.45,
-            69.72,
-            132.08,
-            39.0
-          ]
-        },
-        {
-          "name": "LibraryG_StairCoreBackpanel",
-          "verts": 8,
-          "polys": 6,
-          "bbox_m": [
-            69.35,
-            128.58,
-            4.2,
-            69.57,
-            132.18,
-            39.0
-          ]
-        },
-        {
-          "name": "LibraryG_WhiteBreezeBlockScreen_NW",
-          "verts": 3600,
-          "polys": 2700,
-          "bbox_m": [
-            63.24,
-            140.64,
-            19.85,
-            69.14,
-            141.38,
-            37.75
-          ]
-        },
-        {
-          "name": "LibraryG_RoofParapet",
-          "verts": 64,
-          "polys": 48,
-          "bbox_m": [
-            54.96,
-            111.41,
-            39.2,
-            72.49,
-            141.12,
-            40.2
-          ]
-        },
-        {
-          "name": "LibraryG_RoofParapetCoping",
-          "verts": 64,
-          "polys": 48,
-          "bbox_m": [
-            54.92,
-            111.37,
-            40.2,
-            72.53,
-            141.16,
-            40.28
-          ]
-        },
-        {
-          "name": "LibraryG_RooftopCrownPergola",
-          "verts": 48,
-          "polys": 36,
-          "bbox_m": [
-            59.6,
-            114.0,
-            39.3,
-            68.8,
-            118.72,
-            40.2
-          ]
-        },
-        {
-          "name": "LibraryG_ElevatorMachineRoom",
+          "name": "LibraryG_South_WhiteSidePiers",
           "verts": 16,
           "polys": 12,
           "bbox_m": [
-            62.1,
-            124.9,
-            39.2,
-            67.1,
-            131.1,
-            40.2
+            16.58,
+            157.64,
+            4.2,
+            47.6,
+            159.2,
+            37.7
           ]
         },
         {
-          "name": "LibraryG_RooftopHVACChillers",
-          "verts": 24,
-          "polys": 18,
+          "name": "LibraryG_South_PierSlotGlass",
+          "verts": 208,
+          "polys": 156,
           "bbox_m": [
-            58.4,
-            125.8,
-            39.2,
-            70.6,
-            130.2,
-            40.1
+            17.69,
+            157.64,
+            4.82,
+            46.47,
+            158.62,
+            37.33
           ]
         },
         {
-          "name": "LibraryG_RooftopHVACFans",
-          "verts": 48,
-          "polys": 36,
+          "name": "LibraryG_South_PierSlotFrames",
+          "verts": 832,
+          "polys": 624,
           "bbox_m": [
-            58.62,
-            126.12,
-            40.1,
-            70.38,
-            129.88,
-            40.14
+            17.64,
+            157.6,
+            4.77,
+            46.52,
+            158.62,
+            37.38
           ]
         },
         {
-          "name": "LibraryG_SouthCenterBreezeFrame",
-          "verts": 32,
-          "polys": 24,
-          "bbox_m": [
-            61.14,
-            111.11,
-            11.28,
-            65.97,
-            111.59,
-            22.32
-          ]
-        },
-        {
-          "name": "LibraryG_SouthCenterBreezeShadowBack",
+          "name": "LibraryG_South_CoreGlassWall",
           "verts": 8,
           "polys": 6,
           "bbox_m": [
-            61.39,
-            111.43,
-            11.48,
-            65.74,
-            111.67,
-            22.12
+            22.19,
+            158.26,
+            4.28,
+            42.0,
+            158.98,
+            37.62
           ]
         },
         {
-          "name": "LibraryG_SouthCenterTerracottaPanel_L3toL5",
-          "verts": 216,
-          "polys": 162,
+          "name": "LibraryG_South_CoreMullions",
+          "verts": 112,
+          "polys": 84,
           "bbox_m": [
-            61.46,
-            111.22,
-            11.5,
-            65.66,
-            111.56,
-            22.1
+            22.15,
+            158.15,
+            4.25,
+            42.04,
+            158.93,
+            37.65
           ]
         },
         {
-          "name": "LibraryG_SouthBreezeTexPanel_L3toL5",
-          "verts": 4,
-          "polys": 1,
-          "bbox_m": [
-            61.47,
-            111.4,
-            11.52,
-            65.66,
-            111.56,
-            22.08
-          ]
-        },
-        {
-          "name": "LibraryG_SouthSymmetricWhitePiers",
-          "verts": 16,
-          "polys": 12,
-          "bbox_m": [
-            55.44,
-            111.02,
-            4.2,
-            71.7,
-            112.08,
-            39.2
-          ]
-        },
-        {
-          "name": "LibraryG_SouthPierWindows",
-          "verts": 160,
-          "polys": 120,
-          "bbox_m": [
-            55.88,
-            111.01,
-            5.08,
-            71.24,
-            111.65,
-            39.42
-          ]
-        },
-        {
-          "name": "LibraryG_SouthPierWindowFrames",
-          "verts": 640,
-          "polys": 480,
-          "bbox_m": [
-            55.82,
-            110.96,
-            5.03,
-            71.29,
-            111.66,
-            39.47
-          ]
-        },
-        {
-          "name": "LibraryG_SouthCurtainWallMullions",
-          "verts": 72,
-          "polys": 54,
-          "bbox_m": [
-            57.07,
-            111.38,
-            4.3,
-            69.12,
-            111.95,
-            39.1
-          ]
-        },
-        {
-          "name": "LibraryG_SouthSpandrelFins",
+          "name": "LibraryG_South_CoreSpandrels",
           "verts": 80,
           "polys": 60,
           "bbox_m": [
-            57.09,
-            111.24,
-            4.27,
-            70.05,
-            111.98,
-            36.77
+            22.19,
+            158.08,
+            4.14,
+            42.0,
+            158.96,
+            34.57
           ]
         },
         {
-          "name": "LibraryG_L2PlantedTerraceCurb",
+          "name": "LibraryG_South_CenterOrangeFrame",
+          "verts": 40,
+          "polys": 30,
+          "bbox_m": [
+            27.92,
+            157.72,
+            11.39,
+            36.24,
+            158.6,
+            19.45
+          ]
+        },
+        {
+          "name": "LibraryG_South_CenterBreezeGrid",
+          "verts": 184,
+          "polys": 138,
+          "bbox_m": [
+            28.41,
+            157.99,
+            13.65,
+            35.76,
+            158.41,
+            19.08
+          ]
+        },
+        {
+          "name": "LibraryG_South_CenterBreezeShadow",
           "verts": 8,
           "polys": 6,
           "bbox_m": [
-            55.68,
-            110.87,
-            4.24,
-            71.45,
-            112.07,
-            4.8
+            28.44,
+            158.2,
+            13.65,
+            35.74,
+            158.52,
+            19.08
           ]
         },
         {
-          "name": "LibraryG_L2PlantedTerraceShrubs",
-          "verts": 88,
-          "polys": 66,
+          "name": "LibraryG_South_CenterBreezeTex",
+          "verts": 4,
+          "polys": 1,
           "bbox_m": [
-            55.81,
-            110.95,
+            28.46,
+            158.16,
+            13.7,
+            35.71,
+            158.4,
+            19.03
+          ]
+        },
+        {
+          "name": "LibraryG_South_CenterFrameShrubs",
+          "verts": 48,
+          "polys": 36,
+          "bbox_m": [
+            28.67,
+            157.93,
+            11.79,
+            35.25,
+            158.56,
+            12.25
+          ]
+        },
+        {
+          "name": "LibraryG_South_UpperLoggiaFrame",
+          "verts": 40,
+          "polys": 30,
+          "bbox_m": [
+            27.18,
+            157.73,
+            28.48,
+            36.99,
+            158.63,
+            31.51
+          ]
+        },
+        {
+          "name": "LibraryG_South_CharcoalLouvers",
+          "verts": 544,
+          "polys": 408,
+          "bbox_m": [
+            22.33,
+            157.85,
+            4.72,
+            41.85,
+            158.79,
+            37.33
+          ]
+        },
+        {
+          "name": "LibraryG_South_L2TerraceCurb",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            21.87,
+            157.54,
+            4.23,
+            42.3,
+            158.82,
+            4.81
+          ]
+        },
+        {
+          "name": "LibraryG_South_L2TerraceShrubs",
+          "verts": 104,
+          "polys": 78,
+          "bbox_m": [
+            22.49,
+            157.67,
             4.74,
-            70.77,
-            112.01,
+            40.86,
+            158.72,
             5.22
           ]
         },
         {
-          "name": "LibraryG_WestWheelchairRamp",
-          "verts": 8,
-          "polys": 6,
+          "name": "LibraryG_North_WhiteSidePiers",
+          "verts": 16,
+          "polys": 12,
           "bbox_m": [
-            53.3,
-            111.0,
-            0.0,
-            55.1,
-            118.0,
-            0.45
+            17.2,
+            177.2,
+            4.2,
+            48.22,
+            178.76,
+            37.7
           ]
         },
         {
-          "name": "LibraryG_WestRampLanding",
-          "verts": 8,
-          "polys": 6,
-          "bbox_m": [
-            53.3,
-            118.0,
-            0.0,
-            55.7,
-            120.4,
-            0.45
-          ]
-        },
-        {
-          "name": "LibraryG_RampSilverTubularHandrail",
+          "name": "LibraryG_North_PierSlotGlass",
           "verts": 208,
           "polys": 156,
           "bbox_m": [
-            53.22,
-            110.97,
+            18.33,
+            177.78,
+            4.82,
+            47.11,
+            178.76,
+            37.33
+          ]
+        },
+        {
+          "name": "LibraryG_North_PierSlotFrames",
+          "verts": 832,
+          "polys": 624,
+          "bbox_m": [
+            18.28,
+            177.78,
+            4.77,
+            47.16,
+            178.8,
+            37.38
+          ]
+        },
+        {
+          "name": "LibraryG_North_CoreGlassWall",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            22.8,
+            177.42,
+            4.28,
+            42.61,
+            178.14,
+            37.62
+          ]
+        },
+        {
+          "name": "LibraryG_North_CoreMullions",
+          "verts": 112,
+          "polys": 84,
+          "bbox_m": [
+            22.76,
+            177.47,
+            4.25,
+            42.65,
+            178.25,
+            37.65
+          ]
+        },
+        {
+          "name": "LibraryG_North_CoreSpandrels",
+          "verts": 80,
+          "polys": 60,
+          "bbox_m": [
+            22.8,
+            177.44,
+            4.14,
+            42.61,
+            178.32,
+            34.57
+          ]
+        },
+        {
+          "name": "LibraryG_North_CenterOrangeFrame",
+          "verts": 40,
+          "polys": 30,
+          "bbox_m": [
+            28.56,
+            177.8,
+            11.39,
+            36.88,
+            178.68,
+            19.45
+          ]
+        },
+        {
+          "name": "LibraryG_North_CenterBreezeGrid",
+          "verts": 184,
+          "polys": 138,
+          "bbox_m": [
+            29.04,
+            177.99,
+            13.65,
+            36.39,
+            178.41,
+            19.08
+          ]
+        },
+        {
+          "name": "LibraryG_North_CenterBreezeShadow",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            29.06,
+            177.88,
+            13.65,
+            36.36,
+            178.2,
+            19.08
+          ]
+        },
+        {
+          "name": "LibraryG_North_CenterBreezeTex",
+          "verts": 4,
+          "polys": 1,
+          "bbox_m": [
+            29.09,
+            178.0,
+            13.7,
+            36.34,
+            178.24,
+            19.03
+          ]
+        },
+        {
+          "name": "LibraryG_North_CenterFrameShrubs",
+          "verts": 48,
+          "polys": 36,
+          "bbox_m": [
+            29.55,
+            177.84,
+            11.79,
+            36.13,
+            178.47,
+            12.25
+          ]
+        },
+        {
+          "name": "LibraryG_North_UpperLoggiaFrame",
+          "verts": 40,
+          "polys": 30,
+          "bbox_m": [
+            27.81,
+            177.77,
+            28.48,
+            37.62,
+            178.67,
+            31.51
+          ]
+        },
+        {
+          "name": "LibraryG_North_CharcoalLouvers",
+          "verts": 544,
+          "polys": 408,
+          "bbox_m": [
+            22.95,
+            177.61,
+            4.72,
+            42.47,
+            178.55,
+            37.33
+          ]
+        },
+        {
+          "name": "LibraryG_North_L2TerraceCurb",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            22.5,
+            177.58,
+            4.23,
+            42.93,
+            178.86,
+            4.81
+          ]
+        },
+        {
+          "name": "LibraryG_North_L2TerraceShrubs",
+          "verts": 104,
+          "polys": 78,
+          "bbox_m": [
+            23.94,
+            177.68,
+            4.74,
+            42.31,
+            178.73,
+            5.22
+          ]
+        },
+        {
+          "name": "LibraryG_EndWalls_Windows",
+          "verts": 328,
+          "polys": 246,
+          "bbox_m": [
+            16.68,
+            162.85,
+            0.1,
+            48.12,
+            173.55,
+            36.78
+          ]
+        },
+        {
+          "name": "LibraryG_EndWalls_Frames",
+          "verts": 1288,
+          "polys": 966,
+          "bbox_m": [
+            16.61,
+            162.78,
+            2.55,
+            48.19,
+            173.62,
+            36.83
+          ]
+        },
+        {
+          "name": "LibraryG_EndWalls_FloorBands",
+          "verts": 160,
+          "polys": 120,
+          "bbox_m": [
+            16.43,
+            158.13,
+            4.11,
+            48.37,
+            178.27,
+            34.44
+          ]
+        },
+        {
+          "name": "LibraryG_RoofParapet",
+          "verts": 32,
+          "polys": 24,
+          "bbox_m": [
+            16.45,
+            158.05,
+            37.7,
+            48.35,
+            178.35,
+            38.8
+          ]
+        },
+        {
+          "name": "LibraryG_RoofParapetCoping",
+          "verts": 32,
+          "polys": 24,
+          "bbox_m": [
+            16.41,
+            158.01,
+            38.8,
+            48.39,
+            178.39,
+            38.88
+          ]
+        },
+        {
+          "name": "LibraryG_RoofPenthouse",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            23.65,
+            162.6,
+            37.7,
+            41.15,
+            173.8,
+            39.8
+          ]
+        },
+        {
+          "name": "LibraryG_RooftopCrownPergola",
+          "verts": 96,
+          "polys": 72,
+          "bbox_m": [
+            22.98,
+            160.3,
+            37.77,
+            41.82,
+            176.1,
+            40.18
+          ]
+        },
+        {
+          "name": "LibraryG_RooftopHVACChillers",
+          "verts": 32,
+          "polys": 24,
+          "bbox_m": [
+            20.1,
+            164.3,
+            37.7,
+            44.7,
+            172.1,
+            38.6
+          ]
+        },
+        {
+          "name": "LibraryG_RooftopHVACFans",
+          "verts": 32,
+          "polys": 24,
+          "bbox_m": [
+            20.83,
+            164.62,
+            38.6,
+            43.97,
+            171.77,
+            38.64
+          ]
+        },
+        {
+          "name": "LibraryG_NorthWheelchairRamp",
+          "verts": 88,
+          "polys": 66,
+          "bbox_m": [
+            23.49,
+            177.66,
             0.0,
-            55.18,
-            120.4,
+            35.63,
+            180.04,
+            0.56
+          ]
+        },
+        {
+          "name": "LibraryG_RampSilverHandrail",
+          "verts": 144,
+          "polys": 108,
+          "bbox_m": [
+            23.48,
+            178.01,
+            0.01,
+            30.52,
+            179.69,
             1.53
           ]
         },
         {
-          "name": "LibraryG_SouthEntranceSteps4",
-          "verts": 32,
-          "polys": 24,
-          "bbox_m": [
-            60.38,
-            108.68,
-            0.0,
-            66.78,
-            111.79,
-            0.6
-          ]
-        },
-        {
-          "name": "LibraryG_SouthEntranceLanding",
-          "verts": 8,
-          "polys": 6,
-          "bbox_m": [
-            60.38,
-            111.79,
-            0.0,
-            66.78,
-            114.19,
-            0.6
-          ]
-        },
-        {
-          "name": "LibraryG_SouthStepsHandrail",
-          "verts": 96,
-          "polys": 72,
-          "bbox_m": [
-            60.45,
-            108.66,
-            0.0,
-            66.71,
-            111.82,
-            1.58
-          ]
-        },
-        {
-          "name": "LibraryG_SouthEntranceCanopyFrame",
+          "name": "LibraryG_NorthEntranceCanopyFrame",
           "verts": 24,
           "polys": 18,
           "bbox_m": [
-            60.18,
-            109.22,
-            3.73,
-            66.98,
-            111.86,
-            4.63
+            28.86,
+            177.63,
+            3.76,
+            36.54,
+            180.67,
+            4.6
           ]
         },
         {
-          "name": "LibraryG_SouthEntranceCanopyGlass",
+          "name": "LibraryG_NorthEntranceCanopyGlass",
           "verts": 8,
           "polys": 6,
           "bbox_m": [
-            60.33,
-            109.36,
+            29.05,
+            177.88,
             3.88,
-            66.83,
-            111.72,
+            36.35,
+            180.42,
             3.92
           ]
         },
         {
-          "name": "LibraryG_LobbyCeilingLights",
-          "verts": 64,
-          "polys": 48,
-          "bbox_m": [
-            59.28,
-            114.58,
-            3.89,
-            67.88,
-            117.2,
-            3.95
-          ]
-        },
-        {
-          "name": "LibraryG_Turnstiles",
-          "verts": 64,
-          "polys": 48,
-          "bbox_m": [
-            61.12,
-            114.74,
-            0.0,
-            66.74,
-            115.84,
-            1.1
-          ]
-        },
-        {
-          "name": "LibraryG_TurnstileFlaps",
-          "verts": 32,
-          "polys": 24,
-          "bbox_m": [
-            61.23,
-            115.27,
-            0.93,
-            66.63,
-            115.31,
-            0.97
-          ]
-        },
-        {
-          "name": "LibraryG_BookReturnKiosk_24_7",
-          "verts": 16,
-          "polys": 12,
-          "bbox_m": [
-            66.33,
-            116.39,
-            0.0,
-            67.63,
-            117.34,
-            1.9
-          ]
-        },
-        {
-          "name": "LibraryG_LobbyCoreAndDesk",
-          "verts": 16,
-          "polys": 12,
-          "bbox_m": [
-            59.33,
-            118.34,
-            0.0,
-            68.5,
-            132.1,
-            4.1
-          ]
-        },
-        {
-          "name": "LibraryG_SouthEntranceFascia",
+          "name": "LibraryG_NorthEntranceFascia",
           "verts": 8,
           "polys": 6,
           "bbox_m": [
-            60.98,
-            111.85,
+            29.9,
+            177.46,
             3.05,
-            66.18,
-            112.09,
+            35.5,
+            177.7,
             3.97
           ]
         },
@@ -19398,38 +19294,116 @@
           "verts": 4,
           "polys": 1,
           "bbox_m": [
-            61.38,
-            111.73,
+            30.4,
+            177.67,
             3.09,
-            65.78,
-            111.91,
+            35.0,
+            177.81,
             3.93
           ]
         },
         {
-          "name": "LibraryG_Bench_01",
-          "verts": 88,
-          "polys": 66,
+          "name": "LibraryG_GF_BookDecalGraphics",
+          "verts": 160,
+          "polys": 120,
           "bbox_m": [
-            57.96,
-            109.39,
-            0.0,
-            59.6,
-            109.95,
-            0.84
+            23.97,
+            175.65,
+            0.79,
+            42.22,
+            176.28,
+            1.7
           ]
         },
         {
-          "name": "LibraryG_Bench_02",
+          "name": "LibraryG_LobbyCeilingLights",
+          "verts": 64,
+          "polys": 48,
+          "bbox_m": [
+            26.95,
+            170.79,
+            3.89,
+            38.45,
+            174.21,
+            3.95
+          ]
+        },
+        {
+          "name": "LibraryG_Turnstiles",
+          "verts": 64,
+          "polys": 48,
+          "bbox_m": [
+            30.24,
+            172.75,
+            0.0,
+            35.86,
+            173.85,
+            1.1
+          ]
+        },
+        {
+          "name": "LibraryG_TurnstileFlaps",
+          "verts": 32,
+          "polys": 24,
+          "bbox_m": [
+            30.35,
+            173.28,
+            0.93,
+            35.75,
+            173.32,
+            0.97
+          ]
+        },
+        {
+          "name": "LibraryG_BookReturnKiosk_24_7",
+          "verts": 16,
+          "polys": 12,
+          "bbox_m": [
+            27.1,
+            174.65,
+            0.0,
+            28.7,
+            175.6,
+            2.3
+          ]
+        },
+        {
+          "name": "LibraryG_LobbyCoreAndDesk",
+          "verts": 16,
+          "polys": 12,
+          "bbox_m": [
+            28.1,
+            163.8,
+            0.0,
+            36.7,
+            171.6,
+            4.1
+          ]
+        },
+        {
+          "name": "LibraryG_Bench_N01",
           "verts": 88,
           "polys": 66,
           "bbox_m": [
-            67.56,
-            109.39,
-            0.0,
-            69.2,
-            109.95,
-            0.84
+            38.08,
+            179.84,
+            0.02,
+            39.72,
+            180.4,
+            0.86
+          ]
+        },
+        {
+          "name": "LibraryG_Bench_N02",
+          "verts": 88,
+          "polys": 66,
+          "bbox_m": [
+            42.48,
+            179.84,
+            0.02,
+            44.12,
+            180.4,
+            0.86
           ]
         },
         {
@@ -19437,12 +19411,12 @@
           "verts": 502,
           "polys": 552,
           "bbox_m": [
-            59.59,
-            108.13,
-            0.0,
-            60.34,
-            108.85,
-            1.18
+            28.51,
+            179.94,
+            0.02,
+            29.26,
+            180.66,
+            1.2
           ]
         },
         {
@@ -19450,12 +19424,12 @@
           "verts": 502,
           "polys": 552,
           "bbox_m": [
-            66.65,
-            107.96,
-            0.0,
-            67.69,
-            109.0,
-            1.18
+            35.97,
+            179.77,
+            0.02,
+            37.01,
+            180.81,
+            1.2
           ]
         },
         {
@@ -19463,12 +19437,12 @@
           "verts": 502,
           "polys": 552,
           "bbox_m": [
-            53.84,
-            109.81,
-            0.0,
-            54.56,
-            110.56,
-            1.18
+            15.64,
+            174.61,
+            0.02,
+            16.36,
+            175.36,
+            1.2
           ]
         },
         {
@@ -19476,38 +19450,25 @@
           "verts": 502,
           "polys": 552,
           "bbox_m": [
-            55.69,
-            109.67,
-            0.0,
-            56.73,
-            110.71,
-            1.18
+            15.49,
+            161.47,
+            0.02,
+            16.53,
+            162.51,
+            1.2
           ]
         },
         {
-          "name": "LibraryG_TrashBin_South",
+          "name": "LibraryG_TrashBin_North",
           "verts": 128,
           "polys": 92,
           "bbox_m": [
-            66.91,
-            110.43,
-            0.0,
-            67.85,
-            110.95,
-            1.1
-          ]
-        },
-        {
-          "name": "LibraryG_TrashBin_West",
-          "verts": 128,
-          "polys": 92,
-          "bbox_m": [
-            52.34,
-            116.03,
-            0.0,
-            52.86,
-            116.97,
-            1.1
+            37.03,
+            179.24,
+            0.02,
+            37.97,
+            179.76,
+            1.12
           ]
         },
         {
@@ -19515,12 +19476,12 @@
           "verts": 212,
           "polys": 166,
           "bbox_m": [
-            60.18,
-            117.84,
-            0.12,
-            60.58,
-            118.29,
-            1.46
+            36.3,
+            171.25,
+            0.18,
+            36.7,
+            171.7,
+            1.52
           ]
         },
         {
@@ -19528,12 +19489,12 @@
           "verts": 406,
           "polys": 326,
           "bbox_m": [
-            52.52,
-            121.92,
-            0.0,
-            54.28,
-            122.48,
-            1.01
+            42.22,
+            178.62,
+            0.02,
+            42.78,
+            180.38,
+            1.03
           ]
         },
         {
@@ -19541,12 +19502,12 @@
           "verts": 406,
           "polys": 326,
           "bbox_m": [
-            52.52,
-            122.82,
-            0.0,
-            54.28,
-            123.38,
-            1.01
+            43.12,
+            178.62,
+            0.02,
+            43.68,
+            180.38,
+            1.03
           ]
         },
         {
@@ -19554,12 +19515,12 @@
           "verts": 406,
           "polys": 326,
           "bbox_m": [
-            52.52,
-            123.72,
-            0.0,
-            54.28,
-            124.28,
-            1.01
+            44.02,
+            178.62,
+            0.02,
+            44.58,
+            180.38,
+            1.03
           ]
         },
         {
@@ -19567,337 +19528,337 @@
           "verts": 406,
           "polys": 326,
           "bbox_m": [
-            52.52,
-            124.62,
-            0.0,
-            54.28,
-            125.18,
-            1.01
-          ]
-        },
-        {
-          "name": "LibraryG_Motorbike_00",
-          "verts": 1575,
-          "polys": 1267,
-          "bbox_m": [
-            52.41,
-            126.64,
-            0.0,
-            54.22,
-            127.36,
-            1.15
-          ]
-        },
-        {
-          "name": "LibraryG_Motorbike_01",
-          "verts": 1575,
-          "polys": 1267,
-          "bbox_m": [
-            52.41,
-            128.04,
-            0.0,
-            54.22,
-            128.76,
-            1.15
-          ]
-        },
-        {
-          "name": "LibraryG_Motorbike_02",
-          "verts": 1575,
-          "polys": 1267,
-          "bbox_m": [
-            52.41,
-            129.44,
-            0.0,
-            54.22,
-            130.16,
-            1.15
-          ]
-        },
-        {
-          "name": "LibraryG_CobaltPrefab_Body",
-          "verts": 8,
-          "polys": 6,
-          "bbox_m": [
-            73.2,
-            134.5,
-            0.0,
-            77.2,
-            140.3,
-            2.8
-          ]
-        },
-        {
-          "name": "LibraryG_CobaltPrefab_RoofOverhang",
-          "verts": 8,
-          "polys": 6,
-          "bbox_m": [
-            72.95,
-            134.25,
-            2.8,
-            77.45,
-            140.55,
-            2.9
-          ]
-        },
-        {
-          "name": "LibraryG_CobaltPrefab_RoofTrim",
-          "verts": 72,
-          "polys": 54,
-          "bbox_m": [
-            73.17,
-            134.27,
-            2.89,
-            77.23,
-            140.52,
-            2.93
-          ]
-        },
-        {
-          "name": "LibraryG_CobaltPrefab_AC",
-          "verts": 368,
-          "polys": 254,
-          "bbox_m": [
-            77.24,
-            137.98,
-            1.8,
-            77.61,
-            138.9,
-            2.4
-          ]
-        },
-        {
-          "name": "LibraryG_CobaltPrefab_Door",
-          "verts": 8,
-          "polys": 6,
-          "bbox_m": [
-            74.67,
-            134.45,
-            0.0,
-            75.72,
-            134.51,
-            2.15
-          ]
-        },
-        {
-          "name": "LibraryG_CobaltPrefab_WhiteTrim",
-          "verts": 40,
-          "polys": 30,
-          "bbox_m": [
-            73.47,
-            134.41,
-            0.0,
-            76.93,
-            134.51,
-            2.24
-          ]
-        },
-        {
-          "name": "LibraryG_CobaltPrefab_WinGlass",
-          "verts": 16,
-          "polys": 12,
-          "bbox_m": [
-            73.55,
-            134.4,
-            1.19,
-            76.85,
-            134.44,
-            1.91
-          ]
-        },
-        {
-          "name": "CayBaoBap_Planter",
-          "verts": 56,
-          "polys": 30,
-          "bbox_m": [
-            48.3,
-            121.8,
-            0.0,
-            52.7,
-            126.2,
-            0.42
-          ]
-        },
-        {
-          "name": "CayBaoBap_StoneTreeCurb",
-          "verts": 56,
-          "polys": 30,
-          "bbox_m": [
-            48.16,
-            121.66,
-            0.0,
-            52.84,
-            126.34,
-            0.34
-          ]
-        },
-        {
-          "name": "CayBaoBap_WhiteMetalPicketFence",
-          "verts": 768,
-          "polys": 576,
-          "bbox_m": [
-            47.98,
-            121.47,
-            0.0,
-            53.02,
-            126.53,
-            1.14
-          ]
-        },
-        {
-          "name": "CayBaoBap_PlaquePost",
-          "verts": 8,
-          "polys": 6,
-          "bbox_m": [
-            50.47,
-            121.33,
-            0.0,
-            50.53,
-            121.39,
-            0.9
-          ]
-        },
-        {
-          "name": "CayBaoBap_Plaque_BAO_BAP",
-          "verts": 8,
-          "polys": 6,
-          "bbox_m": [
-            50.14,
-            121.31,
-            0.73,
-            50.86,
-            121.36,
-            1.11
-          ]
-        },
-        {
-          "name": "CayBaoBap_PlaqueGraphic",
-          "verts": 4,
-          "polys": 1,
-          "bbox_m": [
-            50.16,
-            121.29,
-            0.75,
-            50.84,
-            121.29,
-            1.09
+            44.92,
+            178.62,
+            0.02,
+            45.48,
+            180.38,
+            1.03
           ]
         },
         {
           "name": "BaobabPlaza_TileSeams",
-          "verts": 112,
-          "polys": 84,
+          "verts": 80,
+          "polys": 60,
           "bbox_m": [
-            43.89,
-            117.39,
-            0.01,
-            57.11,
-            130.62,
-            0.01
+            7.1,
+            174.9,
+            0.03,
+            16.1,
+            183.9,
+            0.03
           ]
         },
         {
-          "name": "BaobabPlaza_Bench_W",
-          "verts": 88,
-          "polys": 66,
-          "bbox_m": [
-            45.66,
-            122.68,
-            0.0,
-            46.22,
-            124.32,
-            0.84
-          ]
-        },
-        {
-          "name": "BaobabPlaza_Bench_E",
-          "verts": 88,
-          "polys": 66,
-          "bbox_m": [
-            54.78,
-            122.68,
-            0.0,
-            55.34,
-            124.32,
-            0.84
-          ]
-        },
-        {
-          "name": "BaobabPlaza_Planter_SW",
+          "name": "BaobabPlaza_Planter_S",
           "verts": 502,
           "polys": 552,
           "bbox_m": [
-            45.95,
-            119.87,
-            0.0,
-            46.86,
-            120.76,
-            1.18
+            8.73,
+            176.35,
+            0.02,
+            9.64,
+            177.24,
+            1.2
           ]
         },
         {
-          "name": "BaobabPlaza_Planter_SE",
+          "name": "BaobabPlaza_Planter_E",
           "verts": 502,
           "polys": 552,
           "bbox_m": [
-            54.13,
-            119.85,
-            0.0,
-            55.02,
-            120.76,
-            1.18
+            13.95,
+            177.13,
+            0.02,
+            14.84,
+            178.04,
+            1.2
           ]
         },
         {
-          "name": "BaobabPlaza_Bicycle_00",
-          "verts": 406,
-          "polys": 326,
+          "name": "AnnexWestD_Body",
+          "verts": 16,
+          "polys": 10,
           "bbox_m": [
-            48.82,
-            127.4,
+            55.11,
+            111.56,
             0.0,
-            49.38,
-            129.16,
-            1.01
+            72.34,
+            140.97,
+            10.85
           ]
         },
         {
-          "name": "BaobabPlaza_Bicycle_01",
-          "verts": 406,
-          "polys": 326,
+          "name": "AnnexWestD_Win_0_Glass",
+          "verts": 144,
+          "polys": 108,
           "bbox_m": [
-            49.72,
-            127.4,
-            0.0,
-            50.28,
-            129.16,
-            1.01
+            59.25,
+            121.99,
+            0.95,
+            59.93,
+            139.68,
+            10.05
           ]
         },
         {
-          "name": "BaobabPlaza_Bicycle_02",
-          "verts": 406,
-          "polys": 326,
+          "name": "AnnexWestD_Win_0_Frames",
+          "verts": 720,
+          "polys": 540,
           "bbox_m": [
-            50.62,
-            127.4,
-            0.0,
-            51.18,
-            129.16,
-            1.01
+            59.14,
+            121.87,
+            0.83,
+            59.94,
+            139.81,
+            10.19
           ]
         },
         {
-          "name": "BaobabPlaza_Bicycle_03",
-          "verts": 406,
-          "polys": 326,
+          "name": "AnnexWestD_Win_2_Glass",
+          "verts": 48,
+          "polys": 36,
           "bbox_m": [
-            51.52,
-            127.4,
+            55.09,
+            114.09,
+            0.95,
+            55.35,
+            118.99,
+            10.05
+          ]
+        },
+        {
+          "name": "AnnexWestD_Win_2_Frames",
+          "verts": 240,
+          "polys": 180,
+          "bbox_m": [
+            54.98,
+            113.97,
+            0.83,
+            55.36,
+            119.11,
+            10.19
+          ]
+        },
+        {
+          "name": "AnnexWestD_Win_3_Glass",
+          "verts": 120,
+          "polys": 90,
+          "bbox_m": [
+            56.33,
+            111.53,
+            0.95,
+            70.82,
+            112.17,
+            10.05
+          ]
+        },
+        {
+          "name": "AnnexWestD_Win_3_Frames",
+          "verts": 600,
+          "polys": 450,
+          "bbox_m": [
+            56.21,
+            111.41,
+            0.83,
+            70.94,
+            112.19,
+            10.19
+          ]
+        },
+        {
+          "name": "AnnexWestD_Win_4_Glass",
+          "verts": 48,
+          "polys": 36,
+          "bbox_m": [
+            72.11,
+            113.35,
+            0.95,
+            72.36,
+            118.25,
+            10.05
+          ]
+        },
+        {
+          "name": "AnnexWestD_Win_4_Frames",
+          "verts": 240,
+          "polys": 180,
+          "bbox_m": [
+            72.1,
+            113.23,
+            0.83,
+            72.47,
+            118.37,
+            10.19
+          ]
+        },
+        {
+          "name": "AnnexWestD_Win_6_Glass",
+          "verts": 144,
+          "polys": 108,
+          "bbox_m": [
+            69.15,
+            121.53,
+            0.95,
+            69.81,
+            139.23,
+            10.05
+          ]
+        },
+        {
+          "name": "AnnexWestD_Win_6_Frames",
+          "verts": 720,
+          "polys": 540,
+          "bbox_m": [
+            69.13,
+            121.41,
+            0.83,
+            69.93,
+            139.35,
+            10.19
+          ]
+        },
+        {
+          "name": "AnnexWestD_Win_7_Glass",
+          "verts": 48,
+          "polys": 36,
+          "bbox_m": [
+            62.43,
+            140.69,
+            0.95,
+            67.33,
+            140.95,
+            10.05
+          ]
+        },
+        {
+          "name": "AnnexWestD_Win_7_Frames",
+          "verts": 240,
+          "polys": 180,
+          "bbox_m": [
+            62.31,
+            140.67,
+            0.83,
+            67.45,
+            141.07,
+            10.19
+          ]
+        },
+        {
+          "name": "AnnexWestD_Parapet",
+          "verts": 64,
+          "polys": 48,
+          "bbox_m": [
+            54.97,
+            111.42,
+            10.88,
+            72.48,
+            141.11,
+            11.42
+          ]
+        },
+        {
+          "name": "AnnexWestD_FloorLedges",
+          "verts": 96,
+          "polys": 72,
+          "bbox_m": [
+            54.68,
+            111.13,
+            3.63,
+            72.77,
+            141.4,
+            7.61
+          ]
+        },
+        {
+          "name": "AnnexWestD_RoofTank_01",
+          "verts": 634,
+          "polys": 440,
+          "bbox_m": [
+            63.57,
+            128.92,
+            10.88,
+            64.83,
+            131.08,
+            12.8
+          ]
+        },
+        {
+          "name": "AnnexWestD_RoofTank_02",
+          "verts": 634,
+          "polys": 440,
+          "bbox_m": [
+            63.57,
+            132.42,
+            10.88,
+            64.83,
+            134.58,
+            12.8
+          ]
+        },
+        {
+          "name": "AnnexWestD_AC_00",
+          "verts": 368,
+          "polys": 254,
+          "bbox_m": [
+            69.82,
+            114.58,
+            5.8,
+            70.19,
+            115.5,
+            6.4
+          ]
+        },
+        {
+          "name": "AnnexWestD_AC_01",
+          "verts": 368,
+          "polys": 254,
+          "bbox_m": [
+            69.82,
+            123.58,
+            5.8,
+            70.19,
+            124.5,
+            6.4
+          ]
+        },
+        {
+          "name": "AnnexWestD_AC_02",
+          "verts": 368,
+          "polys": 254,
+          "bbox_m": [
+            69.82,
+            133.58,
+            5.8,
+            70.19,
+            134.5,
+            6.4
+          ]
+        },
+        {
+          "name": "AnnexWestD_CobaltPrefab_Body",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            72.7,
+            134.1,
             0.0,
-            52.08,
-            129.16,
-            1.01
+            76.5,
+            139.5,
+            2.8
+          ]
+        },
+        {
+          "name": "AnnexWestD_CobaltPrefab_Roof",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            72.45,
+            133.85,
+            2.8,
+            76.75,
+            139.75,
+            2.9
           ]
         },
         {
@@ -19911,6 +19872,19 @@
             121.22,
             135.05,
             10.8
+          ]
+        },
+        {
+          "name": "HallD_TerracottaHippedRoof",
+          "verts": 6,
+          "polys": 5,
+          "bbox_m": [
+            77.62,
+            122.98,
+            10.85,
+            121.66,
+            135.17,
+            13.85
           ]
         },
         {
@@ -19967,15 +19941,15 @@
         },
         {
           "name": "HallD_BalconyCorridorSlabs",
-          "verts": 48,
-          "polys": 36,
+          "verts": 32,
+          "polys": 24,
           "bbox_m": [
-            77.75,
+            78.04,
             121.3,
             3.7,
-            121.53,
+            121.23,
             135.95,
-            11.55
+            7.7
           ]
         },
         {
@@ -19993,15 +19967,15 @@
         },
         {
           "name": "HallD_HorizontalConcreteSunLouvers",
-          "verts": 80,
-          "polys": 60,
+          "verts": 72,
+          "polys": 54,
           "bbox_m": [
             78.14,
             120.95,
             5.57,
             121.07,
             121.84,
-            11.02
+            10.62
           ]
         },
         {
@@ -20040,7 +20014,7 @@
             0.0,
             119.55,
             135.23,
-            11.1
+            10.8
           ]
         },
         {
@@ -20053,20 +20027,7 @@
             3.85,
             114.11,
             121.78,
-            11.25
-          ]
-        },
-        {
-          "name": "HallD_RoofParapet",
-          "verts": 32,
-          "polys": 24,
-          "bbox_m": [
-            77.91,
-            122.95,
-            10.8,
-            121.37,
-            135.2,
-            11.5
+            10.65
           ]
         },
         {
@@ -20079,7 +20040,7 @@
             0.0,
             78.11,
             131.78,
-            11.5
+            10.8
           ]
         },
         {
@@ -20118,7 +20079,7 @@
             7.7,
             75.96,
             131.28,
-            11.2
+            10.6
           ]
         },
         {
@@ -20144,7 +20105,7 @@
             0.0,
             125.07,
             131.78,
-            11.5
+            10.8
           ]
         },
         {
@@ -20183,7 +20144,7 @@
             7.7,
             122.92,
             131.28,
-            11.2
+            10.6
           ]
         },
         {
@@ -20197,32 +20158,6 @@
             124.85,
             131.68,
             8.72
-          ]
-        },
-        {
-          "name": "HallD_RoofWaterTank_01",
-          "verts": 634,
-          "polys": 440,
-          "bbox_m": [
-            91.37,
-            128.0,
-            11.5,
-            92.63,
-            130.16,
-            13.42
-          ]
-        },
-        {
-          "name": "HallD_RoofWaterTank_02",
-          "verts": 634,
-          "polys": 440,
-          "bbox_m": [
-            95.17,
-            128.0,
-            11.5,
-            96.43,
-            130.16,
-            13.42
           ]
         },
         {
@@ -20826,1271 +20761,10 @@
       ]
     },
     "05_Zone5_North_BlockH_CourtM": {
-      "mesh_count": 233,
+      "mesh_count": 150,
       "objects": [
         {
-          "name": "BlockH_Mass",
-          "verts": 8,
-          "polys": 6,
-          "bbox_m": [
-            12.08,
-            161.38,
-            0.0,
-            54.61,
-            178.13,
-            15.2
-          ]
-        },
-        {
-          "name": "BlockH_S_Rail_38",
-          "verts": 304,
-          "polys": 228,
-          "bbox_m": [
-            11.99,
-            159.63,
-            3.8,
-            54.2,
-            161.07,
-            4.85
-          ]
-        },
-        {
-          "name": "BlockH_S_Rail_76",
-          "verts": 304,
-          "polys": 228,
-          "bbox_m": [
-            11.99,
-            159.63,
-            7.6,
-            54.2,
-            161.07,
-            8.65
-          ]
-        },
-        {
-          "name": "BlockH_S_Rail_113",
-          "verts": 304,
-          "polys": 228,
-          "bbox_m": [
-            11.99,
-            159.63,
-            11.4,
-            54.2,
-            161.07,
-            12.45
-          ]
-        },
-        {
-          "name": "BlockH_S_Corridor_0_mat_wall_cool_concrete",
-          "verts": 48,
-          "polys": 36,
-          "bbox_m": [
-            12.02,
-            159.51,
-            3.54,
-            54.21,
-            162.68,
-            11.51
-          ]
-        },
-        {
-          "name": "BlockH_S_Corridor_1_mat_wall_block_b_white",
-          "verts": 312,
-          "polys": 234,
-          "bbox_m": [
-            11.9,
-            159.55,
-            3.8,
-            54.28,
-            161.15,
-            15.2
-          ]
-        },
-        {
-          "name": "BlockH_S_Corridor_2_mat_metal_iron_black",
-          "verts": 24,
-          "polys": 18,
-          "bbox_m": [
-            12.03,
-            159.67,
-            4.84,
-            54.16,
-            161.04,
-            12.49
-          ]
-        },
-        {
-          "name": "BlockH_S_Corridor_3_mat_lamp_globe",
-          "verts": 192,
-          "polys": 144,
-          "bbox_m": [
-            14.13,
-            160.51,
-            7.28,
-            52.1,
-            161.82,
-            14.93
-          ]
-        },
-        {
-          "name": "BlockH_S_Win_Glass",
-          "verts": 416,
-          "polys": 312,
-          "bbox_m": [
-            14.3,
-            161.37,
-            0.95,
-            51.99,
-            162.61,
-            13.85
-          ]
-        },
-        {
-          "name": "BlockH_S_Win_Frames",
-          "verts": 2080,
-          "polys": 1560,
-          "bbox_m": [
-            14.18,
-            161.26,
-            0.83,
-            52.11,
-            162.63,
-            13.99
-          ]
-        },
-        {
-          "name": "BlockH_S_Win_MullionsSills_0_mat_wall_cool_concrete",
-          "verts": 416,
-          "polys": 312,
-          "bbox_m": [
-            14.2,
-            161.23,
-            0.87,
-            52.09,
-            162.57,
-            12.35
-          ]
-        },
-        {
-          "name": "BlockH_S_Win_MullionsSills_1_mat_pillar_white",
-          "verts": 832,
-          "polys": 624,
-          "bbox_m": [
-            14.33,
-            161.32,
-            0.98,
-            51.95,
-            162.54,
-            13.82
-          ]
-        },
-        {
-          "name": "BlockH_S_Bands_0_mat_wall_cool_concrete",
-          "verts": 8,
-          "polys": 6,
-          "bbox_m": [
-            12.08,
-            161.25,
-            0.0,
-            54.21,
-            162.69,
-            0.18
-          ]
-        },
-        {
-          "name": "BlockH_N_Rail_38",
-          "verts": 304,
-          "polys": 228,
-          "bbox_m": [
-            12.5,
-            178.44,
-            3.8,
-            54.7,
-            179.88,
-            4.85
-          ]
-        },
-        {
-          "name": "BlockH_N_Rail_76",
-          "verts": 304,
-          "polys": 228,
-          "bbox_m": [
-            12.5,
-            178.44,
-            7.6,
-            54.7,
-            179.88,
-            8.65
-          ]
-        },
-        {
-          "name": "BlockH_N_Rail_113",
-          "verts": 304,
-          "polys": 228,
-          "bbox_m": [
-            12.5,
-            178.44,
-            11.4,
-            54.7,
-            179.88,
-            12.45
-          ]
-        },
-        {
-          "name": "BlockH_N_Corridor_0_mat_wall_cool_concrete",
-          "verts": 48,
-          "polys": 36,
-          "bbox_m": [
-            12.49,
-            176.83,
-            3.54,
-            54.67,
-            180.0,
-            11.51
-          ]
-        },
-        {
-          "name": "BlockH_N_Corridor_1_mat_wall_block_b_white",
-          "verts": 312,
-          "polys": 234,
-          "bbox_m": [
-            12.42,
-            178.36,
-            3.8,
-            54.79,
-            179.96,
-            15.2
-          ]
-        },
-        {
-          "name": "BlockH_N_Corridor_2_mat_metal_iron_black",
-          "verts": 24,
-          "polys": 18,
-          "bbox_m": [
-            12.54,
-            178.47,
-            4.84,
-            54.66,
-            179.84,
-            12.49
-          ]
-        },
-        {
-          "name": "BlockH_N_Corridor_3_mat_lamp_globe",
-          "verts": 192,
-          "polys": 144,
-          "bbox_m": [
-            14.6,
-            177.69,
-            7.28,
-            52.56,
-            179.0,
-            14.93
-          ]
-        },
-        {
-          "name": "BlockH_N_Win_Glass",
-          "verts": 416,
-          "polys": 312,
-          "bbox_m": [
-            14.71,
-            176.9,
-            0.95,
-            52.39,
-            178.14,
-            13.85
-          ]
-        },
-        {
-          "name": "BlockH_N_Win_Frames",
-          "verts": 2080,
-          "polys": 1560,
-          "bbox_m": [
-            14.59,
-            176.88,
-            0.83,
-            52.52,
-            178.26,
-            13.99
-          ]
-        },
-        {
-          "name": "BlockH_N_Win_MullionsSills_0_mat_wall_cool_concrete",
-          "verts": 416,
-          "polys": 312,
-          "bbox_m": [
-            14.61,
-            176.94,
-            0.87,
-            52.5,
-            178.28,
-            12.35
-          ]
-        },
-        {
-          "name": "BlockH_N_Win_MullionsSills_1_mat_pillar_white",
-          "verts": 832,
-          "polys": 624,
-          "bbox_m": [
-            14.75,
-            176.97,
-            0.98,
-            52.36,
-            178.19,
-            13.82
-          ]
-        },
-        {
-          "name": "BlockH_N_Bands_0_mat_wall_cool_concrete",
-          "verts": 8,
-          "polys": 6,
-          "bbox_m": [
-            12.49,
-            176.82,
-            0.0,
-            54.61,
-            178.26,
-            0.18
-          ]
-        },
-        {
-          "name": "BlockH_W_Win_Glass",
-          "verts": 48,
-          "polys": 36,
-          "bbox_m": [
-            12.19,
-            170.01,
-            4.75,
-            12.4,
-            174.81,
-            13.75
-          ]
-        },
-        {
-          "name": "BlockH_W_Win_Frames",
-          "verts": 240,
-          "polys": 180,
-          "bbox_m": [
-            12.08,
-            169.88,
-            4.63,
-            12.41,
-            174.93,
-            13.89
-          ]
-        },
-        {
-          "name": "BlockH_W_Win_MullionsSills_0_mat_wall_cool_concrete",
-          "verts": 48,
-          "polys": 36,
-          "bbox_m": [
-            12.05,
-            169.91,
-            4.67,
-            12.36,
-            174.91,
-            12.35
-          ]
-        },
-        {
-          "name": "BlockH_W_Win_MullionsSills_1_mat_pillar_white",
-          "verts": 96,
-          "polys": 72,
-          "bbox_m": [
-            12.15,
-            170.04,
-            4.78,
-            12.33,
-            174.77,
-            13.72
-          ]
-        },
-        {
-          "name": "BlockH_E_Win_Glass",
-          "verts": 72,
-          "polys": 54,
-          "bbox_m": [
-            54.3,
-            165.0,
-            4.75,
-            54.6,
-            173.2,
-            13.75
-          ]
-        },
-        {
-          "name": "BlockH_E_Win_Frames",
-          "verts": 360,
-          "polys": 270,
-          "bbox_m": [
-            54.29,
-            164.88,
-            4.63,
-            54.71,
-            173.32,
-            13.89
-          ]
-        },
-        {
-          "name": "BlockH_E_Win_MullionsSills_0_mat_wall_cool_concrete",
-          "verts": 72,
-          "polys": 54,
-          "bbox_m": [
-            54.34,
-            164.92,
-            4.67,
-            54.74,
-            173.29,
-            12.35
-          ]
-        },
-        {
-          "name": "BlockH_E_Win_MullionsSills_1_mat_pillar_white",
-          "verts": 144,
-          "polys": 108,
-          "bbox_m": [
-            54.38,
-            165.03,
-            4.78,
-            54.64,
-            173.17,
-            13.72
-          ]
-        },
-        {
-          "name": "BlockH_S_Downspouts_0_mat_wall_light_grey",
-          "verts": 32,
-          "polys": 24,
-          "bbox_m": [
-            12.63,
-            161.26,
-            0.0,
-            53.66,
-            162.62,
-            15.2
-          ]
-        },
-        {
-          "name": "BlockH_S_Downspouts_1_mat_metal_iron_black",
-          "verts": 160,
-          "polys": 120,
-          "bbox_m": [
-            12.6,
-            161.27,
-            1.38,
-            53.69,
-            162.65,
-            12.62
-          ]
-        },
-        {
-          "name": "BlockH_N_Downspouts_0_mat_wall_light_grey",
-          "verts": 32,
-          "polys": 24,
-          "bbox_m": [
-            13.04,
-            176.89,
-            0.0,
-            54.06,
-            178.25,
-            15.2
-          ]
-        },
-        {
-          "name": "BlockH_N_Downspouts_1_mat_metal_iron_black",
-          "verts": 160,
-          "polys": 120,
-          "bbox_m": [
-            13.01,
-            176.86,
-            1.38,
-            54.09,
-            178.24,
-            12.62
-          ]
-        },
-        {
-          "name": "BlockH_Parapet",
-          "verts": 32,
-          "polys": 24,
-          "bbox_m": [
-            11.95,
-            161.25,
-            15.2,
-            54.74,
-            178.26,
-            16.15
-          ]
-        },
-        {
-          "name": "BlockH_ParapetCap",
-          "verts": 32,
-          "polys": 24,
-          "bbox_m": [
-            11.91,
-            161.21,
-            16.15,
-            54.78,
-            178.3,
-            16.22
-          ]
-        },
-        {
-          "name": "BlockH_RoofSlab",
-          "verts": 8,
-          "polys": 6,
-          "bbox_m": [
-            12.58,
-            161.57,
-            15.2,
-            54.02,
-            178.03,
-            15.32
-          ]
-        },
-        {
-          "name": "BlockH_RoofStairHead",
-          "verts": 8,
-          "polys": 6,
-          "bbox_m": [
-            50.4,
-            167.5,
-            15.2,
-            53.6,
-            171.7,
-            17.8
-          ]
-        },
-        {
-          "name": "BlockH_S_Doors_0_mat_wall_hcmus_yellow",
-          "verts": 24,
-          "polys": 18,
-          "bbox_m": [
-            13.08,
-            161.24,
-            0.15,
-            54.26,
-            162.63,
-            2.25
-          ]
-        },
-        {
-          "name": "BlockH_S_Doors_1_mat_pillar_white",
-          "verts": 24,
-          "polys": 18,
-          "bbox_m": [
-            21.07,
-            161.48,
-            0.0,
-            47.06,
-            162.38,
-            2.2
-          ]
-        },
-        {
-          "name": "BlockH_S_Doors_2_mat_glass_dark_curtain",
-          "verts": 24,
-          "polys": 18,
-          "bbox_m": [
-            21.22,
-            161.47,
-            0.1,
-            46.91,
-            162.3,
-            2.1
-          ]
-        },
-        {
-          "name": "BlockH_YellowArch_Pier_-1",
-          "verts": 8,
-          "polys": 6,
-          "bbox_m": [
-            34.3,
-            161.28,
-            0.0,
-            34.71,
-            161.79,
-            2.2
-          ]
-        },
-        {
-          "name": "BlockH_YellowArch_Pier_1",
-          "verts": 8,
-          "polys": 6,
-          "bbox_m": [
-            37.4,
-            161.19,
-            0.0,
-            37.81,
-            161.7,
-            2.2
-          ]
-        },
-        {
-          "name": "BlockH_YellowArch_Ring",
-          "verts": 112,
-          "polys": 84,
-          "bbox_m": [
-            34.3,
-            161.19,
-            2.2,
-            37.81,
-            161.79,
-            3.95
-          ]
-        },
-        {
-          "name": "BlockH_SecurityBooth_Body",
-          "verts": 8,
-          "polys": 6,
-          "bbox_m": [
-            18.74,
-            157.9,
-            0.0,
-            21.2,
-            160.17,
-            2.4
-          ]
-        },
-        {
-          "name": "BlockH_SecurityBooth_Roof",
-          "verts": 8,
-          "polys": 6,
-          "bbox_m": [
-            18.43,
-            157.59,
-            2.4,
-            21.51,
-            160.48,
-            2.55
-          ]
-        },
-        {
-          "name": "BlockH_SecurityBooth_Win_0_mat_glass_dark_curtain",
-          "verts": 8,
-          "polys": 6,
-          "bbox_m": [
-            18.95,
-            160.06,
-            0.9,
-            21.05,
-            160.17,
-            1.9
-          ]
-        },
-        {
-          "name": "BlockH_SecurityBooth_Win_1_mat_pillar_white",
-          "verts": 8,
-          "polys": 6,
-          "bbox_m": [
-            18.9,
-            160.04,
-            1.9,
-            21.11,
-            160.23,
-            2.0
-          ]
-        },
-        {
-          "name": "BlockH_West_Awning_H_0_mat_metal_shed_blue",
-          "verts": 16,
-          "polys": 12,
-          "bbox_m": [
-            9.94,
-            165.43,
-            2.85,
-            12.41,
-            175.49,
-            3.65
-          ]
-        },
-        {
-          "name": "BlockH_West_Awning_H_1_mat_metal_iron_black",
-          "verts": 16,
-          "polys": 12,
-          "bbox_m": [
-            9.99,
-            165.43,
-            0.0,
-            10.38,
-            175.55,
-            3.1
-          ]
-        },
-        {
-          "name": "BlockH_West_Awning_H_2_mat_wall_hcmus_yellow",
-          "verts": 32,
-          "polys": 24,
-          "bbox_m": [
-            11.98,
-            166.59,
-            6.9,
-            12.34,
-            173.94,
-            10.1
-          ]
-        },
-        {
-          "name": "BlockH_West_HSign_0_mat_wall_hcmus_yellow",
-          "verts": 24,
-          "polys": 18,
-          "bbox_m": [
-            12.03,
-            169.13,
-            5.3,
-            12.29,
-            172.74,
-            8.7
-          ]
-        },
-        {
-          "name": "BlockH_West_HSign_1_mat_metal_shed_blue",
-          "verts": 8,
-          "polys": 6,
-          "bbox_m": [
-            11.99,
-            166.14,
-            3.5,
-            12.33,
-            175.14,
-            4.3
-          ]
-        },
-        {
-          "name": "BlockH_West_SignH_UV",
-          "verts": 4,
-          "polys": 1,
-          "bbox_m": [
-            11.97,
-            169.04,
-            7.2,
-            12.04,
-            171.84,
-            10.0
-          ]
-        },
-        {
-          "name": "BlockH_South_SignH_UV",
-          "verts": 4,
-          "polys": 1,
-          "bbox_m": [
-            35.32,
-            161.2,
-            4.18,
-            36.77,
-            161.24,
-            5.62
-          ]
-        },
-        {
-          "name": "BlockH_FireEscape_0_mat_metal_iron_black",
-          "verts": 2056,
-          "polys": 1542,
-          "bbox_m": [
-            54.32,
-            166.87,
-            0.0,
-            56.5,
-            172.13,
-            16.2
-          ]
-        },
-        {
-          "name": "BlockH_South_BougainvilleaPergola_0_mat_metal_iron_black",
-          "verts": 96,
-          "polys": 72,
-          "bbox_m": [
-            41.07,
-            156.47,
-            0.0,
-            53.05,
-            159.93,
-            2.62
-          ]
-        },
-        {
-          "name": "BlockH_South_BougainvilleaPergola_1_mat_wood_olive_shutter",
-          "verts": 72,
-          "polys": 54,
-          "bbox_m": [
-            40.82,
-            156.57,
-            2.62,
-            53.3,
-            159.83,
-            2.7
-          ]
-        },
-        {
-          "name": "BlockH_South_BougainvilleaPergola_2_mat_foliage_canopy",
-          "verts": 56,
-          "polys": 42,
-          "bbox_m": [
-            40.86,
-            156.39,
-            2.61,
-            53.08,
-            157.71,
-            2.95
-          ]
-        },
-        {
-          "name": "BlockH_South_BougainvilleaPergola_3_mat_bougainvillea",
-          "verts": 56,
-          "polys": 42,
-          "bbox_m": [
-            41.15,
-            156.14,
-            2.48,
-            52.77,
-            159.7,
-            3.0
-          ]
-        },
-        {
-          "name": "BlockH_Pergola_Moto_00",
-          "verts": 1575,
-          "polys": 1267,
-          "bbox_m": [
-            41.34,
-            157.48,
-            0.0,
-            42.21,
-            159.34,
-            1.15
-          ]
-        },
-        {
-          "name": "BlockH_Pergola_Moto_01",
-          "verts": 1575,
-          "polys": 1267,
-          "bbox_m": [
-            42.7,
-            157.44,
-            0.0,
-            43.44,
-            159.25,
-            1.15
-          ]
-        },
-        {
-          "name": "BlockH_Pergola_Moto_02",
-          "verts": 1575,
-          "polys": 1267,
-          "bbox_m": [
-            43.93,
-            157.4,
-            0.0,
-            44.88,
-            159.28,
-            1.15
-          ]
-        },
-        {
-          "name": "BlockH_Pergola_Moto_03",
-          "verts": 1575,
-          "polys": 1267,
-          "bbox_m": [
-            45.25,
-            157.37,
-            0.0,
-            46.12,
-            159.23,
-            1.15
-          ]
-        },
-        {
-          "name": "BlockH_Pergola_Moto_04",
-          "verts": 1575,
-          "polys": 1267,
-          "bbox_m": [
-            46.64,
-            157.25,
-            0.0,
-            47.54,
-            159.12,
-            1.15
-          ]
-        },
-        {
-          "name": "BlockH_Pergola_Moto_05",
-          "verts": 1575,
-          "polys": 1267,
-          "bbox_m": [
-            47.92,
-            157.24,
-            0.0,
-            48.83,
-            159.12,
-            1.15
-          ]
-        },
-        {
-          "name": "BlockH_Pergola_Moto_06",
-          "verts": 1575,
-          "polys": 1267,
-          "bbox_m": [
-            49.34,
-            157.21,
-            0.0,
-            50.11,
-            159.04,
-            1.15
-          ]
-        },
-        {
-          "name": "BlockH_Pergola_Moto_07",
-          "verts": 1575,
-          "polys": 1267,
-          "bbox_m": [
-            50.65,
-            157.16,
-            0.0,
-            51.42,
-            158.99,
-            1.15
-          ]
-        },
-        {
-          "name": "BlockH_Pergola_Moto_08",
-          "verts": 1575,
-          "polys": 1267,
-          "bbox_m": [
-            51.91,
-            157.1,
-            0.0,
-            52.74,
-            158.95,
-            1.15
-          ]
-        },
-        {
-          "name": "BlockH_Pergola_Pot_00",
-          "verts": 502,
-          "polys": 552,
-          "bbox_m": [
-            39.92,
-            156.39,
-            0.0,
-            40.67,
-            157.11,
-            1.18
-          ]
-        },
-        {
-          "name": "BlockH_Pergola_Pot_01",
-          "verts": 502,
-          "polys": 552,
-          "bbox_m": [
-            46.18,
-            156.03,
-            0.0,
-            47.22,
-            157.07,
-            1.18
-          ]
-        },
-        {
-          "name": "BlockH_Pergola_Pot_02",
-          "verts": 502,
-          "polys": 552,
-          "bbox_m": [
-            53.35,
-            155.96,
-            0.0,
-            54.07,
-            156.7,
-            1.18
-          ]
-        },
-        {
-          "name": "BlockH_Pergola_Pot_03",
-          "verts": 502,
-          "polys": 552,
-          "bbox_m": [
-            57.0,
-            155.7,
-            0.0,
-            58.03,
-            156.74,
-            1.18
-          ]
-        },
-        {
-          "name": "BlockH_East_Pot_00",
-          "verts": 502,
-          "polys": 552,
-          "bbox_m": [
-            55.12,
-            163.84,
-            0.0,
-            56.13,
-            164.83,
-            1.18
-          ]
-        },
-        {
-          "name": "BlockH_East_Pot_01",
-          "verts": 502,
-          "polys": 552,
-          "bbox_m": [
-            55.39,
-            173.03,
-            0.0,
-            56.38,
-            174.03,
-            1.18
-          ]
-        },
-        {
-          "name": "BlockH_N_AC_L1_00",
-          "verts": 368,
-          "polys": 254,
-          "bbox_m": [
-            46.11,
-            177.08,
-            6.15,
-            47.05,
-            177.49,
-            6.75
-          ]
-        },
-        {
-          "name": "BlockH_N_AC_L1_01",
-          "verts": 368,
-          "polys": 254,
-          "bbox_m": [
-            38.12,
-            177.33,
-            6.15,
-            39.05,
-            177.73,
-            6.75
-          ]
-        },
-        {
-          "name": "BlockH_N_AC_L1_02",
-          "verts": 368,
-          "polys": 254,
-          "bbox_m": [
-            28.12,
-            177.63,
-            6.15,
-            29.06,
-            178.04,
-            6.75
-          ]
-        },
-        {
-          "name": "BlockH_N_AC_L1_03",
-          "verts": 368,
-          "polys": 254,
-          "bbox_m": [
-            18.13,
-            177.94,
-            6.15,
-            19.06,
-            178.35,
-            6.75
-          ]
-        },
-        {
-          "name": "BlockH_N_AC_L2_00",
-          "verts": 368,
-          "polys": 254,
-          "bbox_m": [
-            46.11,
-            177.08,
-            9.95,
-            47.05,
-            177.49,
-            10.55
-          ]
-        },
-        {
-          "name": "BlockH_N_AC_L2_01",
-          "verts": 368,
-          "polys": 254,
-          "bbox_m": [
-            38.12,
-            177.33,
-            9.95,
-            39.05,
-            177.73,
-            10.55
-          ]
-        },
-        {
-          "name": "BlockH_N_AC_L2_02",
-          "verts": 368,
-          "polys": 254,
-          "bbox_m": [
-            28.12,
-            177.63,
-            9.95,
-            29.06,
-            178.04,
-            10.55
-          ]
-        },
-        {
-          "name": "BlockH_N_AC_L2_03",
-          "verts": 368,
-          "polys": 254,
-          "bbox_m": [
-            18.13,
-            177.94,
-            9.95,
-            19.06,
-            178.35,
-            10.55
-          ]
-        },
-        {
-          "name": "BlockH_N_AC_L3_00",
-          "verts": 368,
-          "polys": 254,
-          "bbox_m": [
-            46.11,
-            177.08,
-            13.75,
-            47.05,
-            177.49,
-            14.35
-          ]
-        },
-        {
-          "name": "BlockH_N_AC_L3_01",
-          "verts": 368,
-          "polys": 254,
-          "bbox_m": [
-            38.12,
-            177.33,
-            13.75,
-            39.05,
-            177.73,
-            14.35
-          ]
-        },
-        {
-          "name": "BlockH_N_AC_L3_02",
-          "verts": 368,
-          "polys": 254,
-          "bbox_m": [
-            28.12,
-            177.63,
-            13.75,
-            29.06,
-            178.04,
-            14.35
-          ]
-        },
-        {
-          "name": "BlockH_N_AC_L3_03",
-          "verts": 368,
-          "polys": 254,
-          "bbox_m": [
-            18.13,
-            177.94,
-            13.75,
-            19.06,
-            178.35,
-            14.35
-          ]
-        },
-        {
-          "name": "BlockH_E_AC_00",
-          "verts": 368,
-          "polys": 254,
-          "bbox_m": [
-            54.33,
-            165.45,
-            9.9,
-            54.73,
-            166.38,
-            10.5
-          ]
-        },
-        {
-          "name": "BlockH_E_AC_01",
-          "verts": 368,
-          "polys": 254,
-          "bbox_m": [
-            54.49,
-            171.45,
-            9.9,
-            54.89,
-            172.38,
-            10.5
-          ]
-        },
-        {
-          "name": "BlockH_RoofTank_01",
-          "verts": 634,
-          "polys": 440,
-          "bbox_m": [
-            20.84,
-            169.1,
-            15.32,
-            22.16,
-            171.3,
-            17.24
-          ]
-        },
-        {
-          "name": "BlockH_RoofTank_02",
-          "verts": 634,
-          "polys": 440,
-          "bbox_m": [
-            23.84,
-            169.0,
-            15.32,
-            25.16,
-            171.2,
-            17.24
-          ]
-        },
-        {
-          "name": "BlockH_SolarHeater_01",
-          "verts": 676,
-          "polys": 442,
-          "bbox_m": [
-            29.53,
-            168.98,
-            15.32,
-            31.46,
-            170.68,
-            16.78
-          ]
-        },
-        {
-          "name": "BlockH_SolarHeater_02",
-          "verts": 676,
-          "polys": 442,
-          "bbox_m": [
-            32.53,
-            168.88,
-            15.32,
-            34.46,
-            170.58,
-            16.78
-          ]
-        },
-        {
-          "name": "BlockH_NorthStrip_SteppingStones_0_mat_wall_cool_concrete",
-          "verts": 144,
-          "polys": 108,
-          "bbox_m": [
-            13.25,
-            178.77,
-            0.0,
-            54.75,
-            179.9,
-            0.1
-          ]
-        },
-        {
-          "name": "NorthWestWing_Mass",
+          "name": "BlockH_WestWing_Mass",
           "verts": 8,
           "polys": 6,
           "bbox_m": [
@@ -22099,193 +20773,258 @@
             0.0,
             5.97,
             233.9,
-            11.2
+            14.8
           ]
         },
         {
-          "name": "NorthWestWing_E_Rail_37",
+          "name": "BlockH_WestWing_E_Rail_37",
           "verts": 336,
           "polys": 252,
           "bbox_m": [
             6.89,
             185.66,
-            3.73,
+            3.7,
             7.61,
             232.77,
-            4.78
+            4.75
           ]
         },
         {
-          "name": "NorthWestWing_E_Rail_74",
+          "name": "BlockH_WestWing_E_Rail_74",
           "verts": 336,
           "polys": 252,
           "bbox_m": [
             6.89,
             185.66,
-            7.47,
+            7.4,
             7.61,
             232.77,
-            8.52
+            8.45
           ]
         },
         {
-          "name": "NorthWestWing_E_Corridor_0_mat_wall_cool_concrete",
-          "verts": 32,
-          "polys": 24,
+          "name": "BlockH_WestWing_E_Rail_111",
+          "verts": 336,
+          "polys": 252,
+          "bbox_m": [
+            6.89,
+            185.66,
+            11.1,
+            7.61,
+            232.77,
+            12.15
+          ]
+        },
+        {
+          "name": "BlockH_WestWing_E_Corridor_0_mat_wall_cool_concrete",
+          "verts": 48,
+          "polys": 36,
           "bbox_m": [
             5.38,
             185.7,
-            3.47,
+            3.44,
             7.73,
             232.75,
-            7.58
+            11.21
           ]
         },
         {
-          "name": "NorthWestWing_E_Corridor_1_mat_wall_block_b_white",
-          "verts": 240,
-          "polys": 180,
+          "name": "BlockH_WestWing_E_Corridor_1_mat_wall_block_b_white",
+          "verts": 360,
+          "polys": 270,
           "bbox_m": [
             6.81,
             185.58,
-            3.73,
+            3.7,
             7.69,
             232.85,
-            11.2
+            14.8
           ]
         },
         {
-          "name": "NorthWestWing_E_Corridor_2_mat_metal_iron_black",
-          "verts": 16,
-          "polys": 12,
+          "name": "BlockH_WestWing_E_Corridor_2_mat_metal_iron_black",
+          "verts": 24,
+          "polys": 18,
           "bbox_m": [
             6.93,
             185.7,
-            4.78,
+            4.74,
             7.57,
             232.73,
-            8.56
+            12.19
           ]
         },
         {
-          "name": "NorthWestWing_E_Corridor_3_mat_lamp_globe",
-          "verts": 144,
-          "polys": 108,
+          "name": "BlockH_WestWing_E_Corridor_3_mat_lamp_globe",
+          "verts": 216,
+          "polys": 162,
           "bbox_m": [
             6.15,
             187.77,
-            7.15,
+            7.09,
             6.82,
             230.68,
-            10.93
+            14.53
           ]
         },
         {
-          "name": "NorthWestWing_E_Win_Glass",
-          "verts": 360,
-          "polys": 270,
+          "name": "BlockH_WestWing_E_Win_Glass",
+          "verts": 480,
+          "polys": 360,
           "bbox_m": [
             5.39,
             185.99,
             0.95,
             6.03,
             232.48,
-            9.92
+            13.55
           ]
         },
         {
-          "name": "NorthWestWing_E_Win_Frames",
-          "verts": 1800,
-          "polys": 1350,
+          "name": "BlockH_WestWing_E_Win_Frames",
+          "verts": 2400,
+          "polys": 1800,
           "bbox_m": [
             5.37,
             185.86,
             0.83,
             6.15,
             232.6,
-            10.06
+            13.69
           ]
         },
         {
-          "name": "NorthWestWing_E_Win_MullionsSills_0_mat_wall_cool_concrete",
-          "verts": 360,
-          "polys": 270,
+          "name": "BlockH_WestWing_E_Win_MullionsSills_0_mat_wall_cool_concrete",
+          "verts": 480,
+          "polys": 360,
           "bbox_m": [
             5.42,
             185.88,
             0.87,
             6.18,
             232.58,
-            8.42
+            12.05
           ]
         },
         {
-          "name": "NorthWestWing_E_Win_MullionsSills_1_mat_pillar_white",
-          "verts": 720,
-          "polys": 540,
+          "name": "BlockH_WestWing_E_Win_MullionsSills_1_mat_pillar_white",
+          "verts": 960,
+          "polys": 720,
           "bbox_m": [
             5.46,
             186.02,
             0.98,
             6.08,
             232.45,
-            9.89
+            13.52
           ]
         },
         {
-          "name": "NorthWestWing_W_Win_Glass",
-          "verts": 312,
-          "polys": 234,
+          "name": "BlockH_WestWing_W_Win_Glass",
+          "verts": 416,
+          "polys": 312,
           "bbox_m": [
             -3.83,
             187.04,
             0.95,
             -3.2,
             231.73,
-            9.72
+            13.35
           ]
         },
         {
-          "name": "NorthWestWing_W_Win_Frames",
-          "verts": 1560,
-          "polys": 1170,
+          "name": "BlockH_WestWing_W_Win_Frames",
+          "verts": 2080,
+          "polys": 1560,
           "bbox_m": [
             -3.94,
             186.92,
             0.83,
             -3.19,
             231.86,
-            9.86
+            13.49
           ]
         },
         {
-          "name": "NorthWestWing_W_Win_MullionsSills_0_mat_wall_cool_concrete",
-          "verts": 312,
-          "polys": 234,
+          "name": "BlockH_WestWing_W_Win_MullionsSills_0_mat_wall_cool_concrete",
+          "verts": 416,
+          "polys": 312,
           "bbox_m": [
             -3.97,
             186.95,
             0.87,
             -3.24,
             231.83,
-            8.42
+            12.05
           ]
         },
         {
-          "name": "NorthWestWing_W_Win_MullionsSills_1_mat_pillar_white",
-          "verts": 624,
-          "polys": 468,
+          "name": "BlockH_WestWing_W_Win_MullionsSills_1_mat_pillar_white",
+          "verts": 832,
+          "polys": 624,
           "bbox_m": [
             -3.88,
             187.07,
             0.98,
             -3.27,
             231.7,
-            9.69
+            13.32
           ]
         },
         {
-          "name": "NorthWestWing_E_Bands_0_mat_wall_cool_concrete",
+          "name": "BlockH_WestWing_S_Win_Glass",
+          "verts": 48,
+          "polys": 36,
+          "bbox_m": [
+            -1.46,
+            184.68,
+            4.65,
+            3.04,
+            184.83,
+            13.45
+          ]
+        },
+        {
+          "name": "BlockH_WestWing_S_Win_Frames",
+          "verts": 240,
+          "polys": 180,
+          "bbox_m": [
+            -1.58,
+            184.57,
+            4.53,
+            3.16,
+            184.84,
+            13.59
+          ]
+        },
+        {
+          "name": "BlockH_WestWing_S_Win_MullionsSills_0_mat_wall_cool_concrete",
+          "verts": 48,
+          "polys": 36,
+          "bbox_m": [
+            -1.55,
+            184.54,
+            4.57,
+            3.13,
+            184.79,
+            12.05
+          ]
+        },
+        {
+          "name": "BlockH_WestWing_S_Win_MullionsSills_1_mat_pillar_white",
+          "verts": 96,
+          "polys": 72,
+          "bbox_m": [
+            -1.43,
+            184.63,
+            4.68,
+            3.01,
+            184.76,
+            13.42
+          ]
+        },
+        {
+          "name": "BlockH_WestWing_E_Bands_0_mat_wall_cool_concrete",
           "verts": 8,
           "polys": 6,
           "bbox_m": [
@@ -22298,7 +21037,7 @@
           ]
         },
         {
-          "name": "NorthWestWing_E_Downspouts_0_mat_wall_light_grey",
+          "name": "BlockH_WestWing_E_Downspouts_0_mat_wall_light_grey",
           "verts": 32,
           "polys": 24,
           "bbox_m": [
@@ -22307,63 +21046,63 @@
             0.0,
             6.1,
             232.6,
-            11.2
+            14.8
           ]
         },
         {
-          "name": "NorthWestWing_E_Downspouts_1_mat_metal_iron_black",
-          "verts": 128,
-          "polys": 96,
+          "name": "BlockH_WestWing_E_Downspouts_1_mat_metal_iron_black",
+          "verts": 160,
+          "polys": 120,
           "bbox_m": [
             5.39,
             185.84,
             1.38,
             6.09,
             232.63,
-            9.82
+            12.62
           ]
         },
         {
-          "name": "NorthWestWing_Parapet",
+          "name": "BlockH_WestWing_Parapet",
           "verts": 32,
           "polys": 24,
           "bbox_m": [
             -3.91,
             184.59,
-            11.2,
+            14.8,
             6.1,
             234.03,
-            12.15
+            15.75
           ]
         },
         {
-          "name": "NorthWestWing_ParapetCap",
+          "name": "BlockH_WestWing_ParapetCap",
           "verts": 32,
           "polys": 24,
           "bbox_m": [
             -3.95,
             184.55,
-            12.15,
+            15.75,
             6.14,
             234.07,
-            12.22
+            15.82
           ]
         },
         {
-          "name": "NorthWestWing_Roof",
+          "name": "BlockH_WestWing_Roof",
           "verts": 8,
           "polys": 6,
           "bbox_m": [
             -3.29,
             185.72,
-            11.2,
+            14.8,
             5.89,
             232.88,
-            11.34
+            14.94
           ]
         },
         {
-          "name": "NorthWestWing_Stairwell_186",
+          "name": "BlockH_WestWing_Stairwell_186",
           "verts": 8,
           "polys": 6,
           "bbox_m": [
@@ -22372,11 +21111,11 @@
             0.0,
             7.6,
             187.7,
-            12.2
+            15.8
           ]
         },
         {
-          "name": "NorthWestWing_Stairwell_232",
+          "name": "BlockH_WestWing_Stairwell_232",
           "verts": 8,
           "polys": 6,
           "bbox_m": [
@@ -22385,33 +21124,137 @@
             0.0,
             7.6,
             233.7,
-            12.2
+            15.8
           ]
         },
         {
-          "name": "NorthWestWing_RoofTank_01",
+          "name": "BlockH_South_ITAwnings_0_mat_metal_shed_blue",
+          "verts": 16,
+          "polys": 12,
+          "bbox_m": [
+            -3.42,
+            182.48,
+            2.81,
+            4.97,
+            184.81,
+            3.61
+          ]
+        },
+        {
+          "name": "BlockH_South_ITAwnings_1_mat_metal_iron_black",
+          "verts": 16,
+          "polys": 12,
+          "bbox_m": [
+            -3.08,
+            182.52,
+            0.0,
+            4.6,
+            182.77,
+            3.1
+          ]
+        },
+        {
+          "name": "BlockH_South_SignH_UV",
+          "verts": 4,
+          "polys": 1,
+          "bbox_m": [
+            -0.41,
+            184.5,
+            5.0,
+            1.99,
+            184.53,
+            7.4
+          ]
+        },
+        {
+          "name": "BlockH_RoofTank_01",
           "verts": 634,
           "polys": 440,
           "bbox_m": [
             0.55,
             202.91,
-            11.34,
+            14.94,
             1.85,
             205.09,
-            13.26
+            16.86
           ]
         },
         {
-          "name": "NorthWestWing_RoofTank_02",
+          "name": "BlockH_RoofTank_02",
           "verts": 634,
           "polys": 440,
           "bbox_m": [
             0.55,
             206.91,
-            11.34,
+            14.94,
             1.85,
             209.09,
-            13.26
+            16.86
+          ]
+        },
+        {
+          "name": "BlockH_SolarHeater_01",
+          "verts": 676,
+          "polys": 442,
+          "bbox_m": [
+            0.24,
+            213.09,
+            14.94,
+            2.16,
+            214.77,
+            16.4
+          ]
+        },
+        {
+          "name": "BlockH_E_AC_00",
+          "verts": 368,
+          "polys": 254,
+          "bbox_m": [
+            5.48,
+            192.29,
+            9.6,
+            5.87,
+            193.22,
+            10.2
+          ]
+        },
+        {
+          "name": "BlockH_E_AC_01",
+          "verts": 368,
+          "polys": 254,
+          "bbox_m": [
+            5.6,
+            202.29,
+            9.6,
+            5.99,
+            203.22,
+            10.2
+          ]
+        },
+        {
+          "name": "BlockH_E_AC_02",
+          "verts": 368,
+          "polys": 254,
+          "bbox_m": [
+            5.75,
+            214.29,
+            9.6,
+            6.14,
+            215.22,
+            10.2
+          ]
+        },
+        {
+          "name": "BlockH_E_AC_03",
+          "verts": 368,
+          "polys": 254,
+          "bbox_m": [
+            5.87,
+            224.29,
+            9.6,
+            6.26,
+            225.22,
+            10.2
           ]
         },
         {
@@ -23231,6 +22074,19 @@
             47.1,
             222.95,
             1.34
+          ]
+        },
+        {
+          "name": "BlockK_FireEscape_0_mat_metal_iron_black",
+          "verts": 2376,
+          "polys": 1782,
+          "bbox_m": [
+            43.55,
+            183.57,
+            0.0,
+            45.65,
+            188.83,
+            19.6
           ]
         },
         {
@@ -27284,7 +26140,7 @@
       ]
     },
     "07_Trees_Props_Perimeter": {
-      "mesh_count": 259,
+      "mesh_count": 258,
       "objects": [
         {
           "name": "Street_Safety_Rail_Posts",
@@ -27798,11 +26654,11 @@
           "verts": 48,
           "polys": 26,
           "bbox_m": [
-            48.3,
-            121.8,
+            9.6,
+            177.4,
             0.0,
-            52.7,
-            126.2,
+            13.6,
+            181.4,
             0.42
           ]
         },
@@ -27811,11 +26667,11 @@
           "verts": 48,
           "polys": 26,
           "bbox_m": [
-            48.46,
-            121.96,
+            9.76,
+            177.56,
             0.36,
-            52.54,
-            126.04,
+            13.44,
+            181.24,
             0.44
           ]
         },
@@ -27824,11 +26680,11 @@
           "verts": 10261,
           "polys": 7344,
           "bbox_m": [
-            41.53,
-            115.75,
+            2.63,
+            171.15,
             0.38,
-            59.06,
-            132.96,
+            20.16,
+            188.36,
             11.49
           ]
         },
@@ -27837,11 +26693,11 @@
           "verts": 672,
           "polys": 504,
           "bbox_m": [
-            48.18,
-            121.68,
+            9.48,
+            177.28,
             0.0,
-            52.82,
-            126.32,
+            13.72,
+            181.52,
             0.92
           ]
         },
@@ -27850,11 +26706,11 @@
           "verts": 8,
           "polys": 6,
           "bbox_m": [
-            50.46,
-            126.58,
+            11.56,
+            181.78,
             0.0,
-            50.54,
-            126.66,
+            11.64,
+            181.86,
             1.15
           ]
         },
@@ -27863,11 +26719,11 @@
           "verts": 8,
           "polys": 2,
           "bbox_m": [
-            49.78,
-            126.67,
+            10.88,
+            181.87,
             0.92,
-            51.22,
-            126.68,
+            12.33,
+            181.88,
             1.38
           ]
         },
@@ -27954,11 +26810,11 @@
           "verts": 360,
           "polys": 232,
           "bbox_m": [
-            43.83,
-            152.16,
+            9.96,
+            160.63,
             0.02,
-            45.77,
-            156.64,
+            14.44,
+            162.57,
             1.46
           ]
         },
@@ -27967,11 +26823,11 @@
           "verts": 360,
           "polys": 232,
           "bbox_m": [
-            49.03,
-            152.16,
+            9.96,
+            163.33,
             0.02,
-            50.97,
-            156.64,
+            14.44,
+            165.27,
             1.46
           ]
         },
@@ -27980,11 +26836,37 @@
           "verts": 360,
           "polys": 232,
           "bbox_m": [
-            54.23,
-            152.16,
+            9.96,
+            166.03,
             0.02,
-            56.17,
-            156.64,
+            14.44,
+            167.97,
+            1.46
+          ]
+        },
+        {
+          "name": "Sedan_LibraryPlaza_03",
+          "verts": 360,
+          "polys": 232,
+          "bbox_m": [
+            9.96,
+            168.73,
+            0.02,
+            14.44,
+            170.67,
+            1.46
+          ]
+        },
+        {
+          "name": "Sedan_LibraryPlaza_04",
+          "verts": 360,
+          "polys": 232,
+          "bbox_m": [
+            37.03,
+            178.16,
+            0.02,
+            38.97,
+            182.64,
             1.46
           ]
         },
@@ -29211,145 +28093,106 @@
           ]
         },
         {
-          "name": "Moto_BlockH_South_00",
+          "name": "Moto_LibraryG_South_00",
           "verts": 1642,
           "polys": 1307,
           "bbox_m": [
-            18.37,
-            145.48,
+            39.87,
+            147.48,
             0.03,
-            19.41,
+            40.91,
+            149.46,
+            1.17
+          ]
+        },
+        {
+          "name": "Moto_LibraryG_South_01",
+          "verts": 1575,
+          "polys": 1267,
+          "bbox_m": [
+            41.62,
+            147.64,
+            0.03,
+            42.54,
+            149.51,
+            1.17
+          ]
+        },
+        {
+          "name": "Moto_LibraryG_South_02",
+          "verts": 1575,
+          "polys": 1267,
+          "bbox_m": [
+            43.48,
             147.46,
+            0.03,
+            44.43,
+            149.35,
             1.17
           ]
         },
         {
-          "name": "Moto_BlockH_South_01",
+          "name": "Moto_LibraryG_South_03",
           "verts": 1575,
           "polys": 1267,
           "bbox_m": [
-            20.21,
-            145.64,
+            45.07,
+            147.48,
             0.03,
-            21.13,
+            45.95,
+            149.35,
+            1.17
+          ]
+        },
+        {
+          "name": "Moto_LibraryG_South_04",
+          "verts": 406,
+          "polys": 326,
+          "bbox_m": [
+            46.99,
             147.51,
-            1.17
-          ]
-        },
-        {
-          "name": "Moto_BlockH_South_02",
-          "verts": 1575,
-          "polys": 1267,
-          "bbox_m": [
-            22.15,
-            145.46,
             0.03,
-            23.1,
-            147.35,
-            1.17
-          ]
-        },
-        {
-          "name": "Moto_BlockH_South_03",
-          "verts": 1575,
-          "polys": 1267,
-          "bbox_m": [
-            23.83,
-            145.48,
-            0.03,
-            24.71,
-            147.35,
-            1.17
-          ]
-        },
-        {
-          "name": "Moto_BlockH_South_04",
-          "verts": 406,
-          "polys": 326,
-          "bbox_m": [
-            25.84,
-            145.51,
-            0.03,
-            26.5,
-            147.3,
+            47.66,
+            149.3,
             1.04
           ]
         },
         {
-          "name": "Moto_BlockH_South_05",
+          "name": "Moto_LibraryG_South_05",
           "verts": 406,
           "polys": 326,
           "bbox_m": [
-            27.56,
-            145.62,
+            48.63,
+            147.62,
             0.03,
-            28.37,
-            147.44,
+            49.44,
+            149.44,
             1.04
           ]
         },
         {
-          "name": "Moto_BlockH_South_06",
+          "name": "Moto_LibraryG_South_06",
           "verts": 1575,
           "polys": 1267,
           "bbox_m": [
-            29.34,
-            145.52,
+            50.33,
+            147.52,
             0.03,
-            30.41,
-            147.43,
+            51.4,
+            149.43,
             1.17
           ]
         },
         {
-          "name": "Moto_BlockH_South_07",
+          "name": "Moto_LibraryG_South_07",
           "verts": 1642,
           "polys": 1307,
           "bbox_m": [
-            31.19,
-            145.53,
+            52.09,
+            147.53,
             0.03,
-            32.08,
-            147.47,
-            1.17
-          ]
-        },
-        {
-          "name": "Moto_BlockH_South_08",
-          "verts": 1575,
-          "polys": 1267,
-          "bbox_m": [
-            33.1,
-            145.45,
-            0.03,
-            33.88,
-            147.28,
-            1.17
-          ]
-        },
-        {
-          "name": "Moto_BlockH_South_09",
-          "verts": 1575,
-          "polys": 1267,
-          "bbox_m": [
-            34.69,
-            145.7,
-            0.03,
-            35.51,
-            147.55,
-            1.17
-          ]
-        },
-        {
-          "name": "Moto_BlockH_South_10",
-          "verts": 1575,
-          "polys": 1267,
-          "bbox_m": [
-            36.36,
-            145.48,
-            0.03,
-            37.34,
-            147.37,
+            52.98,
+            149.47,
             1.17
           ]
         },
@@ -29774,11 +28617,11 @@
           "verts": 88,
           "polys": 66,
           "bbox_m": [
-            45.38,
-            128.3,
+            14.38,
+            180.9,
             0.02,
-            47.02,
-            128.86,
+            16.02,
+            181.46,
             0.86
           ]
         },
@@ -29787,11 +28630,11 @@
           "verts": 88,
           "polys": 66,
           "bbox_m": [
-            53.98,
-            128.3,
+            42.68,
+            180.5,
             0.02,
-            55.62,
-            128.86,
+            44.32,
+            181.06,
             0.86
           ]
         },
@@ -29852,11 +28695,11 @@
           "verts": 128,
           "polys": 92,
           "bbox_m": [
-            43.73,
-            121.34,
+            16.33,
+            179.54,
             0.02,
-            44.67,
-            121.86,
+            17.27,
+            180.06,
             1.12
           ]
         },
@@ -29865,11 +28708,11 @@
           "verts": 128,
           "polys": 92,
           "bbox_m": [
-            56.33,
-            121.34,
+            45.73,
+            179.34,
             0.02,
-            57.27,
-            121.86,
+            46.67,
+            179.86,
             1.12
           ]
         },
@@ -30538,41 +29381,41 @@
         },
         {
           "name": "West_BikeCanopy_Steel_Posts",
-          "verts": 240,
-          "polys": 180,
+          "verts": 464,
+          "polys": 348,
           "bbox_m": [
-            0.5,
+            -0.85,
             47.95,
             0.0,
             4.6,
-            104.05,
+            171.55,
             2.85
           ]
         },
         {
           "name": "West_BikeCanopy_Steel_Frame",
-          "verts": 136,
-          "polys": 102,
+          "verts": 264,
+          "polys": 198,
           "bbox_m": [
-            0.51,
+            -0.84,
             47.97,
             2.8,
             4.59,
-            104.04,
+            174.0,
             2.89
           ]
         },
         {
           "name": "West_BikeCanopy_Polycarbonate_Arch",
-          "verts": 48,
-          "polys": 36,
+          "verts": 96,
+          "polys": 72,
           "bbox_m": [
-            0.52,
+            -0.83,
             48.0,
             2.82,
             4.58,
-            104.0,
-            3.6
+            174.0,
+            3.56
           ]
         },
         {
@@ -30660,17 +29503,17 @@
       "objects": []
     }
   },
-  "total_mesh_objects": 2355,
-  "unique_mesh_datablocks": 1805,
-  "uv_mesh_count": 2355,
+  "total_mesh_objects": 2266,
+  "unique_mesh_datablocks": 1753,
+  "uv_mesh_count": 2266,
   "uv_coverage_pct": 100.0,
   "textured_material_count": 83,
   "packed_image_count": 73,
   "asset_library_stats": {
     "unique_templates": 36,
-    "placed_instances": 591
+    "placed_instances": 554
   },
-  "glb_size_mb": 14.31,
+  "glb_size_mb": 14.07,
   "render_engine_primary": "BLENDER_EEVEE",
   "hero_cycles_renders": [
     "hero_01_block_a_cycles.png",
@@ -30681,14 +29524,14 @@
     "interior_03_canteen_c_hall.png",
     "interior_04_gym_tdtt_arena.png"
   ],
-  "total_vertices": 1534163,
-  "total_polygons": 1011955,
+  "total_vertices": 1480912,
+  "total_polygons": 969860,
   "bounds_m": {
     "xMin": -27.99,
     "xMax": 175.5,
     "yMin": -16.05,
     "yMax": 274.55,
     "zMin": 0.0,
-    "zMax": 40.28
+    "zMax": 40.18
   }
 }
