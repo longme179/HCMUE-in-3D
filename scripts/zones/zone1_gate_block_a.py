@@ -1514,10 +1514,6 @@ def build_block_a(spec, buildings, P, col, assets: AssetLibrary):
     add_cylinder("FrontYard_Flagpole_Base", (60.0, 11.0), 0.5, 0.0, 0.5, 12, col, terra)
     add_cylinder("FrontYard_Flagpole", (60.0, 11.0), 0.12, 0.5, 11.5, 12, col, pcream, 0.06)
     add_cylinder("FrontYard_FlagpoleBall", (60.0, 11.0), 0.15, 11.5, 11.75, 10, col, P("mat_wall_colonial_ochre"))
-    if "mat_sign_vietnam_flag" in P._m:
-        add_uv_quad("FrontYard_Flag", (61.3, 11.0, 10.5), 2.6, 1.6, 0.0, col, P("mat_sign_vietnam_flag"), double_sided=True)
-    else:
-        add_box("FrontYard_Flag", (61.4, 11.0), (2.6, 0.04, 1.6), 9.7, col, sign_red)
     add_box("FrontYard_DirectoryBoard", (46.0, 11.0), (4.4, 0.16, 2.2), 1.1, col, blue)
     if "mat_sign_majors_36" in P._m:
         add_uv_quad("FrontYard_DirectoryMajorsUV", (46.0, 10.88, 2.20), 4.1, 1.95, 0.0, col, P("mat_sign_majors_36"), double_sided=True)

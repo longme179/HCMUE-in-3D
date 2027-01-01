@@ -618,8 +618,6 @@ def _flagpole(col, P):
     add_cylinder("THTH_Flagpole_Mast", (fx, fy), 0.075, 0.80, 10.0, 12, col, P["white"], top_radius=0.04)
     add_cylinder("THTH_Flagpole_Finial", (fx, fy), 0.09, 10.0, 10.20, 10, col, P["gold"], top_radius=0.02)
     add_cylinder("THTH_Flagpole_Halyard", (fx + 0.09, fy), 0.012, 1.25, 9.85, 6, col, P["iron"])
-    add_uv_quad("THTH_Flagpole_VietnamFlag_S", (fx + 0.98, fy - 0.015, 9.24), 1.86, 1.24, 0.0, col, P["vietnam_flag"])
-    add_uv_quad("THTH_Flagpole_VietnamFlag_N", (fx + 0.98, fy + 0.015, 9.24), 1.86, 1.24, 180.0, col, P["vietnam_flag"])
 
 
 def _courtyard_props(col, assets):
@@ -672,7 +670,6 @@ def build(spec, buildings, cols, mats, assets=None):
         "led_j": _pick(mats, "mat_led_thth_j", "mat_sign_red_header"),
         "sign_j": _pick(mats, "mat_sign_letter_j", "mat_sign_red_header"),
         "sign_canteen": _pick(mats, "mat_sign_canteen", "mat_sign_red_header"),
-        "vietnam_flag": _pick(mats, "mat_sign_vietnam_flag", "mat_sign_red_header"),
         "lamp": _pick(mats, "mat_lamp_globe", "mat_pillar_white"),
         "pipe": _pick(mats, "mat_wall_light_grey", "mat_wall_cool_concrete"),
     }

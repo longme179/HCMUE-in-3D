@@ -882,16 +882,6 @@ d 1.000000
 illum 2
 map_Kd sign_toxic_plant.png
 
-newmtl mat_sign_vietnam_flag
-Ns 360.000000
-Ka 1.000000 1.000000 1.000000
-Ks 0.500000 0.500000 0.500000
-Ke 0.000000 0.000000 0.000000
-Ni 1.500000
-d 1.000000
-illum 2
-map_Kd sign_vietnam_flag.png
-
 newmtl mat_sign_warning_yellow
 Ns 250.000000
 Ka 1.000000 1.000000 1.000000

@@ -578,7 +578,7 @@
       ]
     },
     "01_Zone1_Gate_BlockA": {
-      "mesh_count": 834,
+      "mesh_count": 833,
       "objects": [
         {
           "name": "Fence280_MasonryBase",
@@ -11355,19 +11355,6 @@
             60.14,
             11.15,
             11.75
-          ]
-        },
-        {
-          "name": "FrontYard_Flag",
-          "verts": 8,
-          "polys": 2,
-          "bbox_m": [
-            60.0,
-            11.0,
-            9.7,
-            62.6,
-            11.01,
-            11.3
           ]
         },
         {
@@ -22716,7 +22703,7 @@
       ]
     },
     "06_Zone6_THTH_BlockI_J": {
-      "mesh_count": 263,
+      "mesh_count": 261,
       "objects": [
         {
           "name": "THTH_Colonial_Mass",
@@ -25992,32 +25979,6 @@
             34.1,
             255.51,
             9.85
-          ]
-        },
-        {
-          "name": "THTH_Flagpole_VietnamFlag_S",
-          "verts": 4,
-          "polys": 1,
-          "bbox_m": [
-            34.05,
-            255.49,
-            8.62,
-            35.91,
-            255.49,
-            9.86
-          ]
-        },
-        {
-          "name": "THTH_Flagpole_VietnamFlag_N",
-          "verts": 4,
-          "polys": 1,
-          "bbox_m": [
-            34.05,
-            255.51,
-            8.62,
-            35.91,
-            255.51,
-            9.86
           ]
         },
         {
@@ -29503,17 +29464,17 @@
       "objects": []
     }
   },
-  "total_mesh_objects": 2266,
-  "unique_mesh_datablocks": 1753,
-  "uv_mesh_count": 2266,
+  "total_mesh_objects": 2263,
+  "unique_mesh_datablocks": 1750,
+  "uv_mesh_count": 2263,
   "uv_coverage_pct": 100.0,
-  "textured_material_count": 83,
-  "packed_image_count": 73,
+  "textured_material_count": 82,
+  "packed_image_count": 72,
   "asset_library_stats": {
     "unique_templates": 36,
     "placed_instances": 554
   },
-  "glb_size_mb": 14.07,
+  "glb_size_mb": 14.06,
   "render_engine_primary": "BLENDER_EEVEE",
   "hero_cycles_renders": [
     "hero_01_block_a_cycles.png",
@@ -29524,8 +29485,8 @@
     "interior_03_canteen_c_hall.png",
     "interior_04_gym_tdtt_arena.png"
   ],
-  "total_vertices": 1480912,
-  "total_polygons": 969860,
+  "total_vertices": 1480896,
+  "total_polygons": 969856,
   "bounds_m": {
     "xMin": -27.99,
     "xMax": 175.5,

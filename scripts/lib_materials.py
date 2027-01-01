@@ -195,20 +195,6 @@ def _generate_signage_textures(out_dir: Path) -> dict[str, Path]:
         serif=False,
     )
 
-    vn = Image.new("RGB", (512, 320), (218, 37, 29))
-    dv = ImageDraw.Draw(vn)
-    cx_f, cy_f = 256.0, 160.0
-    r_out, r_in = 84.0, 32.0
-    star_pts = []
-    for i in range(10):
-        ang = math.radians(-90.0 + i * 36.0)
-        r = r_out if i % 2 == 0 else r_in
-        star_pts.append((cx_f + r * math.cos(ang), cy_f + r * math.sin(ang)))
-    dv.polygon(star_pts, fill=(255, 255, 0))
-    p_vn = out_dir / "sign_vietnam_flag.png"
-    vn.save(p_vn, format="PNG", optimize=True)
-    paths["sign_vietnam_flag"] = p_vn
-
     g2 = Image.new("RGB", (1024, 192), (18, 62, 138))
     d = ImageDraw.Draw(g2)
     d.rectangle([0, 0, 1024, 96], fill=(186, 32, 32))
@@ -875,7 +861,6 @@ def build_pbr_materials(
 
     sign_keys = [
         "sign_gate1_title",
-        "sign_vietnam_flag",
         "sign_gate2_thth",
         "sign_bookshop",
         "sign_canteen",

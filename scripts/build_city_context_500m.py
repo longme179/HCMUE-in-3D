@@ -342,7 +342,6 @@ def build_city_materials() -> dict[str, bpy.types.Material]:
     m["wood_brown"] = _make_pbr_mat("city_wood_brown", (0.26, 0.15, 0.08, 1.0), 0.72, pbr_set="wood_planks", uv_scale=1.0, tex_mix=0.48, nor_strength=0.48)
     m["iron_dark"] = _make_pbr_mat("city_iron_dark", (0.11, 0.12, 0.14, 1.0), 0.38, metallic=0.70)
     m["gold_accent"] = _make_pbr_mat("city_gold_accent", (0.88, 0.69, 0.20, 1.0), 0.26, metallic=0.82)
-    m["flag_vn_red"] = _make_pbr_mat("city_flag_vn_red", (0.84, 0.09, 0.10, 1.0), 0.65)
     m["clock_green_dial"] = _make_pbr_mat("city_clock_green_dial", (0.12, 0.34, 0.26, 1.0), 0.32, coat=0.3)
     m["glass_dark"] = _make_pbr_mat("city_glass_dark", (0.09, 0.20, 0.26, 1.0), 0.10, metallic=0.22, coat=0.55)
     m["glass_sky"] = _make_pbr_mat("city_glass_sky", (0.16, 0.36, 0.48, 1.0), 0.09, metallic=0.24, coat=0.60)
@@ -771,16 +770,11 @@ class CityBatcher:
                 pass
 
     def add_flagpole(self, x: float, y: float, z0: float = 0.0, height: float = 11.5, flag_dir_rad: float = 0.2) -> None:
+        """Architectural flagpole mast without national flag cloth (omitted for legal compliance)."""
+        _ = flag_dir_rad
         self.add_box("trim_white", x, y, z0, 1.35, 1.35, 0.55)
         self.add_cylinder("trim_white", x, y, z0 + 0.55, 0.09, 0.045, height - 0.55, segs=10)
         self.add_cylinder("gold_accent", x, y, z0 + height, 0.11, 0.11, 0.22, segs=10)
-        # Vietnamese red flag with golden star centered!
-        fw, fh = 2.4, 1.6
-        fx = x + math.cos(flag_dir_rad) * (fw * 0.5 + 0.06)
-        fy = y + math.sin(flag_dir_rad) * (fw * 0.5 + 0.06)
-        fz = z0 + height - fh - 0.15
-        self.add_box("flag_vn_red", fx, fy, fz, fw, 0.05, fh, yaw_rad=flag_dir_rad)
-        self.add_box("gold_accent", fx, fy, fz + fh * 0.34, 0.52, 0.08, 0.52, yaw_rad=flag_dir_rad)
 
     def add_potted_bonsai(self, x: float, y: float, z0: float = 0.0, scale: float = 1.0) -> None:
         self.add_cylinder("pot_terracotta", x, y, z0, 0.36 * scale, 0.44 * scale, 0.58 * scale, segs=10)
@@ -1412,7 +1406,7 @@ def build_hcmus_campus(
     build_hcmus_corridor_wing(1042586775, 2, pitched_roof=True)   # Lecture hall 1 (2F cream colonnade)
     build_hcmus_corridor_wing(1193181474, 2, pitched_roof=False)  # Canteen
 
-    # Iconic HCMUS Courtyard Flagpole + Vietnamese Flag + Giant Ancient Courtyard Tree in Octagonal Planter!
+    # Iconic HCMUS Courtyard Flagpole + Giant Ancient Courtyard Tree in Octagonal Planter!
     batch.add_flagpole(100.0, 190.5, 0.0, height=11.8, flag_dir_rad=-0.2)
     batch.add_cylinder("hcmus_terracotta", 112.0, 190.0, 0.0, 2.5, 2.6, 0.55, segs=8)
     batch.add_cylinder("grass_lawn", 112.0, 190.0, 0.52, 2.25, 2.25, 0.08, segs=8)
