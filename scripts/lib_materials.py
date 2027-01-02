@@ -354,6 +354,372 @@ def _generate_signage_textures(out_dir: Path) -> dict[str, Path]:
         border_w=6,
     )
 
+    # Authentic HCMUE Sảnh B (Khu Tự Học) 60x60cm glossy cream porcelain tile texture (2x2 grid = 1.2m tile)
+    tile_sz = 512
+    tile = Image.new("RGB", (tile_sz, tile_sz), (232, 226, 212))
+    td = ImageDraw.Draw(tile)
+    rng_t = np.random.default_rng(2026)
+    noise_arr = rng_t.normal(0.0, 2.6, (tile_sz, tile_sz, 1))
+    base_arr = np.asarray(tile, dtype=np.float32) + noise_arr
+    # Subtle warm marble veining patches
+    yy, xx = np.mgrid[0:tile_sz, 0:tile_sz]
+    vein = 4.2 * np.sin((xx * 0.025) + 1.8 * np.sin(yy * 0.018))
+    base_arr[..., 0] = np.clip(base_arr[..., 0] + vein * 0.85, 195, 246)
+    base_arr[..., 1] = np.clip(base_arr[..., 1] + vein * 0.82, 188, 242)
+    base_arr[..., 2] = np.clip(base_arr[..., 2] + vein * 0.72, 174, 232)
+    tile = Image.fromarray(base_arr.astype(np.uint8), mode="RGB")
+    td = ImageDraw.Draw(tile)
+    grout = (182, 174, 158)
+    for gpos in (0, tile_sz // 2):
+        td.line([(gpos, 0), (gpos, tile_sz)], fill=grout, width=3)
+        td.line([(0, gpos), (tile_sz, gpos)], fill=grout, width=3)
+    p_tile = out_dir / "sanhb_tile_cream.png"
+    tile.save(p_tile, format="PNG", optimize=True)
+    paths["sanhb_tile_cream"] = p_tile
+
+    # Sảnh B Green-Bordered Column Rules Poster ("NỘI QUY KHU TỰ HỌC")
+    nq = Image.new("RGB", (384, 576), (248, 250, 248))
+    dn = ImageDraw.Draw(nq)
+    dn.rectangle([6, 6, 377, 569], outline=(24, 134, 72), width=10)
+    dn.rectangle([10, 10, 373, 104], fill=(22, 136, 72))
+    dn.text((192, 42), "NỘI QUY KHU TỰ HỌC", fill=(255, 255, 255), font=_fit_font(dn, "NỘI QUY KHU TỰ HỌC", 336, 28), anchor="mm")
+    dn.text((192, 78), "SẢNH B · ĐH SƯ PHẠM TP.HCM", fill=(226, 252, 232), font=_load_font(16), anchor="mm")
+    for row_i in range(6):
+        ry = 136 + row_i * 58
+        dn.ellipse([30, ry - 9, 48, ry + 9], fill=(26, 146, 78))
+        dn.rectangle([62, ry - 8, 344, ry + 4], fill=(72, 92, 84))
+        dn.rectangle([62, ry + 12, 290 - (row_i % 3) * 32, ry + 20], fill=(142, 158, 150))
+    dn.rectangle([30, 496, 354, 544], fill=(226, 246, 232), outline=(28, 144, 78), width=3)
+    dn.text((192, 520), "GIỮ VỆ SINH & TRẬT TỰ CHUNG", fill=(18, 108, 56), font=_load_font(16), anchor="mm")
+    p_nq = out_dir / "sign_sanhb_noiquy_green.png"
+    nq.save(p_nq, format="PNG", optimize=True)
+    paths["sign_sanhb_noiquy_green"] = p_nq
+
+    # Sảnh B Dark-Blue Column Notice Board ("THÔNG BÁO SINH VIÊN")
+    nb = Image.new("RGB", (384, 512), (20, 56, 128))
+    db = ImageDraw.Draw(nb)
+    db.rectangle([8, 8, 375, 503], outline=(232, 240, 252), width=6)
+    db.rectangle([18, 18, 365, 92], fill=(14, 42, 102))
+    db.text((192, 55), "THÔNG BÁO SINH VIÊN", fill=(255, 255, 255), font=_fit_font(db, "THÔNG BÁO SINH VIÊN", 320, 26), anchor="mm")
+    for r_i in range(7):
+        ry = 122 + r_i * 48
+        db.rectangle([32, ry, 348, ry + 10], fill=(214, 228, 248))
+        db.rectangle([32, ry + 18, 280 - (r_i % 2) * 44, ry + 26], fill=(154, 182, 224))
+    p_nb = out_dir / "sign_sanhb_notice_blue.png"
+    nb.save(p_nb, format="PNG", optimize=True)
+    paths["sign_sanhb_notice_blue"] = p_nb
+
+    # Sảnh B Freestanding Green-and-White "Grab" Digital Kiosk Screen
+    gk = Image.new("RGB", (320, 640), (246, 250, 248))
+    dg = ImageDraw.Draw(gk)
+    dg.rectangle([0, 0, 320, 390], fill=(244, 250, 246))
+    dg.rectangle([0, 390, 320, 640], fill=(0, 177, 79))
+    dg.rectangle([16, 24, 304, 364], fill=(228, 246, 236), outline=(0, 162, 72), width=5)
+    dg.text((160, 118), "HCMUE", fill=(18, 62, 132), font=_load_font(44), anchor="mm")
+    dg.text((160, 184), "KHU TỰ HỌC", fill=(0, 148, 66), font=_load_font(30), anchor="mm")
+    dg.rectangle([52, 232, 268, 294], fill=(0, 177, 79))
+    dg.text((160, 263), "STUDENT ZONE", fill=(255, 255, 255), font=_load_font(22), anchor="mm")
+    dg.text((160, 505), "Grab", fill=(255, 255, 255), font=_load_font(82), anchor="mm")
+    p_gk = out_dir / "sign_grab_kiosk.png"
+    gk.save(p_gk, format="PNG", optimize=True)
+    paths["sign_grab_kiosk"] = p_gk
+
+    # Sảnh B Illuminated Blue Vertical Campus Display Kiosk
+    bk = Image.new("RGB", (320, 640), (18, 84, 188))
+    dbk = ImageDraw.Draw(bk)
+    dbk.rectangle([12, 12, 307, 627], outline=(186, 222, 255), width=5)
+    dbk.rectangle([26, 30, 294, 130], fill=(246, 250, 255))
+    dbk.text((160, 80), "HCMUE INFO", fill=(18, 64, 148), font=_load_font(32), anchor="mm")
+    for k_i in range(5):
+        ky = 166 + k_i * 78
+        dbk.rectangle([32, ky, 288, ky + 56], fill=(32, 108, 212), outline=(146, 198, 252), width=3)
+        dbk.rectangle([48, ky + 16, 240, ky + 28], fill=(236, 244, 255))
+        dbk.rectangle([48, ky + 36, 190, ky + 44], fill=(176, 212, 252))
+    p_bk = out_dir / "sign_blue_kiosk.png"
+    bk.save(p_bk, format="PNG", optimize=True)
+    paths["sign_blue_kiosk"] = p_bk
+
+    # Sảnh B Iconic Emerald-Green Pepsi Vending Machine Front
+    pg = Image.new("RGB", (320, 512), (16, 138, 68))
+    dpg = ImageDraw.Draw(pg)
+    dpg.rectangle([8, 8, 311, 503], outline=(230, 248, 236), width=5)
+    dpg.rectangle([18, 18, 302, 100], fill=(12, 108, 54))
+    dpg.ellipse([34, 28, 94, 88], fill=(214, 34, 42), outline=(255, 255, 255), width=4)
+    dpg.pieslice([34, 28, 94, 88], 20, 175, fill=(18, 76, 178))
+    dpg.text((196, 59), "PEPSI", fill=(255, 255, 255), font=_load_font(48), anchor="mm")
+    dpg.rectangle([24, 114, 236, 358], fill=(228, 242, 248), outline=(28, 72, 54), width=5)
+    can_cols = [(22, 84, 182), (208, 38, 42), (32, 152, 74), (242, 168, 26), (52, 178, 216)]
+    for row in range(4):
+        sy = 132 + row * 54
+        dpg.rectangle([30, sy + 36, 230, sy + 44], fill=(76, 94, 108))
+        for col_i in range(5):
+            sx = 34 + col_i * 39
+            dpg.rectangle([sx, sy, sx + 28, sy + 35], fill=can_cols[(row + col_i) % len(can_cols)], outline=(244, 248, 252), width=1)
+    dpg.rectangle([248, 134, 298, 286], fill=(24, 30, 36), outline=(188, 212, 198), width=3)
+    dpg.rectangle([258, 152, 288, 192], fill=(42, 196, 112))
+    dpg.rectangle([42, 390, 274, 466], fill=(20, 26, 30), outline=(176, 196, 186), width=4)
+    dpg.text((158, 428), "PUSH / LẤY NƯỚC", fill=(206, 236, 218), font=_load_font(20), anchor="mm")
+    p_pg = out_dir / "sign_pepsi_green_front.png"
+    pg.save(p_pg, format="PNG", optimize=True)
+    paths["sign_pepsi_green_front"] = p_pg
+
+    # Sảnh B Column-Mounted 55" Flatscreen TV Slide (bright crisp HCMUE campus screen)
+    tv = Image.new("RGB", (512, 288), (20, 58, 128))
+    dtv = ImageDraw.Draw(tv)
+    dtv.rectangle([10, 10, 501, 277], fill=(240, 246, 254), outline=(18, 62, 136), width=8)
+    dtv.rectangle([14, 14, 497, 84], fill=(18, 62, 136))
+    dtv.text((256, 49), "TRƯỜNG ĐẠI HỌC SƯ PHẠM TP.HCM", fill=(255, 255, 255), font=_load_font(22), anchor="mm")
+    dtv.text((256, 148), "KHU TỰ HỌC SẢNH B", fill=(18, 62, 136), font=_load_font(38), anchor="mm")
+    dtv.rectangle([96, 198, 416, 244], fill=(0, 152, 74))
+    dtv.text((256, 221), "CHÀO MỪNG SINH VIÊN HCMUE", fill=(255, 255, 255), font=_load_font(18), anchor="mm")
+    p_tv = out_dir / "sign_tv_sanhb.png"
+    tv.save(p_tv, format="PNG", optimize=True)
+    paths["sign_tv_sanhb"] = p_tv
+
+    # Sảnh B Glowing Green EXIT / LỐI THOÁT Sign (2025-2026 TikTok verified!)
+    ex_im = Image.new("RGB", (384, 144), (10, 148, 64))
+    dex = ImageDraw.Draw(ex_im)
+    dex.rectangle([6, 6, 377, 137], outline=(242, 255, 246), width=6)
+    dex.text((192, 52), "EXIT", fill=(255, 255, 255), font=_load_font(54), anchor="mm")
+    dex.text((192, 108), "LỐI THOÁT HIỂM", fill=(224, 255, 232), font=_load_font(22), anchor="mm")
+    p_ex = out_dir / "sign_sanhb_exit_green.png"
+    ex_im.save(p_ex, format="PNG", optimize=True)
+    paths["sign_sanhb_exit_green"] = p_ex
+
+    # Sảnh B Red-and-White Fire Safety / Extinguisher Sign ("TIÊU LỆNH CHỮA CHÁY")
+    fr_im = Image.new("RGB", (320, 440), (246, 246, 246))
+    dfr = ImageDraw.Draw(fr_im)
+    dfr.rectangle([6, 6, 313, 433], outline=(196, 24, 26), width=8)
+    dfr.rectangle([10, 10, 309, 88], fill=(196, 24, 26))
+    dfr.text((160, 49), "TIÊU LỆNH CHỮA CHÁY", fill=(255, 255, 255), font=_fit_font(dfr, "TIÊU LỆNH CHỮA CHÁY", 280, 22), anchor="mm")
+    for r_i in range(4):
+        ry = 120 + r_i * 74
+        dfr.rectangle([26, ry, 80, ry + 50], fill=(208, 34, 34))
+        dfr.text((53, ry + 25), str(r_i + 1), fill=(255, 255, 255), font=_load_font(28), anchor="mm")
+        dfr.rectangle([94, ry + 8, 290, ry + 20], fill=(64, 68, 74))
+        dfr.rectangle([94, ry + 28, 254, ry + 38], fill=(126, 132, 140))
+    p_fr = out_dir / "sign_sanhb_fire_notice.png"
+    fr_im.save(p_fr, format="PNG", optimize=True)
+    paths["sign_sanhb_fire_notice"] = p_fr
+
+    # V4 Authentic Sảnh B Elevator Alcove Cream-Beige Veined Marble Slabs (60x90cm polished grid)
+    m_w, m_h = 512, 512
+    rng_m = np.random.default_rng(4041)
+    yy_m, xx_m = np.mgrid[0:m_h, 0:m_w]
+    m_arr = np.zeros((m_h, m_w, 3), dtype=np.float32)
+    m_arr[..., 0] = 224.0
+    m_arr[..., 1] = 216.0
+    m_arr[..., 2] = 200.0
+    vein_m = (
+        6.5 * np.sin(xx_m * 0.022 + 2.4 * np.sin(yy_m * 0.015))
+        + 3.5 * np.cos((xx_m + yy_m) * 0.045)
+        + rng_m.normal(0.0, 2.2, (m_h, m_w))
+    )
+    m_arr[..., 0] = np.clip(m_arr[..., 0] + vein_m * 0.90, 185, 242)
+    m_arr[..., 1] = np.clip(m_arr[..., 1] + vein_m * 0.85, 178, 236)
+    m_arr[..., 2] = np.clip(m_arr[..., 2] + vein_m * 0.78, 162, 222)
+    m_img = Image.fromarray(m_arr.astype(np.uint8), mode="RGB")
+    dm = ImageDraw.Draw(m_img)
+    seam_c = (176, 166, 150)
+    for gx in (0, m_w // 2):
+        dm.line([(gx, 0), (gx, m_h)], fill=seam_c, width=2)
+    for gy in (0, m_h // 2):
+        dm.line([(0, gy), (m_w, gy)], fill=seam_c, width=2)
+    p_marble = out_dir / "sanhb_elev_marble.png"
+    m_img.save(p_marble, format="PNG", optimize=True)
+    paths["sanhb_elev_marble"] = p_marble
+
+    # V4.1 Bright Pale-Grey Speckled Terrazzo/Granite Stair Tread Texture (reads bright pale-grey even inside stairwells!)
+    tz_sz = 512
+    rng_tz = np.random.default_rng(4042)
+    tz_base = np.full((tz_sz, tz_sz, 3), [218.0, 217.0, 213.0], dtype=np.float32)
+    tz_noise = rng_tz.normal(0.0, 5.5, (tz_sz, tz_sz, 1))
+    tz_base = np.clip(tz_base + tz_noise, 178, 240)
+    # Fine salt-and-pepper mineral granite speckles
+    dark_mask = rng_tz.random((tz_sz, tz_sz)) < 0.038
+    light_mask = rng_tz.random((tz_sz, tz_sz)) < 0.045
+    tz_base[dark_mask] = [118.0, 120.0, 122.0]
+    tz_base[light_mask] = [242.0, 242.0, 240.0]
+    p_tz = out_dir / "sanhb_terrazzo_stair.png"
+    Image.fromarray(tz_base.astype(np.uint8), mode="RGB").save(p_tz, format="PNG", optimize=True)
+    paths["sanhb_terrazzo_stair"] = p_tz
+
+    # V4 Authentic Dark-Blue Headered "NỘI QUY KHU TỰ HỌC" Notice Board (verified truongduy0701!)
+    nqb = Image.new("RGB", (384, 544), (247, 248, 250))
+    dnb = ImageDraw.Draw(nqb)
+    dnb.rectangle([4, 4, 379, 539], outline=(32, 64, 128), width=6)
+    dnb.rectangle([8, 8, 375, 86], fill=(20, 56, 124))
+    dnb.text((192, 34), "ĐẠI HỌC SƯ PHẠM TP.HCM", fill=(224, 236, 255), font=_load_font(15), anchor="mm")
+    dnb.text((192, 62), "KHU TỰ HỌC SINH VIÊN", fill=(255, 255, 255), font=_load_font(22), anchor="mm")
+    dnb.text((192, 118), "NỘI QUY SỬ DỤNG SẢNH B", fill=(192, 28, 32), font=_fit_font(dnb, "NỘI QUY SỬ DỤNG SẢNH B", 330, 22), anchor="mm")
+    dnb.line([(32, 138), (352, 138)], fill=(192, 28, 32), width=2)
+    for row_i in range(7):
+        ry = 162 + row_i * 48
+        dnb.rectangle([30, ry, 44, ry + 10], fill=(26, 72, 152))
+        dnb.rectangle([56, ry, 348, ry + 10], fill=(74, 82, 94))
+        dnb.rectangle([56, ry + 18, 294 - (row_i % 3) * 34, ry + 26], fill=(142, 148, 158))
+    dnb.rectangle([28, 494, 356, 524], fill=(234, 240, 250))
+    dnb.text((192, 509), "GIỮ TRẬT TỰ · VỆ SINH · AN TOÀN", fill=(24, 60, 128), font=_load_font(14), anchor="mm")
+    p_nqb = out_dir / "sign_sanhb_noiquy_blue.png"
+    nqb.save(p_nqb, format="PNG", optimize=True)
+    paths["sign_sanhb_noiquy_blue"] = p_nqb
+
+    # V4 Flush Portrait Black-Bezel Column LCD Ad Screens (verified bictienn_03 & cacrew17!)
+    ad1 = Image.new("RGB", (320, 560), (242, 246, 250))
+    da1 = ImageDraw.Draw(ad1)
+    da1.rectangle([0, 0, 320, 180], fill=(18, 118, 66))
+    da1.text((160, 62), "NĂNG LƯỢNG", fill=(255, 232, 86), font=_load_font(34), anchor="mm")
+    da1.text((160, 116), "MỖI NGÀY TẠI HCMUE", fill=(255, 255, 255), font=_load_font(22), anchor="mm")
+    da1.ellipse([86, 210, 234, 358], fill=(244, 186, 44), outline=(18, 118, 66), width=8)
+    da1.text((160, 284), "MILO", fill=(16, 86, 46), font=_load_font(44), anchor="mm")
+    da1.rectangle([24, 396, 296, 520], fill=(22, 68, 142))
+    da1.text((160, 442), "SẢNH B · CAMPUS INFO", fill=(255, 255, 255), font=_load_font(20), anchor="mm")
+    da1.text((160, 482), "280 AN DƯƠNG VƯƠNG", fill=(208, 228, 255), font=_load_font(17), anchor="mm")
+    p_ad1 = out_dir / "sign_sanhb_ad_portrait_1.png"
+    ad1.save(p_ad1, format="PNG", optimize=True)
+    paths["sign_sanhb_ad_portrait_1"] = p_ad1
+
+    ad2 = Image.new("RGB", (320, 560), (248, 244, 240))
+    da2 = ImageDraw.Draw(ad2)
+    da2.rectangle([0, 0, 320, 190], fill=(198, 28, 36))
+    da2.text((160, 68), "SINH VIÊN", fill=(255, 255, 255), font=_load_font(36), anchor="mm")
+    da2.text((160, 126), "ƯU ĐÃI CĂN TIN 1", fill=(255, 230, 118), font=_load_font(24), anchor="mm")
+    da2.rectangle([34, 220, 286, 382], fill=(255, 255, 255), outline=(218, 168, 42), width=6)
+    da2.text((160, 280), "TIMIX CAFE", fill=(168, 36, 28), font=_load_font(34), anchor="mm")
+    da2.text((160, 336), "TRÀ SỮA · CÀ PHÊ", fill=(72, 54, 46), font=_load_font(22), anchor="mm")
+    da2.rectangle([28, 420, 292, 520], fill=(24, 62, 132))
+    da2.text((160, 470), "HCMUE STUDENT HUB", fill=(255, 255, 255), font=_load_font(22), anchor="mm")
+    p_ad2 = out_dir / "sign_sanhb_ad_portrait_2.png"
+    ad2.save(p_ad2, format="PNG", optimize=True)
+    paths["sign_sanhb_ad_portrait_2"] = p_ad2
+
+    # V4 Authentic Directional Plaques for Teachers' Dining Door, Basement Garage Stair, & Timix Passage
+    paths["sign_sanhb_dining_door"] = _make_banner(
+        out_dir / "sign_sanhb_dining_door.png",
+        (640, 128),
+        bg=(24, 60, 126),
+        text="KHU PHÒNG ĂN GIÁO VIÊN  →",
+        fg=(255, 255, 255),
+        border=(232, 238, 248),
+        border_w=6,
+    )
+    paths["sign_sanhb_basement_arrow"] = _make_banner(
+        out_dir / "sign_sanhb_basement_arrow.png",
+        (640, 144),
+        bg=(20, 52, 114),
+        text="↓  XUỐNG NHÀ XE (HẦM B1)",
+        fg=(255, 255, 255),
+        border=(246, 206, 62),
+        border_w=6,
+    )
+    paths["sign_sanhb_timix_way"] = _make_banner(
+        out_dir / "sign_sanhb_timix_way.png",
+        (640, 128),
+        bg=(244, 242, 236),
+        text="NHÀ ĂN 1 · QUÁN TIMIX  →",
+        fg=(162, 32, 28),
+        border=(162, 32, 28),
+        border_w=6,
+    )
+
+    # V4 Indoor Quán TIMIX Counter Sign & Red Coca-Cola Glass-Door Drink Fridge (verified wqf_096_130!)
+    tmx = Image.new("RGB", (768, 224), (48, 34, 26))
+    dtmx = ImageDraw.Draw(tmx)
+    dtmx.rectangle([8, 8, 759, 215], outline=(232, 186, 98), width=6)
+    dtmx.text((220, 96), "TIMIX", fill=(252, 244, 226), font=_load_font(86), anchor="mm")
+    dtmx.text((220, 166), "COFFEE · TEA · JUICE", fill=(236, 194, 108), font=_load_font(22), anchor="mm")
+    dtmx.line([(410, 28), (410, 196)], fill=(196, 152, 82), width=3)
+    menu_items = ["CÀ PHÊ SỮA ĐÁ   18K", "TRÀ ĐÀO CAM SẢ  22K", "NƯỚC ÉP TƯƠI    20K", "TRÀ SỮA TRÂN CHÂU 25K"]
+    for mi, mtxt in enumerate(menu_items):
+        dtmx.text((434, 46 + mi * 42), mtxt, fill=(246, 238, 222), font=_load_font(20), anchor="lm")
+    p_tmx = out_dir / "sign_timix_counter.png"
+    tmx.save(p_tmx, format="PNG", optimize=True)
+    paths["sign_timix_counter"] = p_tmx
+
+    cc = Image.new("RGB", (320, 576), (196, 22, 28))
+    dcc = ImageDraw.Draw(cc)
+    dcc.rectangle([8, 8, 311, 567], outline=(244, 244, 244), width=5)
+    dcc.rectangle([18, 18, 302, 102], fill=(176, 16, 22))
+    dcc.text((160, 60), "Coca-Cola", fill=(255, 255, 255), font=_load_font(42, serif=True), anchor="mm")
+    dcc.rectangle([26, 118, 294, 492], fill=(228, 240, 246), outline=(58, 62, 68), width=6)
+    btl_cols = [(196, 24, 30), (24, 148, 72), (242, 142, 24), (22, 86, 178), (236, 196, 46)]
+    for row in range(5):
+        sy = 136 + row * 70
+        dcc.rectangle([32, sy + 52, 288, sy + 58], fill=(92, 98, 106))
+        for col_i in range(6):
+            sx = 38 + col_i * 41
+            dcc.rectangle([sx + 6, sy, sx + 22, sy + 14], fill=(210, 216, 222))
+            dcc.rectangle([sx, sy + 12, sx + 28, sy + 50], fill=btl_cols[(row + col_i) % len(btl_cols)], outline=(244, 246, 248), width=1)
+    dcc.rectangle([36, 512, 284, 554], fill=(32, 34, 38))
+    p_cc = out_dir / "sign_cocacola_fridge.png"
+    cc.save(p_cc, format="PNG", optimize=True)
+    paths["sign_cocacola_fridge"] = p_cc
+
+    # V4.2 Authentic Speckled Salt-and-Pepper Grey Granite for East Elevator Piers (verified ED Tour F6-F12!)
+    gr_sz = 512
+    rng_gr = np.random.default_rng(4201)
+    gr_base = np.full((gr_sz, gr_sz, 3), [132.0, 128.0, 122.0], dtype=np.float32)
+    gr_base = np.clip(gr_base + rng_gr.normal(0.0, 9.0, (gr_sz, gr_sz, 1)), 84, 178)
+    gr_dark = rng_gr.random((gr_sz, gr_sz)) < 0.08
+    gr_light = rng_gr.random((gr_sz, gr_sz)) < 0.06
+    gr_base[gr_dark] = [58.0, 56.0, 54.0]
+    gr_base[gr_light] = [194.0, 190.0, 184.0]
+    gr_img = Image.fromarray(gr_base.astype(np.uint8), mode="RGB")
+    dgr = ImageDraw.Draw(gr_img)
+    for gx in (0, gr_sz // 2):
+        dgr.line([(gx, 0), (gx, gr_sz)], fill=(96, 92, 86), width=2)
+    for gy in (0, gr_sz // 2):
+        dgr.line([(0, gy), (gr_sz, gy)], fill=(96, 92, 86), width=2)
+    p_gr = out_dir / "sanhb_elev_granite_grey.png"
+    gr_img.save(p_gr, format="PNG", optimize=True)
+    paths["sanhb_elev_granite_grey"] = p_gr
+
+    # V4.2 Authentic Dark Charcoal-Grey Speckled Granite for Protruding Staircase Treads (verified ED Tour blue box!)
+    st_sz = 512
+    rng_st = np.random.default_rng(4202)
+    st_base = np.full((st_sz, st_sz, 3), [74.0, 76.0, 78.0], dtype=np.float32)
+    st_base = np.clip(st_base + rng_st.normal(0.0, 7.0, (st_sz, st_sz, 1)), 42, 118)
+    st_light = rng_st.random((st_sz, st_sz)) < 0.065
+    st_base[st_light] = [148.0, 150.0, 152.0]
+    p_st = out_dir / "sanhb_stair_charcoal.png"
+    Image.fromarray(st_base.astype(np.uint8), mode="RGB").save(p_st, format="PNG", optimize=True)
+    paths["sanhb_stair_charcoal"] = p_st
+
+    # V4.2 Red "Mì Trộn Indomie" Vending Machine at South corner of East Elevator Wall (verified ED Tour F7-F8!)
+    ind = Image.new("RGB", (320, 512), (186, 26, 28))
+    dind = ImageDraw.Draw(ind)
+    dind.rectangle([8, 8, 311, 503], outline=(248, 224, 92), width=5)
+    dind.rectangle([18, 18, 302, 98], fill=(214, 34, 32))
+    dind.text((160, 48), "INDOMIE", fill=(255, 232, 72), font=_load_font(44), anchor="mm")
+    dind.text((160, 82), "MÌ TRỘN TỰ ĐỘNG", fill=(255, 255, 255), font=_load_font(18), anchor="mm")
+    dind.rectangle([26, 114, 240, 356], fill=(242, 236, 224), outline=(112, 22, 22), width=5)
+    cup_cols = [(214, 38, 32), (238, 174, 32), (28, 144, 68), (222, 92, 26)]
+    for row in range(4):
+        sy = 132 + row * 54
+        dind.rectangle([32, sy + 36, 234, sy + 44], fill=(92, 82, 74))
+        for col_i in range(4):
+            sx = 38 + col_i * 48
+            dind.rectangle([sx, sy, sx + 36, sy + 35], fill=cup_cols[(row + col_i) % len(cup_cols)], outline=(255, 250, 238), width=1)
+    dind.rectangle([248, 134, 298, 284], fill=(26, 28, 32), outline=(238, 206, 98), width=3)
+    dind.rectangle([40, 388, 276, 466], fill=(24, 24, 28), outline=(238, 206, 98), width=4)
+    dind.text((158, 427), "LẤY MÌ / PUSH", fill=(255, 234, 142), font=_load_font(20), anchor="mm")
+    p_ind = out_dir / "sign_indomie_vending.png"
+    ind.save(p_ind, format="PNG", optimize=True)
+    paths["sign_indomie_vending"] = p_ind
+
+    # V4.2 Blue Illuminated Wall-Mounted LCD Info/Ad Screen on East Elevator Piers (verified ED Tour F6-F12!)
+    elcd = Image.new("RGB", (384, 256), (22, 92, 194))
+    delcd = ImageDraw.Draw(elcd)
+    delcd.rectangle([8, 8, 375, 247], outline=(188, 224, 255), width=6)
+    delcd.rectangle([20, 22, 364, 78], fill=(244, 249, 255))
+    delcd.text((192, 50), "HCMUE · SẢNH B", fill=(18, 62, 142), font=_load_font(30), anchor="mm")
+    delcd.text((192, 134), "THÔNG TIN SINH VIÊN", fill=(255, 255, 255), font=_load_font(24), anchor="mm")
+    delcd.rectangle([58, 174, 326, 218], fill=(38, 142, 236))
+    delcd.text((192, 196), "280 AN DƯƠNG VƯƠNG", fill=(236, 248, 255), font=_load_font(19), anchor="mm")
+    p_elcd = out_dir / "sign_elev_lcd_blue.png"
+    elcd.save(p_elcd, format="PNG", optimize=True)
+    paths["sign_elev_lcd_blue"] = p_elcd
+
     return paths
 
 
@@ -884,8 +1250,183 @@ def build_pbr_materials(
         mats["mat_sanh_a_compass"] = _make_sign_material("mat_sanh_a_compass", tex_paths["sanh_a_compass_medallion"], roughness=0.28)
     if "sign_pepsi_front" in tex_paths:
         mats["mat_pepsi_front"] = _make_sign_material("mat_pepsi_front", tex_paths["sign_pepsi_front"], roughness=0.26, emission_strength=0.45)
+    if "sign_pepsi_green_front" in tex_paths:
+        mats["mat_pepsi_green_front"] = _make_sign_material("mat_pepsi_green_front", tex_paths["sign_pepsi_green_front"], roughness=0.24, emission_strength=0.42)
+    if "sign_sanhb_noiquy_green" in tex_paths:
+        mats["mat_sign_sanhb_noiquy_green"] = _make_sign_material("mat_sign_sanhb_noiquy_green", tex_paths["sign_sanhb_noiquy_green"], roughness=0.38)
+    if "sign_sanhb_notice_blue" in tex_paths:
+        mats["mat_sign_sanhb_notice_blue"] = _make_sign_material("mat_sign_sanhb_notice_blue", tex_paths["sign_sanhb_notice_blue"], roughness=0.38)
+    if "sign_grab_kiosk" in tex_paths:
+        mats["mat_sign_grab_kiosk"] = _make_sign_material("mat_sign_grab_kiosk", tex_paths["sign_grab_kiosk"], roughness=0.20, emission_strength=0.52)
+    if "sign_blue_kiosk" in tex_paths:
+        mats["mat_sign_blue_kiosk"] = _make_sign_material("mat_sign_blue_kiosk", tex_paths["sign_blue_kiosk"], roughness=0.20, emission_strength=0.52)
+    if "sign_tv_sanhb" in tex_paths:
+        mats["mat_tv_sanhb"] = _make_sign_material("mat_tv_sanhb", tex_paths["sign_tv_sanhb"], roughness=0.14, emission_strength=0.46)
+    if "sign_sanhb_exit_green" in tex_paths:
+        mats["mat_sign_sanhb_exit_green"] = _make_sign_material("mat_sign_sanhb_exit_green", tex_paths["sign_sanhb_exit_green"], roughness=0.24, emission_strength=1.15)
+    if "sign_sanhb_fire_notice" in tex_paths:
+        mats["mat_sign_sanhb_fire_notice"] = _make_sign_material("mat_sign_sanhb_fire_notice", tex_paths["sign_sanhb_fire_notice"], roughness=0.38)
+    if "sign_sanhb_noiquy_blue" in tex_paths:
+        mats["mat_sign_sanhb_noiquy_blue"] = _make_sign_material("mat_sign_sanhb_noiquy_blue", tex_paths["sign_sanhb_noiquy_blue"], roughness=0.38)
+    if "sign_sanhb_ad_portrait_1" in tex_paths:
+        mats["mat_sign_sanhb_ad_1"] = _make_sign_material("mat_sign_sanhb_ad_1", tex_paths["sign_sanhb_ad_portrait_1"], roughness=0.18, emission_strength=0.38)
+    if "sign_sanhb_ad_portrait_2" in tex_paths:
+        mats["mat_sign_sanhb_ad_2"] = _make_sign_material("mat_sign_sanhb_ad_2", tex_paths["sign_sanhb_ad_portrait_2"], roughness=0.18, emission_strength=0.38)
+    if "sign_sanhb_dining_door" in tex_paths:
+        mats["mat_sign_sanhb_dining_door"] = _make_sign_material("mat_sign_sanhb_dining_door", tex_paths["sign_sanhb_dining_door"], roughness=0.34)
+    if "sign_sanhb_basement_arrow" in tex_paths:
+        mats["mat_sign_sanhb_basement_arrow"] = _make_sign_material("mat_sign_sanhb_basement_arrow", tex_paths["sign_sanhb_basement_arrow"], roughness=0.34)
+    if "sign_sanhb_timix_way" in tex_paths:
+        mats["mat_sign_sanhb_timix_way"] = _make_sign_material("mat_sign_sanhb_timix_way", tex_paths["sign_sanhb_timix_way"], roughness=0.36)
+    if "sign_timix_counter" in tex_paths:
+        mats["mat_sign_timix_counter"] = _make_sign_material("mat_sign_timix_counter", tex_paths["sign_timix_counter"], roughness=0.28, emission_strength=0.28)
+    if "sign_cocacola_fridge" in tex_paths:
+        mats["mat_sign_cocacola_fridge"] = _make_sign_material("mat_sign_cocacola_fridge", tex_paths["sign_cocacola_fridge"], roughness=0.22, emission_strength=0.36)
+    if "sign_indomie_vending" in tex_paths:
+        mats["mat_sign_indomie_vending"] = _make_sign_material("mat_sign_indomie_vending", tex_paths["sign_indomie_vending"], roughness=0.24, emission_strength=0.38)
+    if "sign_elev_lcd_blue" in tex_paths:
+        mats["mat_sign_elev_lcd_blue"] = _make_sign_material("mat_sign_elev_lcd_blue", tex_paths["sign_elev_lcd_blue"], roughness=0.16, emission_strength=0.58)
     if "sign_led_thth_j" in tex_paths:
         mats["mat_led_thth_j"] = _make_sign_material("mat_led_thth_j", tex_paths["sign_led_thth_j"], roughness=0.20, emission_strength=2.2)
+
+    # V4.2 Authentic Speckled Salt-and-Pepper Grey Granite Cladding for East Elevator Piers (ED Tour verified!)
+    if "sanhb_elev_granite_grey" in tex_paths:
+        eg_mat = bpy.data.materials.get("mat_sanhb_elev_granite") or bpy.data.materials.new("mat_sanhb_elev_granite")
+        eg_mat.diffuse_color = (0.48, 0.46, 0.44, 1.0)
+        eg_mat.roughness = 0.28
+        nt_eg, bsdf_eg, _ = _clear_and_init_bsdf(eg_mat)
+        _, mp_eg = _add_tex_coord_mapping(nt_eg, (1.0 / 1.20, 1.0 / 1.60, 1.0))
+        tex_eg = nt_eg.nodes.new("ShaderNodeTexImage")
+        tex_eg.location = (-220, 100)
+        tex_eg.image = _load_image_cached(tex_paths["sanhb_elev_granite_grey"], non_color=False)
+        tex_eg.extension = "REPEAT"
+        nt_eg.links.new(mp_eg.outputs["Vector"], tex_eg.inputs["Vector"])
+        nt_eg.links.new(tex_eg.outputs["Color"], bsdf_eg.inputs["Base Color"])
+        bsdf_eg.inputs["Roughness"].default_value = 0.28
+        bsdf_eg.inputs["Metallic"].default_value = 0.0
+        if "Coat Weight" in bsdf_eg.inputs:
+            bsdf_eg.inputs["Coat Weight"].default_value = 0.30
+        mats["mat_sanhb_elev_granite"] = eg_mat
+    else:
+        mats["mat_sanhb_elev_granite"] = _make_solid_material("mat_sanhb_elev_granite", (0.28, 0.27, 0.25, 1.0), roughness=0.28, coat_weight=0.30)
+
+    # V4.2 Dark Charcoal-Grey Speckled Granite for Protruding Staircase Treads/Risers (ED Tour blue box!)
+    if "sanhb_stair_charcoal" in tex_paths:
+        sc_mat = bpy.data.materials.get("mat_sanhb_stair_charcoal") or bpy.data.materials.new("mat_sanhb_stair_charcoal")
+        sc_mat.diffuse_color = (0.26, 0.27, 0.28, 1.0)
+        sc_mat.roughness = 0.36
+        nt_sc, bsdf_sc, _ = _clear_and_init_bsdf(sc_mat)
+        _, mp_sc = _add_tex_coord_mapping(nt_sc, 1.0 / 0.80)
+        tex_sc = nt_sc.nodes.new("ShaderNodeTexImage")
+        tex_sc.location = (-220, 100)
+        tex_sc.image = _load_image_cached(tex_paths["sanhb_stair_charcoal"], non_color=False)
+        tex_sc.extension = "REPEAT"
+        nt_sc.links.new(mp_sc.outputs["Vector"], tex_sc.inputs["Vector"])
+        nt_sc.links.new(tex_sc.outputs["Color"], bsdf_sc.inputs["Base Color"])
+        bsdf_sc.inputs["Roughness"].default_value = 0.36
+        bsdf_sc.inputs["Metallic"].default_value = 0.0
+        if "Coat Weight" in bsdf_sc.inputs:
+            bsdf_sc.inputs["Coat Weight"].default_value = 0.20
+        mats["mat_sanhb_stair_charcoal"] = sc_mat
+    else:
+        mats["mat_sanhb_stair_charcoal"] = _make_solid_material("mat_sanhb_stair_charcoal", (0.10, 0.105, 0.11, 1.0), roughness=0.36, coat_weight=0.20)
+
+    # V4 Polished Cream-Beige Marble Slabs for Sảnh B Recessed Elevator Alcove
+    if "sanhb_elev_marble" in tex_paths:
+        em_mat = bpy.data.materials.get("mat_sanhb_elev_marble") or bpy.data.materials.new("mat_sanhb_elev_marble")
+        em_mat.diffuse_color = (0.82, 0.78, 0.70, 1.0)
+        em_mat.roughness = 0.24
+        nt_em, bsdf_em, _ = _clear_and_init_bsdf(em_mat)
+        _, mp_em = _add_tex_coord_mapping(nt_em, (1.0 / 1.20, 1.0 / 1.80, 1.0))
+        tex_em = nt_em.nodes.new("ShaderNodeTexImage")
+        tex_em.location = (-220, 100)
+        tex_em.image = _load_image_cached(tex_paths["sanhb_elev_marble"], non_color=False)
+        tex_em.extension = "REPEAT"
+        nt_em.links.new(mp_em.outputs["Vector"], tex_em.inputs["Vector"])
+        nt_em.links.new(tex_em.outputs["Color"], bsdf_em.inputs["Base Color"])
+        bsdf_em.inputs["Roughness"].default_value = 0.24
+        bsdf_em.inputs["Metallic"].default_value = 0.0
+        if "Coat Weight" in bsdf_em.inputs:
+            bsdf_em.inputs["Coat Weight"].default_value = 0.35
+        mats["mat_sanhb_elev_marble"] = em_mat
+    else:
+        mats["mat_sanhb_elev_marble"] = _make_solid_material("mat_sanhb_elev_marble", (0.76, 0.71, 0.62, 1.0), roughness=0.24, coat_weight=0.35)
+
+    # V4 Pale-Grey Speckled Terrazzo / Granite Treads for Sảnh B Dual Staircases & Elevator Alcove Floor
+    if "sanhb_terrazzo_stair" in tex_paths:
+        tz_mat = bpy.data.materials.get("mat_sanhb_terrazzo_stair") or bpy.data.materials.new("mat_sanhb_terrazzo_stair")
+        tz_mat.diffuse_color = (0.72, 0.72, 0.70, 1.0)
+        tz_mat.roughness = 0.36
+        nt_tz, bsdf_tz, _ = _clear_and_init_bsdf(tz_mat)
+        _, mp_tz = _add_tex_coord_mapping(nt_tz, 1.0 / 0.85)
+        tex_tz = nt_tz.nodes.new("ShaderNodeTexImage")
+        tex_tz.location = (-220, 100)
+        tex_tz.image = _load_image_cached(tex_paths["sanhb_terrazzo_stair"], non_color=False)
+        tex_tz.extension = "REPEAT"
+        nt_tz.links.new(mp_tz.outputs["Vector"], tex_tz.inputs["Vector"])
+        nt_tz.links.new(tex_tz.outputs["Color"], bsdf_tz.inputs["Base Color"])
+        bsdf_tz.inputs["Roughness"].default_value = 0.36
+        bsdf_tz.inputs["Metallic"].default_value = 0.0
+        if "Coat Weight" in bsdf_tz.inputs:
+            bsdf_tz.inputs["Coat Weight"].default_value = 0.22
+        mats["mat_sanhb_terrazzo_stair"] = tz_mat
+    else:
+        mats["mat_sanhb_terrazzo_stair"] = _make_solid_material("mat_sanhb_terrazzo_stair", (0.58, 0.58, 0.56, 1.0), roughness=0.36, coat_weight=0.22)
+
+    # Authentic HCMUE Sảnh B (Khu Tự Học) Glossy Cream 60x60cm Porcelain Floor & Linear-Calibrated Interior Materials
+    if "sanhb_tile_cream" in tex_paths:
+        floor_mat = bpy.data.materials.get("mat_sanhb_floor_cream") or bpy.data.materials.new("mat_sanhb_floor_cream")
+        floor_mat.diffuse_color = (0.86, 0.83, 0.77, 1.0)
+        floor_mat.roughness = 0.36
+        nt_f, bsdf_f, _ = _clear_and_init_bsdf(floor_mat)
+        _, mp_f = _add_tex_coord_mapping(nt_f, 1.0 / 1.20)
+        tex_f = nt_f.nodes.new("ShaderNodeTexImage")
+        tex_f.location = (-220, 100)
+        tex_f.image = _load_image_cached(tex_paths["sanhb_tile_cream"], non_color=False)
+        tex_f.extension = "REPEAT"
+        nt_f.links.new(mp_f.outputs["Vector"], tex_f.inputs["Vector"])
+        nt_f.links.new(tex_f.outputs["Color"], bsdf_f.inputs["Base Color"])
+        bsdf_f.inputs["Roughness"].default_value = 0.36
+        bsdf_f.inputs["Metallic"].default_value = 0.0
+        if "Coat Weight" in bsdf_f.inputs:
+            bsdf_f.inputs["Coat Weight"].default_value = 0.22
+        if "Coat Roughness" in bsdf_f.inputs:
+            bsdf_f.inputs["Coat Roughness"].default_value = 0.22
+        mats["mat_sanhb_floor_cream"] = floor_mat
+    else:
+        mats["mat_sanhb_floor_cream"] = _make_solid_material("mat_sanhb_floor_cream", (0.86, 0.83, 0.77, 1.0), roughness=0.36, coat_weight=0.22)
+
+    # Linear-RGB calibrated Sảnh B finishes (v4.2: warm tan lobby center, subtle border, red entrance mat, backlit stair window!)
+    mats["mat_sanhb_tile_taupe"] = _make_solid_material("mat_sanhb_tile_taupe", (0.48, 0.43, 0.36, 1.0), roughness=0.34, coat_weight=0.24)
+    mats["mat_sanhb_tile_tan_center"] = _make_solid_material("mat_sanhb_tile_tan_center", (0.58, 0.51, 0.42, 1.0), roughness=0.34, coat_weight=0.24)
+    mats["mat_sanhb_mat_red"] = _make_solid_material("mat_sanhb_mat_red", (0.28, 0.035, 0.038, 1.0), roughness=0.88, metallic=0.0)
+    mats["mat_sanhb_table_maroon"] = _make_solid_material("mat_sanhb_table_maroon", (0.24, 0.022, 0.022, 1.0), roughness=0.22, metallic=0.0, coat_weight=0.62)
+    mats["mat_sanhb_elev_burgundy"] = _make_solid_material("mat_sanhb_elev_burgundy", (0.145, 0.014, 0.020, 1.0), roughness=0.24, metallic=0.0, coat_weight=0.42)
+    mats["mat_sanhb_frame_silver"] = _make_solid_material("mat_sanhb_frame_silver", (0.48, 0.51, 0.55, 1.0), roughness=0.30, metallic=0.58)
+    mats["mat_sanhb_pepsi_green"] = _make_solid_material("mat_sanhb_pepsi_green", (0.025, 0.34, 0.12, 1.0), roughness=0.28, metallic=0.20, coat_weight=0.36)
+    mats["mat_sanhb_granite_dark"] = _make_solid_material("mat_sanhb_granite_dark", (0.11, 0.115, 0.125, 1.0), roughness=0.28, metallic=0.04, coat_weight=0.30)
+    mats["mat_sanhb_ceiling_white"] = _make_solid_material("mat_sanhb_ceiling_white", (0.87, 0.85, 0.81, 1.0), roughness=0.88, metallic=0.0)
+    mats["mat_sanhb_column_cream"] = _make_solid_material("mat_sanhb_column_cream", (0.83, 0.80, 0.75, 1.0), roughness=0.84, metallic=0.0)
+    mats["mat_sanhb_skirting_taupe"] = _make_solid_material("mat_sanhb_skirting_taupe", (0.065, 0.068, 0.072, 1.0), roughness=0.42, metallic=0.0)
+    mats["mat_sanhb_mat_charcoal"] = _make_solid_material("mat_sanhb_mat_charcoal", (0.04, 0.04, 0.045, 1.0), roughness=0.92, metallic=0.0)
+    mats["mat_sanhb_wood_honey"] = _make_solid_material("mat_sanhb_wood_honey", (0.42, 0.23, 0.10, 1.0), roughness=0.44, metallic=0.0, coat_weight=0.22)
+    mats["mat_sanhb_basement_void"] = _make_solid_material("mat_sanhb_basement_void", (0.008, 0.009, 0.011, 1.0), roughness=0.98, metallic=0.0)
+    mats["mat_sanhb_wifi_blue"] = _make_solid_material("mat_sanhb_wifi_blue", (0.04, 0.28, 0.76, 1.0), roughness=0.34, metallic=0.0)
+    mats["mat_sanhb_bin_green"] = _make_solid_material("mat_sanhb_bin_green", (0.04, 0.30, 0.10, 1.0), roughness=0.46, metallic=0.0)
+    mats["mat_sanhb_fire_red"] = _make_solid_material("mat_sanhb_fire_red", (0.62, 0.025, 0.025, 1.0), roughness=0.22, metallic=0.35, coat_weight=0.45)
+    # Soft backlit daylight window glow for the protruding staircase half-landing lightwell (ED Tour blue box!)
+    swin = _make_solid_material("mat_sanhb_stair_window_day", (0.94, 0.98, 1.0, 1.0), roughness=0.18, metallic=0.0)
+    bsdf_sw = swin.node_tree.nodes.get("Principled BSDF")
+    if bsdf_sw is not None:
+        bsdf_sw.inputs["Emission Color"].default_value = (0.92, 0.97, 1.0, 1.0)
+        bsdf_sw.inputs["Emission Strength"].default_value = 1.25
+    mats["mat_sanhb_stair_window_day"] = swin
+    trof = _make_solid_material("mat_sanhb_troffer_led", (0.97, 0.99, 1.0, 1.0), roughness=0.18, metallic=0.0)
+    bsdf_t = trof.node_tree.nodes.get("Principled BSDF")
+    if bsdf_t is not None:
+        bsdf_t.inputs["Emission Color"].default_value = (0.97, 0.99, 1.0, 1.0)
+        bsdf_t.inputs["Emission Strength"].default_value = 1.30
+    mats["mat_sanhb_troffer_led"] = trof
 
     mats["mat_chrome_inox"] = _make_solid_material("mat_chrome_inox", (0.86, 0.88, 0.91, 1.0), roughness=0.16, metallic=0.95)
     mats["mat_rubber_tire"] = _make_solid_material("mat_rubber_tire", (0.09, 0.09, 0.10, 1.0), roughness=0.88, metallic=0.0)
@@ -964,9 +1505,12 @@ def setup_saigon_lighting(scene: bpy.types.Scene, col: bpy.types.Collection) -> 
     interior_lights = [
         ("Area_SanhA_Lobby", (76.5, 32.0, 12.6), (14.0, 9.0), 4200.0, (1.0, 0.96, 0.89), (0.0, 0.0, 0.0)),
         ("Area_SanhA_HonorFill", (76.5, 30.5, 8.5), (10.0, 5.0), 2600.0, (1.0, 0.96, 0.90), (math.radians(52.0), 0.0, 0.0)),
-        ("Area_SanhB_West", (56.0, 79.0, 3.82), (14.0, 9.0), 580.0, (1.0, 0.97, 0.92), (0.0, 0.0, 0.0)),
-        ("Area_SanhB_Core", (72.0, 79.5, 3.82), (14.0, 9.0), 750.0, (1.0, 0.97, 0.92), (0.0, 0.0, 0.0)),
-        ("Area_SanhB_East", (83.0, 77.0, 3.82), (12.0, 8.0), 560.0, (1.0, 0.97, 0.92), (0.0, 0.0, 0.0)),
+        ("Area_SanhB_West", (56.0, 82.0, 3.68), (16.0, 10.0), 620.0, (1.0, 0.97, 0.92), (0.0, 0.0, 0.0)),
+        ("Area_SanhB_Core", (80.0, 82.5, 3.68), (14.0, 10.0), 720.0, (1.0, 0.97, 0.92), (0.0, 0.0, 0.0)),
+        ("Area_SanhB_WideLobby", (96.8, 84.0, 3.68), (9.6, 13.0), 820.0, (1.0, 0.97, 0.93), (0.0, 0.0, 0.0)),
+        ("Area_SanhB_Stairwell", (99.4, 94.8, 3.68), (4.6, 6.2), 540.0, (1.0, 0.98, 0.94), (0.0, 0.0, 0.0)),
+        ("Area_SanhB_BasementPit", (100.62, 93.8, 2.35), (1.6, 3.6), 190.0, (0.95, 0.97, 1.0), (0.0, 0.0, 0.0)),
+        ("Area_SanhB_Timix", (116.0, 78.6, 3.68), (16.0, 7.0), 680.0, (1.0, 0.95, 0.88), (0.0, 0.0, 0.0)),
         ("Area_CanteenC_Hall", (132.0, 53.5, 3.72), (14.0, 10.0), 580.0, (1.0, 0.95, 0.88), (0.0, 0.0, 0.0)),
         ("Area_GymTDTT_W", (135.86, 124.31, 7.20), (10.0, 10.0), 2400.0, (1.0, 0.97, 0.93), (0.0, 0.0, 0.0)),
         ("Area_GymTDTT_E", (147.23, 124.06, 7.20), (10.0, 10.0), 2400.0, (1.0, 0.97, 0.93), (0.0, 0.0, 0.0)),

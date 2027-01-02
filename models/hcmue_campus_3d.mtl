@@ -554,15 +554,15 @@ Ni 1.450000
 d 1.000000
 illum 3
 
-newmtl mat_pepsi_front
-Ns 547.600037
+newmtl mat_pepsi_green_front
+Ns 577.599976
 Ka 1.000000 1.000000 1.000000
 Ks 0.500000 0.500000 0.500000
 Ni 1.500000
 d 1.000000
 illum 2
-map_Kd sign_pepsi_front.png
-map_Ke sign_pepsi_front.png
+map_Kd sign_pepsi_green_front.png
+map_Ke sign_pepsi_green_front.png
 
 newmtl mat_pillar_white
 Ns 250.000000
@@ -721,6 +721,216 @@ Ni 1.500000
 d 1.000000
 illum 2
 
+newmtl mat_sanhb_basement_void
+Ns 0.399999
+Ka 1.000000 1.000000 1.000000
+Kd 0.008000 0.009000 0.011000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+
+newmtl mat_sanhb_bin_green
+Ns 291.599945
+Ka 1.000000 1.000000 1.000000
+Kd 0.040000 0.300000 0.100000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+
+newmtl mat_sanhb_ceiling_white
+Ns 14.400002
+Ka 1.000000 1.000000 1.000000
+Kd 0.870000 0.850000 0.810000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+
+newmtl mat_sanhb_column_cream
+Ns 25.600010
+Ka 1.000000 1.000000 1.000000
+Kd 0.830000 0.800000 0.750000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+
+newmtl mat_sanhb_elev_burgundy
+Ns 577.599976
+Ka 1.000000 1.000000 1.000000
+Kd 0.145000 0.014000 0.020000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+
+newmtl mat_sanhb_elev_granite
+Ns 518.400024
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd -s 0.8333333 0.625 1 sanhb_elev_granite_grey.png
+
+newmtl mat_sanhb_floor_cream
+Ns 409.599976
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd -s 0.8333333 0.8333333 0.8333333 sanhb_tile_cream.png
+
+newmtl mat_sanhb_frame_silver
+Ns 490.000000
+Ka 0.580000 0.580000 0.580000
+Kd 0.480000 0.510000 0.550000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 3
+
+newmtl mat_sanhb_granite_dark
+Ns 518.400024
+Ka 0.040000 0.040000 0.040000
+Kd 0.110000 0.115000 0.125000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 3
+
+newmtl mat_sanhb_mat_charcoal
+Ns 6.399997
+Ka 1.000000 1.000000 1.000000
+Kd 0.040000 0.040000 0.045000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+
+newmtl mat_sanhb_pepsi_green
+Ns 518.400024
+Ka 0.200000 0.200000 0.200000
+Kd 0.025000 0.340000 0.120000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 3
+
+newmtl mat_sanhb_skirting_taupe
+Ns 336.400055
+Ka 1.000000 1.000000 1.000000
+Kd 0.065000 0.068000 0.072000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+
+newmtl mat_sanhb_stair_charcoal
+Ns 409.599976
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd -s 1.25 1.25 1.25 sanhb_stair_charcoal.png
+
+newmtl mat_sanhb_stair_window_day
+Ns 672.400024
+Ka 1.000000 1.000000 1.000000
+Kd 0.940000 0.980000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 1.150000 1.212500 1.250000
+Ni 1.450000
+d 1.000000
+illum 2
+
+newmtl mat_sanhb_table_maroon
+Ns 608.399963
+Ka 1.000000 1.000000 1.000000
+Kd 0.240000 0.022000 0.022000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+
+newmtl mat_sanhb_terrazzo_stair
+Ns 409.599976
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd -s 1.1764706 1.1764706 1.1764706 sanhb_terrazzo_stair.png
+
+newmtl mat_sanhb_tile_tan_center
+Ns 435.599945
+Ka 1.000000 1.000000 1.000000
+Kd 0.580000 0.510000 0.420000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+
+newmtl mat_sanhb_tile_taupe
+Ns 435.599945
+Ka 1.000000 1.000000 1.000000
+Kd 0.480000 0.430000 0.360000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+
+newmtl mat_sanhb_troffer_led
+Ns 672.400024
+Ka 1.000000 1.000000 1.000000
+Kd 0.970000 0.990000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 1.261000 1.287000 1.300000
+Ni 1.450000
+d 1.000000
+illum 2
+
+newmtl mat_sanhb_wifi_blue
+Ns 435.599945
+Ka 1.000000 1.000000 1.000000
+Kd 0.040000 0.280000 0.760000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+
+newmtl mat_sanhb_wood_honey
+Ns 313.600006
+Ka 1.000000 1.000000 1.000000
+Kd 0.420000 0.230000 0.100000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+
 newmtl mat_sign_221_nvc
 Ns 360.000000
 Ka 1.000000 1.000000 1.000000
@@ -760,6 +970,26 @@ Ni 1.500000
 d 1.000000
 illum 2
 map_Kd sign_canteen.png
+
+newmtl mat_sign_cocacola_fridge
+Ns 608.399963
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd sign_cocacola_fridge.png
+map_Ke sign_cocacola_fridge.png
+
+newmtl mat_sign_elev_lcd_blue
+Ns 705.600098
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd sign_elev_lcd_blue.png
+map_Ke sign_elev_lcd_blue.png
 
 newmtl mat_sign_gate1_title
 Ns 360.000000
@@ -872,6 +1102,86 @@ d 1.000000
 illum 3
 map_Bump -s 0.42 0.42 0.42 -bm 0.200000 plaster_stucco_nor.jpg
 
+newmtl mat_sign_sanhb_ad_1
+Ns 672.400024
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd sign_sanhb_ad_portrait_1.png
+map_Ke sign_sanhb_ad_portrait_1.png
+
+newmtl mat_sign_sanhb_ad_2
+Ns 672.400024
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd sign_sanhb_ad_portrait_2.png
+map_Ke sign_sanhb_ad_portrait_2.png
+
+newmtl mat_sign_sanhb_basement_arrow
+Ns 435.599945
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd sign_sanhb_basement_arrow.png
+
+newmtl mat_sign_sanhb_dining_door
+Ns 435.599945
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd sign_sanhb_dining_door.png
+
+newmtl mat_sign_sanhb_exit_green
+Ns 577.599976
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd sign_sanhb_exit_green.png
+map_Ke sign_sanhb_exit_green.png
+
+newmtl mat_sign_sanhb_noiquy_blue
+Ns 384.399994
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd sign_sanhb_noiquy_blue.png
+
+newmtl mat_sign_sanhb_timix_way
+Ns 409.599976
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd sign_sanhb_timix_way.png
+
+newmtl mat_sign_timix_counter
+Ns 518.400024
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd sign_timix_counter.png
+map_Ke sign_timix_counter.png
+
 newmtl mat_sign_toxic_plant
 Ns 360.000000
 Ka 1.000000 1.000000 1.000000
@@ -913,17 +1223,6 @@ Ni 1.500000
 d 1.000000
 illum 2
 map_Bump -s 0.52 0.52 0.52 -bm 0.450000 granite_marble_nor.jpg
-
-newmtl mat_table_maroon
-Ns 250.000000
-Ka 1.000000 1.000000 1.000000
-Kd 0.800000 0.800000 0.800000
-Ks 0.500000 0.500000 0.500000
-Ke 0.000000 0.000000 0.000000
-Ni 1.500000
-d 1.000000
-illum 2
-map_Bump -s 0.55 0.55 0.55 -bm 0.620000 wood_planks_nor.jpg
 
 newmtl mat_taillight_red
 Ns 739.600037
@@ -994,6 +1293,17 @@ Ke 0.000000 0.000000 0.000000
 Ni 1.500000
 d 1.000000
 illum 2
+
+newmtl mat_vine_foliage
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Kd 0.800000 0.800000 0.800000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Bump -s 1.8 1.8 1.8 -bm 0.620000 foliage_grass_nor.jpg
 
 newmtl mat_wall_block_a_cream
 Ns 250.000000

@@ -573,9 +573,9 @@ def _furniture(spec: dict[str, Any], props: bpy.types.Collection, mats: dict[str
         (36.0, 43.2, 0.02, 0.0),
         (60.0, 43.2, 0.02, 0.0),
         (84.0, 43.2, 0.02, 0.0),
-        (36.0, 67.2, 0.02, 180.0),
-        (60.0, 67.2, 0.02, 180.0),
-        (84.0, 67.2, 0.02, 180.0),
+        (36.0, 61.5, 0.02, 0.0),
+        (60.0, 61.5, 0.02, 0.0),
+        (84.0, 61.5, 0.02, 0.0),
     ]
     for i, (lx, ly, lz, yaw) in enumerate(adv_lamps + internal_lamps):
         assets.place("saigon_street_lamp", f"SaigonLamp_{i:02d}", (lx, ly, lz), yaw, props)

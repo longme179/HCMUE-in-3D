@@ -744,10 +744,19 @@ class AssetLibrary:
             "bicycle_white": lambda: self._build_bicycle("white"),
             "vnpt_stone_bench": self._build_vnpt_stone_bench,
             "sanh_b_study_table": self._build_sanh_b_study_table,
+            "sanh_b_column_lcd": self._build_sanh_b_column_lcd,
+            "timix_wooden_table": self._build_timix_wooden_table,
             "canteen_table_set": self._build_canteen_table_set,
             "market_umbrella_red": lambda: self._build_market_umbrella("red"),
             "market_umbrella_blue": lambda: self._build_market_umbrella("blue"),
             "pepsi_vending_machine": self._build_pepsi_vending_machine,
+            "pepsi_vending_green": self._build_pepsi_vending_green,
+            "grab_kiosk_totem": self._build_grab_kiosk_totem,
+            "blue_info_kiosk": self._build_blue_info_kiosk,
+            "sanh_b_wall_tv": self._build_sanh_b_wall_tv,
+            "sanh_b_column_fan": self._build_sanh_b_column_fan,
+            "fire_extinguisher": self._build_fire_extinguisher,
+            "green_school_bin": self._build_green_school_bin,
             "water_dispenser": self._build_water_dispenser,
             "aed_cabinet": self._build_aed_cabinet,
             "kebab_cart": self._build_kebab_cart,
@@ -1292,41 +1301,89 @@ class AssetLibrary:
         return mb.finalize("vnpt_stone_bench")
 
     def _build_sanh_b_study_table(self) -> bpy.types.Mesh:
+        """Authentic 1:1 HCMUE Sảnh B (Khu Tự Học) 2-bench rectangular study table (full realistic university scale):
+        - Full realistic proportions: 2.40 x 1.00 x 0.76 m
+        - 6 glossy deep-crimson painted wood slats set FLUSH inside a welded light-silver square-tube steel rim
+        - ONLY 2 LONG detached 3-slat benches (Y = ±0.88 m, seat top 0.450 m, ZERO short end-stools!)
+        """
         mb = _MeshBuilder()
-        wood_mat = self._pick("mat_wood_pergola_redbrown", "mat_table_maroon", fallback_rgba=(0.48, 0.22, 0.12, 1.0), roughness=0.48)
-        steel_mat = self._pick("mat_metal_iron_black", fallback_rgba=(0.14, 0.15, 0.18, 1.0), roughness=0.40, metallic=0.76)
-        inox_mat = self._pick("mat_chrome_inox", "mat_chrome_metal", fallback_rgba=(0.82, 0.84, 0.86, 1.0), roughness=0.22, metallic=0.90)
+        wood_mat = self._pick("mat_sanhb_table_maroon", "mat_table_maroon", fallback_rgba=(0.165, 0.015, 0.016, 1.0), roughness=0.22)
+        frame_mat = self._pick("mat_sanhb_frame_silver", "mat_chrome_inox", fallback_rgba=(0.48, 0.51, 0.55, 1.0), roughness=0.30, metallic=0.58)
 
-        for sx in (-0.78, 0.78):
-            for sy in (-0.36, 0.36):
-                mb.add_box((sx, sy, 0.36), (0.042, 0.042, 0.72), steel_mat)
-                mb.add_box((sx, sy, 0.012), (0.062, 0.062, 0.024), steel_mat)
-            mb.add_box((sx, 0.0, 0.70), (0.042, 0.76, 0.042), steel_mat)
-            mb.add_box((sx, 0.0, 0.18), (0.038, 1.34, 0.038), steel_mat)
-            for sy in (-0.64, 0.64):
-                mb.add_box((sx, sy, 0.22), (0.038, 0.038, 0.44), steel_mat)
-                mb.add_box((sx, sy, 0.012), (0.056, 0.056, 0.024), steel_mat)
-                mb.add_box((sx, sy, 0.42), (0.036, 0.28, 0.036), steel_mat)
-                mb.add_cylinder((sx, sy * 0.56, 0.18), (sx, sy * 0.82, 0.42), 0.016, 0.016, steel_mat, segments=6)
+        # --- 1. FLUSH WELDED LIGHT-SILVER STEEL TABLE FRAME (2.40m x 1.00m, top Z = 0.760m) ---
+        for sx in (-1.18, 1.18):
+            for sy in (-0.48, 0.48):
+                mb.add_box((sx, sy, 0.374), (0.044, 0.044, 0.748), frame_mat)
+            mb.add_box((sx, 0.0, 0.736), (0.044, 1.000, 0.044), frame_mat)
+            mb.add_box((sx, 0.0, 0.165), (0.034, 0.920, 0.034), frame_mat)
+        for sy in (-0.480, 0.480):
+            mb.add_box((0.0, sy, 0.736), (2.400, 0.044, 0.044), frame_mat)
+        mb.add_box((0.0, 0.0, 0.165), (2.320, 0.034, 0.034), frame_mat)
+        for ux in (-0.58, 0.0, 0.58):
+            mb.add_box((ux, 0.0, 0.712), (0.034, 0.916, 0.028), frame_mat)
 
-        for sy in (-0.34, 0.34):
-            mb.add_box((0.0, sy, 0.70), (1.56, 0.036, 0.036), steel_mat)
-        mb.add_box((0.0, 0.0, 0.18), (1.56, 0.038, 0.038), steel_mat)
-        mb.add_cylinder((-0.78, 0.0, 0.18), (-0.28, 0.0, 0.69), 0.015, 0.015, steel_mat, segments=6)
-        mb.add_cylinder((0.78, 0.0, 0.18), (0.28, 0.0, 0.69), 0.015, 0.015, steel_mat, segments=6)
+        # 6 glossy deep-crimson painted wood slats flush inside the silver rim (top Z = 0.760m)
+        n_slats = 6
+        y_start = -0.382
+        y_pitch = 0.153
+        for i in range(n_slats):
+            sy = y_start + i * y_pitch
+            mb.add_tapered_box((0.0, sy, 0.746), (2.310, 0.138, 0.028), (2.304, 0.132, 0.028), wood_mat)
 
-        for i in range(5):
-            sy = -0.34 + i * 0.17
-            mb.add_tapered_box((0.0, sy, 0.742), (1.80, 0.152, 0.036), (1.78, 0.144, 0.036), wood_mat)
-
+        # --- 2. TWO LONG DETACHED 3-SLAT BENCHES ONLY (Y = ±0.88m, seat top Z = 0.450m, full university scale, ZERO end-stools!) ---
         for side in (-1.0, 1.0):
-            mb.add_box((0.0, side * 0.64, 0.415), (1.56, 0.032, 0.032), steel_mat)
-            for bi in (-0.068, 0.068):
-                mb.add_tapered_box((0.0, side * 0.64 + bi, 0.452), (1.76, 0.122, 0.032), (1.74, 0.114, 0.032), wood_mat)
+            by = side * 0.88
+            for bx in (-0.98, 0.98):
+                for dy in (-0.145, 0.145):
+                    mb.add_box((bx, by + dy, 0.218), (0.036, 0.036, 0.436), frame_mat)
+                mb.add_box((bx, by, 0.422), (0.036, 0.330, 0.032), frame_mat)
+                mb.add_box((bx, by, 0.135), (0.030, 0.290, 0.030), frame_mat)
+            mb.add_box((0.0, by, 0.135), (1.96, 0.030, 0.030), frame_mat)
+            for dy in (-0.155, 0.155):
+                mb.add_box((0.0, by + dy, 0.424), (2.24, 0.032, 0.032), frame_mat)
+            for bi in (-0.104, 0.0, 0.104):
+                mb.add_tapered_box((0.0, by + bi, 0.438), (2.18, 0.090, 0.024), (2.174, 0.086, 0.024), wood_mat)
 
-        mb.add_box((0.0, 0.0, 0.84), (0.12, 0.075, 0.15), steel_mat)
-        mb.add_box((0.0, 0.0, 0.918), (0.128, 0.082, 0.012), inox_mat)
         return mb.finalize("sanh_b_study_table")
+
+    def _build_sanh_b_column_lcd(self) -> bpy.types.Mesh:
+        """Flush portrait black-bezel LCD ad screen frame + small white Wi-Fi/switch box with tiny blue icon above (verified bictienn_03 & cacrew17!)."""
+        mb = _MeshBuilder()
+        bezel_mat = self._pick("mat_metal_iron_black", fallback_rgba=(0.06, 0.065, 0.075, 1.0), roughness=0.28, metallic=0.45)
+        white_mat = self._pick("mat_sanhb_ceiling_white", "mat_wall_block_b_white", fallback_rgba=(0.92, 0.92, 0.90, 1.0), roughness=0.42)
+        blue_mat = self._pick("mat_sanhb_wifi_blue", "mat_metal_shed_blue", fallback_rgba=(0.04, 0.28, 0.76, 1.0), roughness=0.34)
+        # Flush portrait black bezel housing centered at Z=0 (front face at Y = -0.026, UV screen quad placed at Y = -0.030)
+        mb.add_box((0.0, 0.0, 0.0), (0.56, 0.048, 0.96), bezel_mat)
+        # Small white Wi-Fi/switch junction box cleanly above screen + tiny blue square sticker icon
+        mb.add_box((0.0, -0.004, 0.64), (0.15, 0.056, 0.18), white_mat)
+        mb.add_box((0.0, -0.035, 0.64), (0.048, 0.008, 0.048), blue_mat)
+        return mb.finalize("sanh_b_column_lcd", ground_z=False)
+
+    def _build_timix_wooden_table(self) -> bpy.types.Mesh:
+        """Warm honey-oak dining table + 4 chairs for Khu phòng ăn giáo viên & indoor Nhà ăn 1 / Quán TIMIX (verified wqf_064_096 & wqf_096_130!)."""
+        mb = _MeshBuilder()
+        wood_mat = self._pick("mat_sanhb_wood_honey", "mat_wood_pergola_redbrown", fallback_rgba=(0.42, 0.23, 0.10, 1.0), roughness=0.44)
+        steel_mat = self._pick("mat_metal_iron_black", fallback_rgba=(0.14, 0.15, 0.18, 1.0), roughness=0.42, metallic=0.68)
+
+        # Table (1.30 x 0.74 x 0.74 m)
+        mb.add_box((0.0, 0.0, 0.722), (1.30, 0.74, 0.036), wood_mat)
+        for sx in (-0.58, 0.58):
+            for sy in (-0.31, 0.31):
+                mb.add_box((sx, sy, 0.352), (0.036, 0.036, 0.704), steel_mat)
+            mb.add_box((sx, 0.0, 0.685), (0.032, 0.64, 0.032), steel_mat)
+        mb.add_box((0.0, 0.0, 0.685), (1.16, 0.032, 0.032), steel_mat)
+
+        # 4 separate wooden-seat chairs (2 North, 2 South)
+        for side in (-1.0, 1.0):
+            cy = side * 0.54
+            for cx in (-0.34, 0.34):
+                mb.add_box((cx, cy, 0.44), (0.40, 0.38, 0.028), wood_mat)
+                for lx in (-0.17, 0.17):
+                    for ly in (-0.16, 0.16):
+                        mb.add_box((cx + lx, cy + ly, 0.215), (0.024, 0.024, 0.43), steel_mat)
+                    mb.add_box((cx + lx, cy + side * 0.17, 0.64), (0.024, 0.024, 0.42), steel_mat)
+                mb.add_box((cx, cy + side * 0.165, 0.75), (0.38, 0.024, 0.18), wood_mat)
+        return mb.finalize("timix_wooden_table")
 
     def _build_canteen_table_set(self) -> bpy.types.Mesh:
         mb = _MeshBuilder()
@@ -1443,6 +1500,106 @@ class AssetLibrary:
         mb.add_box((-0.04, -0.388, 0.29), (0.72, 0.06, 0.28), dark_mat)
         mb.add_box((-0.04, -0.420, 0.31), (0.64, 0.014, 0.20), inox_mat, rot_deg=(12.0, 0.0, 0.0))
         return mb.finalize("pepsi_vending_machine")
+
+    def _build_pepsi_vending_green(self) -> bpy.types.Mesh:
+        """Iconic HCMUE Sảnh B emerald-green Pepsi beverage vending machine body (front UV graphic placed cleanly via add_uv_quad)."""
+        mb = _MeshBuilder()
+        body_mat = self._pick("mat_sanhb_pepsi_green", fallback_rgba=(0.025, 0.34, 0.12, 1.0), roughness=0.28, metallic=0.20)
+        dark_mat = self._pick("mat_metal_iron_black", fallback_rgba=(0.10, 0.11, 0.14, 1.0), roughness=0.45, metallic=0.62)
+        inox_mat = self._pick("mat_chrome_inox", fallback_rgba=(0.82, 0.84, 0.87, 1.0), roughness=0.22, metallic=0.88)
+
+        for sx in (-0.42, 0.42):
+            for sy in (-0.34, 0.34):
+                mb.add_cylinder((sx, sy, 0.0), (sx, sy, 0.04), 0.028, 0.028, dark_mat, segments=8)
+        mb.add_box((0.0, 0.0, 0.07), (0.92, 0.76, 0.06), dark_mat)
+        mb.add_box((0.0, 0.0, 0.98), (0.98, 0.80, 1.78), body_mat)
+        mb.add_box((0.0, -0.398, 0.28), (0.74, 0.04, 0.26), dark_mat)
+        mb.add_box((0.0, -0.418, 0.30), (0.64, 0.012, 0.18), inox_mat, rot_deg=(10.0, 0.0, 0.0))
+        return mb.finalize("pepsi_vending_green")
+
+    def _build_grab_kiosk_totem(self) -> bpy.types.Mesh:
+        """Freestanding emerald-green & white Grab digital kiosk housing (clean flat front for unobstructed UV screen quad)."""
+        mb = _MeshBuilder()
+        green_mat = self._pick("mat_sanhb_pepsi_green", fallback_rgba=(0.025, 0.38, 0.14, 1.0), roughness=0.28)
+        dark_mat = self._pick("mat_metal_iron_black", fallback_rgba=(0.10, 0.11, 0.13, 1.0), roughness=0.38, metallic=0.65)
+        white_mat = self._pick("mat_wall_block_b_white", fallback_rgba=(0.95, 0.96, 0.95, 1.0), roughness=0.36)
+        mb.add_box((0.0, 0.0, 0.025), (0.78, 0.44, 0.05), dark_mat)
+        mb.add_box((0.0, 0.0, 0.42), (0.68, 0.16, 0.74), green_mat)
+        mb.add_box((0.0, 0.0, 1.32), (0.68, 0.16, 1.08), white_mat)
+        return mb.finalize("grab_kiosk_totem")
+
+    def _build_blue_info_kiosk(self) -> bpy.types.Mesh:
+        """Freestanding cobalt-blue HCMUE vertical display kiosk housing (clean flat front for UV screen quad)."""
+        mb = _MeshBuilder()
+        blue_mat = self._pick("mat_metal_shed_blue", fallback_rgba=(0.10, 0.38, 0.78, 1.0), roughness=0.30, metallic=0.35)
+        dark_mat = self._pick("mat_metal_iron_black", fallback_rgba=(0.10, 0.11, 0.13, 1.0), roughness=0.40, metallic=0.65)
+        mb.add_box((0.0, 0.0, 0.025), (0.72, 0.40, 0.05), dark_mat)
+        mb.add_box((0.0, 0.0, 0.94), (0.64, 0.16, 1.78), blue_mat)
+        return mb.finalize("blue_info_kiosk")
+
+    def _build_sanh_b_wall_tv(self) -> bpy.types.Mesh:
+        """55-inch black flatscreen TV on steel wall bracket (vertical plane for zero z-fighting with screen quad)."""
+        mb = _MeshBuilder()
+        dark_mat = self._pick("mat_metal_iron_black", fallback_rgba=(0.07, 0.08, 0.10, 1.0), roughness=0.28, metallic=0.55)
+        mb.add_box((0.0, 0.04, 0.0), (0.46, 0.08, 0.28), dark_mat)
+        mb.add_box((0.0, -0.025, 0.0), (1.28, 0.055, 0.76), dark_mat)
+        return mb.finalize("sanh_b_wall_tv", ground_z=False)
+
+    def _build_sanh_b_column_fan(self) -> bpy.types.Mesh:
+        """Column-mounted oscillating industrial/school electric fan (flush mount plate + circular wire cage + hub + 4 blades)."""
+        mb = _MeshBuilder()
+        grey_mat = self._pick("mat_sanhb_frame_silver", fallback_rgba=(0.46, 0.49, 0.53, 1.0), roughness=0.36, metallic=0.55)
+        dark_mat = self._pick("mat_metal_iron_black", fallback_rgba=(0.12, 0.13, 0.15, 1.0), roughness=0.42, metallic=0.55)
+        # Flush steel mount plate & arm
+        mb.add_box((0.0, 0.015, 0.0), (0.14, 0.03, 0.24), dark_mat)
+        mb.add_cylinder((0.0, 0.0, 0.0), (0.0, -0.18, -0.03), 0.018, 0.018, dark_mat, segments=8)
+        # Motor housing + solid central hub
+        mb.add_cylinder((0.0, -0.14, -0.03), (0.0, -0.28, -0.04), 0.070, 0.055, grey_mat, segments=12)
+        mb.add_cylinder((0.0, -0.28, -0.04), (0.0, -0.33, -0.04), 0.058, 0.052, dark_mat, segments=12)
+        # Concentric outer & inner circular guard rings + 4 radial struts (clean fan silhouette!)
+        for ring_r, wire_r in ((0.24, 0.010), (0.14, 0.007)):
+            n_seg = 16
+            for i in range(n_seg):
+                a0 = 2.0 * math.pi * i / n_seg
+                a1 = 2.0 * math.pi * ((i + 1) % n_seg) / n_seg
+                p0 = (ring_r * math.cos(a0), -0.31, -0.04 + ring_r * math.sin(a0))
+                p1 = (ring_r * math.cos(a1), -0.31, -0.04 + ring_r * math.sin(a1))
+                mb.add_cylinder(p0, p1, wire_r, wire_r, grey_mat, segments=5)
+        for bi in range(4):
+            rad = math.radians(bi * 90.0)
+            ca, sa = math.cos(rad), math.sin(rad)
+            mb.add_cylinder((0.0, -0.30, -0.04), (0.24 * ca, -0.31, -0.04 + 0.24 * sa), 0.006, 0.006, grey_mat, segments=5)
+            # Rounded compact fan blades inside the cage
+            ang_b = math.radians(bi * 90.0 + 45.0)
+            mb.add_box((0.11 * math.cos(ang_b), -0.305, -0.04 + 0.11 * math.sin(ang_b)), (0.12, 0.012, 0.075), dark_mat, rot_deg=(0.0, -(bi * 90.0 + 45.0), 0.0))
+        return mb.finalize("sanh_b_column_fan", ground_z=False)
+
+    def _build_fire_extinguisher(self) -> bpy.types.Mesh:
+        """Red steel floor fire extinguisher beside Sảnh B Pepsi machine & staircase."""
+        mb = _MeshBuilder()
+        red_mat = self._pick("mat_sanhb_fire_red", "mat_sign_red_header", fallback_rgba=(0.78, 0.08, 0.08, 1.0), roughness=0.26, metallic=0.35)
+        dark_mat = self._pick("mat_metal_iron_black", fallback_rgba=(0.10, 0.11, 0.12, 1.0), roughness=0.45, metallic=0.60)
+        inox_mat = self._pick("mat_chrome_inox", fallback_rgba=(0.82, 0.84, 0.86, 1.0), roughness=0.22, metallic=0.88)
+        mb.add_cylinder((0.0, 0.0, 0.0), (0.0, 0.0, 0.44), 0.082, 0.082, red_mat, segments=14)
+        mb.add_cylinder((0.0, 0.0, 0.44), (0.0, 0.0, 0.50), 0.082, 0.030, red_mat, segments=14)
+        mb.add_cylinder((0.0, 0.0, 0.50), (0.0, 0.0, 0.56), 0.022, 0.022, inox_mat, segments=10)
+        mb.add_box((0.035, 0.0, 0.565), (0.11, 0.022, 0.026), dark_mat, rot_deg=(0.0, -14.0, 0.0))
+        mb.add_cylinder((-0.07, -0.02, 0.52), (-0.11, -0.04, 0.24), 0.012, 0.014, dark_mat, segments=6)
+        mb.add_cylinder((-0.11, -0.04, 0.24), (-0.12, -0.06, 0.14), 0.016, 0.032, dark_mat, segments=8)
+        return mb.finalize("fire_extinguisher")
+
+    def _build_green_school_bin(self) -> bpy.types.Mesh:
+        """Molded green plastic HCMUE campus trash bin with flip lid."""
+        mb = _MeshBuilder()
+        bin_mat = self._pick("mat_sanhb_bin_green", fallback_rgba=(0.11, 0.52, 0.23, 1.0), roughness=0.44)
+        white_mat = self._pick("mat_wall_block_b_white", fallback_rgba=(0.94, 0.95, 0.94, 1.0), roughness=0.52)
+        dark_mat = self._pick("mat_metal_iron_black", fallback_rgba=(0.14, 0.15, 0.16, 1.0), roughness=0.60)
+        mb.add_tapered_box((0.0, 0.0, 0.30), (0.40, 0.36, 0.60), (0.46, 0.42, 0.60), bin_mat)
+        mb.add_box((0.0, 0.0, 0.625), (0.48, 0.44, 0.05), bin_mat)
+        mb.add_tapered_box((0.0, 0.0, 0.72), (0.46, 0.42, 0.14), (0.38, 0.34, 0.14), bin_mat)
+        mb.add_box((0.0, -0.195, 0.71), (0.28, 0.03, 0.10), dark_mat)
+        mb.add_box((0.0, -0.206, 0.36), (0.26, 0.012, 0.22), white_mat)
+        return mb.finalize("green_school_bin")
 
     def _build_water_dispenser(self) -> bpy.types.Mesh:
         mb = _MeshBuilder()

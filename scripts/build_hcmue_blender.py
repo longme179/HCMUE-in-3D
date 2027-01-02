@@ -133,9 +133,9 @@ HERO_CYCLES_CAMERAS: list[dict[str, Any]] = [
     {
         "id": "Interior_02_SanhB_Pilotis_Cycles",
         "type": "PERSP",
-        "location": [85.5, 73.0, 2.25],
-        "target": [72.5, 83.0, 1.65],
-        "lens_mm": 20.0,
+        "location": [96.4, 73.9, 1.72],
+        "target": [97.8, 92.2, 1.48],
+        "lens_mm": 18.0,
         "resolution": [1280, 800],
         "render_file": "interior_02_sanh_b_pilotis.png",
     },

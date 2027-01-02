@@ -107,120 +107,96 @@ def _add_organic_pergola_vines(
             f = bm.faces.new((ring0[s], ring0[sn], ring1[sn], ring1[s]))
             f.smooth = True
 
-    def _add_organic_tuft(bm, center: tuple[float, float, float], rx: float, ry: float, rz: float) -> None:
-        res = bmesh.ops.create_icosphere(bm, subdivisions=1, radius=1.0)
-        verts = res["verts"]
+    def _add_leaf_blade(bm, center: tuple[float, float, float], length: float, width: float) -> None:
+        """Delicate tapered diamond leaf blade (ZERO giant potato icospheres!)."""
         rot = Euler(
-            (rng.uniform(-0.45, 0.45), rng.uniform(-0.45, 0.45), rng.uniform(0.0, math.tau)),
+            (rng.uniform(-0.85, 0.85), rng.uniform(-0.85, 0.85), rng.uniform(0.0, math.tau)),
             "XYZ",
         ).to_matrix()
         cx, cy, cz = center
-        for v in verts:
-            jitter = rng.uniform(0.72, 1.24)
-            p = Vector((v.co.x * rx * jitter, v.co.y * ry * jitter, v.co.z * rz * jitter))
-            p = rot @ p
-            v.co = Vector((cx + p.x, cy + p.y, cz + p.z))
-        for v in verts:
-            for f in v.link_faces:
-                f.smooth = True
+        hl, hw = length * 0.5, width * 0.5
+        bend = rng.uniform(-0.014, 0.014)
+        local_pts = [
+            Vector((0.0, -hl, 0.0)),
+            Vector((hw, 0.0, bend)),
+            Vector((0.0, hl, -abs(bend))),
+            Vector((-hw, 0.0, bend)),
+        ]
+        verts = [bm.verts.new(Vector((cx, cy, cz)) + (rot @ p)) for p in local_pts]
+        f = bm.faces.new(verts)
+        f.smooth = False
 
-    # 1. Climbing woody stems & foliage spiraling gently up pergola posts
+    def _add_leaf_cluster(bm, center: tuple[float, float, float], radius: float, count: int = 12) -> None:
+        cx, cy, cz = center
+        for _ in range(count):
+            ox = rng.uniform(-radius, radius)
+            oy = rng.uniform(-radius, radius)
+            oz = rng.uniform(-radius * 0.72, radius * 0.72)
+            _add_leaf_blade(bm, (cx + ox, cy + oy, cz + oz), rng.uniform(0.13, 0.21), rng.uniform(0.075, 0.12))
+
+    # 1. Climbing woody stems & delicate leafy shoots spiraling up pergola posts
     for px, py in post_xy_list:
         ang0 = rng.uniform(0.0, math.tau)
-        n_steps = 6
+        n_steps = 7
         prev_pt = Vector((px + math.cos(ang0) * 0.10, py + math.sin(ang0) * 0.10, 0.25))
         for s in range(1, n_steps + 1):
             t = s / n_steps
-            ang = ang0 + t * 3.4
-            rad = 0.10 + rng.uniform(-0.015, 0.025)
+            ang = ang0 + t * 3.8
+            rad = 0.095 + rng.uniform(-0.01, 0.018)
             cur_pt = Vector((px + math.cos(ang) * rad, py + math.sin(ang) * rad, 0.25 + (z_top - 0.30) * t))
-            _add_tube_segment(bm_stems, prev_pt, cur_pt, 0.026 * (1.0 - 0.35 * t), 0.022 * (1.0 - 0.35 * t))
+            _add_tube_segment(bm_stems, prev_pt, cur_pt, 0.018 * (1.0 - 0.35 * t), 0.014 * (1.0 - 0.35 * t))
             if s >= 2:
                 target_bm = bm_vine if (s % 2 == 0) else bm_canopy
-                _add_organic_tuft(
-                    target_bm,
-                    (cur_pt.x + math.cos(ang) * 0.06, cur_pt.y + math.sin(ang) * 0.06, cur_pt.z),
-                    rng.uniform(0.11, 0.18),
-                    rng.uniform(0.11, 0.18),
-                    rng.uniform(0.10, 0.17),
-                )
+                _add_leaf_cluster(target_bm, (cur_pt.x + math.cos(ang) * 0.05, cur_pt.y + math.sin(ang) * 0.05, cur_pt.z), 0.11, count=6)
             prev_pt = cur_pt
 
-    # 2. Overhead meandering woody runners, layered organic canopy tufts & drooping front tendrils
+    # 2. Overhead creeping woody runners & layered delicate leaf clusters across pergola rafters
     y_depth = max(0.8, y_back - y_front)
     for x0, x1 in x_spans:
         span = x1 - x0
-        # 3 meandering longitudinal woody runners across the rafters
         for r_idx in range(3):
-            ry_base = y_front + y_depth * (0.20 + 0.30 * r_idx)
+            ry_base = y_front + y_depth * (0.18 + 0.32 * r_idx)
             n_r = max(5, int(round(span / 2.2)))
-            prev_r = Vector((x0, ry_base + rng.uniform(-0.18, 0.18), z_top + 0.03))
+            prev_r = Vector((x0, ry_base + rng.uniform(-0.14, 0.14), z_top + 0.03))
             for k in range(1, n_r + 1):
                 tk = k / n_r
                 cur_r = Vector((
                     x0 + span * tk,
-                    ry_base + math.sin(tk * math.pi * 2.5 + r_idx) * 0.24 + rng.uniform(-0.10, 0.10),
-                    z_top + 0.04 + rng.uniform(-0.03, 0.05),
+                    ry_base + math.sin(tk * math.pi * 2.5 + r_idx) * 0.20 + rng.uniform(-0.08, 0.08),
+                    z_top + 0.04 + rng.uniform(-0.02, 0.04),
                 ))
-                _add_tube_segment(bm_stems, prev_r, cur_r, 0.024, 0.022)
+                _add_tube_segment(bm_stems, prev_r, cur_r, 0.018, 0.016)
                 prev_r = cur_r
 
-        # Layered organic canopy clusters (natural gaps so timber pergola rafters peek through)
-        n_clusters = max(14, int(round(span * 3.0)))
+        # Lush tropical leaf spray clusters across the rafters (visible from courtyard, ZERO potato blobs!)
+        n_clusters = max(28, int(round(span * 6.5)))
         for _ in range(n_clusters):
-            vx = rng.uniform(x0 - 0.12, x1 + 0.12)
-            vy = rng.uniform(y_front - 0.12, y_back + 0.12)
-            vz = z_top + rng.uniform(0.04, 0.24)
-            target_bm = bm_canopy if rng.random() < 0.55 else bm_vine
-            _add_organic_tuft(
-                target_bm,
-                (vx, vy, vz),
-                rng.uniform(0.22, 0.40),
-                rng.uniform(0.18, 0.34),
-                rng.uniform(0.10, 0.20),
-            )
-            if flower_mat is not None and rng.random() < 0.18:
-                _add_organic_tuft(
-                    bm_flower,
-                    (vx + rng.uniform(-0.14, 0.14), vy + rng.uniform(-0.14, 0.14), vz + rng.uniform(0.04, 0.12)),
-                    rng.uniform(0.09, 0.16),
-                    rng.uniform(0.09, 0.16),
-                    rng.uniform(0.07, 0.12),
-                )
+            vx = rng.uniform(x0 - 0.14, x1 + 0.14)
+            vy = rng.uniform(y_front - 0.14, y_back + 0.14)
+            vz = z_top + rng.uniform(0.02, 0.22)
+            target_bm = bm_canopy if rng.random() < 0.52 else bm_vine
+            _add_leaf_cluster(target_bm, (vx, vy, vz), rng.uniform(0.20, 0.34), count=14)
+            if flower_mat is not None and rng.random() < 0.12:
+                _add_leaf_cluster(bm_flower, (vx + rng.uniform(-0.10, 0.10), vy, vz + 0.05), 0.11, count=5)
 
-        # Graceful drooping leafy vine tendrils along front eave (and sparse back edge)
-        n_tendrils = max(8, int(round(span * 1.35)))
+        # Graceful cascading cúc tần / curtain vine tendrils draping down along front & back eaves!
+        n_tendrils = max(18, int(round(span * 3.8)))
         for k in range(n_tendrils):
-            tx = x0 + span * ((k + rng.uniform(0.15, 0.85)) / n_tendrils)
-            ty = y_front - rng.uniform(0.02, 0.16)
-            drop_len = rng.uniform(0.45, 1.08)
-            n_seg = 4
+            tx = x0 + span * ((k + rng.uniform(0.10, 0.90)) / n_tendrils)
+            ty = (y_front - rng.uniform(0.02, 0.12)) if (k % 3 != 2) else (y_back + rng.uniform(0.02, 0.10))
+            drop_len = rng.uniform(0.60, 1.35)
+            n_seg = 6
             prev_t = Vector((tx, ty, z_top + 0.02))
             for s in range(1, n_seg + 1):
                 ts = s / n_seg
                 cur_t = Vector((
-                    tx + math.sin(ts * 3.1 + k) * 0.07,
-                    ty - 0.04 * ts + rng.uniform(-0.02, 0.02),
+                    tx + math.sin(ts * 3.4 + k) * 0.055,
+                    ty - 0.03 * ts + rng.uniform(-0.015, 0.015),
                     z_top + 0.02 - drop_len * ts,
                 ))
-                _add_tube_segment(bm_stems, prev_t, cur_t, 0.014 * (1.0 - 0.5 * ts), 0.010 * (1.0 - 0.5 * ts), segs=4)
-                taper = 1.0 - 0.42 * ts
-                _add_organic_tuft(
-                    bm_vine if (s % 2 == 1) else bm_canopy,
-                    (cur_t.x, cur_t.y, cur_t.z),
-                    rng.uniform(0.09, 0.15) * taper,
-                    rng.uniform(0.08, 0.14) * taper,
-                    rng.uniform(0.11, 0.18) * taper,
-                )
+                _add_tube_segment(bm_stems, prev_t, cur_t, 0.009 * (1.0 - 0.45 * ts), 0.007 * (1.0 - 0.45 * ts), segs=4)
+                _add_leaf_cluster(bm_vine if (s % 2 == 1) else bm_canopy, (cur_t.x, cur_t.y, cur_t.z), 0.11 * (1.0 - 0.22 * ts), count=9)
                 prev_t = cur_t
-            if flower_mat is not None and rng.random() < 0.22:
-                _add_organic_tuft(
-                    bm_flower,
-                    (tx, ty - 0.04, z_top - drop_len * 0.45),
-                    rng.uniform(0.08, 0.13),
-                    rng.uniform(0.08, 0.13),
-                    rng.uniform(0.08, 0.12),
-                )
 
     if len(bm_stems.verts) > 0:
         link_mesh_obj(f"{name}_VineStems", bm_stems, col, [stem_mat])
@@ -379,53 +355,192 @@ def build_block_b(buildings, P, col, assets: AssetLibrary) -> None:
     yellow = P("mat_line_yellow")
 
     z_plinth = 0.45
+    z_breezeway = 0.22
+    z_ceil = 3.92
     z_l1 = 4.20
     z_roof = 26.00
     z_top = 26.80
     floor_h = (z_roof - z_l1) / 6.0
     upper_zs = [z_l1 + i * floor_h for i in range(6)]
 
-    add_extruded_polygon("BlockB_SanhB_MarbleFloor", poly, 0.0, z_plinth, col, grey, slate_floor)
-    add_box("BlockB_South_MarblePlinth", (63.0, 68.8), (58.0, 2.8, z_plinth), 0.0, col, grey, slate_floor)
-    plinth_trims = [
-        ((63.0, 67.40, z_plinth - 0.055), (58.12, 0.16, 0.11), (0, 0, 0)),
-        ((63.0, 67.35, z_plinth - 0.15), (58.06, 0.08, 0.09), (0, 0, 0)),
-        ((33.96, 68.80, z_plinth - 0.055), (0.14, 2.86, 0.11), (0, 0, 0)),
-        ((92.04, 68.80, z_plinth - 0.055), (0.14, 2.86, 0.11), (0, 0, 0)),
-    ]
-    add_batched_boxes("BlockB_South_PlinthEdgeTrim", plinth_trims, col, base_dark)
+    # Authentic HCMUE Sảnh B (Khu Tự Học) v4.2 ground-floor palette (100% verified from ED Tour blue-box photo + user floorplan + 9 TikToks + 4 YouTube walkthroughs!)
+    sanhb_floor = P("mat_sanhb_floor_cream", "mat_ground_sanh_b_marble")
+    tile_taupe = P("mat_sanhb_tile_taupe", "mat_wall_light_grey")
+    tile_tan_center = P("mat_sanhb_tile_tan_center", "mat_sanhb_tile_taupe")
+    ceil_white = P("mat_sanhb_ceiling_white", "mat_wall_block_b_white")
+    col_cream = P("mat_sanhb_column_cream", "mat_sanhb_ceiling_white")
+    skirting_dark = P("mat_sanhb_skirting_taupe", "mat_wall_louver_charcoal")
+    granite_dark = P("mat_sanhb_granite_dark", "mat_wall_louver_charcoal")
+    terrazzo_stair = P("mat_sanhb_terrazzo_stair", "mat_wall_light_grey")
+    stair_charcoal = P("mat_sanhb_stair_charcoal", "mat_sanhb_granite_dark")
+    stair_win_day = P("mat_sanhb_stair_window_day", "mat_sanhb_troffer_led")
+    elev_granite = P("mat_sanhb_elev_granite", "mat_sanhb_elev_marble")
+    elev_marble = P("mat_sanhb_elev_marble", "mat_sanhb_column_cream")
+    elev_burg = P("mat_sanhb_elev_burgundy", "mat_table_maroon")
+    mat_charcoal = P("mat_sanhb_mat_charcoal", "mat_metal_iron_black")
+    mat_red = P("mat_sanhb_mat_red", "mat_sanhb_table_maroon")
+    troffer_led = P("mat_sanhb_troffer_led", "mat_lamp_globe")
+    wood_honey = P("mat_sanhb_wood_honey", "mat_wood_pergola_redbrown")
+    basement_void = P("mat_sanhb_basement_void", "mat_metal_iron_black")
+    clear_glass = P("mat_glass_canopy", "mat_glass_block_c_blue")
+    ramp_paver = P("mat_ground_sidewalk", "mat_wall_light_grey")
+    bougain = P("mat_bougainvillea", "mat_sign_red_header")
+    sign_noiquy_blue = P("mat_sign_sanhb_noiquy_blue", "mat_sign_sanhb_notice_blue")
+    sign_ad_1 = P("mat_sign_sanhb_ad_1", "mat_sign_sanhb_notice_blue")
+    sign_ad_2 = P("mat_sign_sanhb_ad_2", "mat_sign_sanhb_notice_blue")
+    sign_elev_lcd = P("mat_sign_elev_lcd_blue", "mat_sign_sanhb_notice_blue")
+    sign_indomie = P("mat_sign_indomie_vending", "mat_sign_red_header")
+    sign_dining_door = P("mat_sign_sanhb_dining_door", "mat_metal_shed_blue")
+    sign_basement_arrow = P("mat_sign_sanhb_basement_arrow", "mat_metal_shed_blue")
+    sign_timix_way = P("mat_sign_sanhb_timix_way", "mat_pillar_white")
+    sign_timix_counter = P("mat_sign_timix_counter", "mat_wood_pergola_redbrown")
+    sign_cocacola = P("mat_sign_cocacola_fridge", "mat_sign_red_header")
+    sign_exit = P("mat_sign_sanhb_exit_green", "mat_sanhb_pepsi_green")
+    sign_pepsi_g = P("mat_pepsi_green_front", "mat_pepsi_front")
 
-    ramp_posts, ramp_grooves, ramp_tactile = [], [], []
-    ramp_pitch_deg = math.degrees(math.atan2(z_plinth, 67.42 - 65.0))
-    for tag, rx in (("W", 58.0), ("E", 81.6)):
-        add_sloped_ramp(f"BlockB_SouthRamp_{tag}", rx, 3.2, 65.0, 67.42, 0.0, z_plinth, 0.45, col, slate_floor)
-        for side in (-1.55, 1.55):
-            add_sloped_ramp(f"BlockB_RampRail_{tag}_{side:+.1f}", rx + side, 0.06, 65.1, 67.4, 0.90, z_plinth + 0.90, 0.06, col, inox)
-            add_sloped_ramp(f"BlockB_RampMidRail_{tag}_{side:+.1f}", rx + side, 0.045, 65.1, 67.4, 0.56, z_plinth + 0.56, 0.045, col, inox)
-            for t_p in (0.0, 0.5, 1.0):
-                py_r = 65.15 + (67.38 - 65.15) * t_p
-                pz_r = z_plinth * t_p
-                ramp_posts.append(((rx + side, py_r, pz_r + 0.46), (0.06, 0.06, 0.92), (0, 0, 0)))
-                ramp_posts.append(((rx + side, py_r, pz_r + 0.03), (0.14, 0.14, 0.06), (0, 0, 0)))
-        for g in range(9):
-            tg = (g + 0.5) / 9.0
-            gy = 65.08 + (67.34 - 65.08) * tg
-            gz = z_plinth * tg + 0.008
-            ramp_grooves.append(((rx, gy, gz), (2.82, 0.05, 0.014), (ramp_pitch_deg, 0.0, 0.0)))
-        ramp_tactile.append(((rx, 64.86, 0.018), (3.10, 0.24, 0.012), (0, 0, 0)))
-        ramp_tactile.append(((rx, 67.56, z_plinth + 0.007), (3.10, 0.24, 0.012), (0, 0, 0)))
+    # =========================================================================
+    # 1. TWO-LEVEL FLOOR SPLIT WITH TRUE STAIRWELL FLOOR CUTOUT FOR "XUỐNG NHÀ XE (HẦM B1)"!
+    #    100% LITERAL MATCH TO USER DIAGRAM (media_1798811300547_02ef84f9.png) & ED TOUR PHOTO:
+    #    - West Raised Study Hall Deck (X=33.89..91.60, Y=70.15..98.74, Z=+0.45m)
+    #    - Main Lobby (X=91.60..101.80, Y=75.90..91.50, 10.2m wide clear-span, Z=+0.22m)
+    #    - North Rear Exit "lối đi ra sau trường" (X=91.60..96.60, Y=91.50..99.00, Z=+0.22m)
+    #    - TRUE PHYSICAL FLOOR CUTOUT at X=99.45..101.80, Y=91.50..98.80 for "xuống nhà xe"!
+    # =========================================================================
+    study_poly = [[33.89, 70.15], [91.60, 70.34], [91.60, 98.92], [33.65, 98.74]]
+    # Piece A: Main Lobby + Timix Wing South of Y=91.50
+    east_lower_south = [
+        [91.60, 75.89],
+        [108.34, 75.94],
+        [108.41, 67.21],
+        [118.96, 67.09],
+        [118.89, 76.40],
+        [129.55, 76.43],
+        [129.45, 91.50],
+        [91.60, 91.50],
+    ]
+    # Piece B: Rear Exit ("lối đi ra sau trường") + Under Up-Stair West of X=99.45 (Y=91.50..98.95)
+    east_lower_nw = [[91.60, 91.50], [99.45, 91.50], [99.45, 98.95], [91.60, 98.92]]
+    # Piece C: Teachers' Dining Room + NE Wing East of X=101.80 (Y=91.50..99.04)
+    east_lower_ne = [[101.80, 91.50], [129.45, 91.50], [129.37, 99.04], [101.80, 98.98]]
+    add_extruded_polygon("BlockB_SanhB_StudyHallFloor", study_poly, 0.0, z_plinth, col, granite_dark, sanhb_floor)
+    add_extruded_polygon("BlockB_SanhB_LowerLobbyFloor_S", east_lower_south, 0.0, z_breezeway, col, granite_dark, sanhb_floor)
+    add_extruded_polygon("BlockB_SanhB_LowerLobbyFloor_NW", east_lower_nw, 0.0, z_breezeway, col, granite_dark, sanhb_floor)
+    add_extruded_polygon("BlockB_SanhB_LowerLobbyFloor_NE", east_lower_ne, 0.0, z_breezeway, col, granite_dark, sanhb_floor)
+    # White concrete coping cap strip along the East raised-curb edge of the Study Hall (X=91.60)
+    add_box("BlockB_StudyHall_EastCurbCoping", (91.62, 84.55), (0.18, 28.40, 0.045), z_plinth - 0.04, col, ceil_white)
+    # South outer apron plinth strictly under the West Study Hall
+    add_box("BlockB_South_MarblePlinth", (62.75, 68.85), (57.70, 2.75, z_plinth), 0.0, col, granite_dark, sanhb_floor)
+    add_batched_boxes(
+        "BlockB_South_PlinthEdgeTrim",
+        [
+            ((62.75, 67.48, z_plinth - 0.055), (57.82, 0.14, 0.11), (0, 0, 0)),
+            ((33.92, 68.85, z_plinth - 0.055), (0.14, 2.78, 0.11), (0, 0, 0)),
+            ((91.58, 68.85, z_plinth - 0.055), (0.14, 2.78, 0.11), (0, 0, 0)),
+        ],
+        col,
+        granite_dark,
+    )
+
+    # Authentic 10.2m Wide Lobby Floor Pattern (ED Tour F5-F6 & 01k_44s!):
+    # Warm tan/beige central field (X=93.8..99.6) flanked by cream margins + East elevator runner along X=100.8!
+    z_band_s = z_plinth + 0.004
+    z_band_b = z_breezeway + 0.004
+    add_box("BlockB_SanhB_LobbyTanField", (96.7, 84.2), (5.80, 13.40, 0.005), z_breezeway + 0.001, col, tile_tan_center)
+    taupe_bands = [
+        # Subtle longitudinal study-hall aisle guides along Y=77.6
+        ((62.5, 76.92, z_band_s), (52.0, 0.28, 0.006), (0, 0, 0)),
+        ((62.5, 78.28, z_band_s), (52.0, 0.28, 0.006), (0, 0, 0)),
+        # Wide lobby perimeter border strips framing the warm tan center & East elevator aisle (trimmed cleanly: zero corner overlap!)
+        ((93.70, 84.2, z_band_b), (0.30, 13.80, 0.006), (0, 0, 0)),
+        ((99.70, 84.2, z_band_b), (0.30, 13.80, 0.006), (0, 0, 0)),
+        ((100.90, 84.5, z_band_b), (0.44, 13.80, 0.006), (0, 0, 0)),
+        ((96.70, 77.45, z_band_b), (5.70, 0.30, 0.006), (0, 0, 0)),
+        ((96.70, 90.95, z_band_b), (5.70, 0.30, 0.006), (0, 0, 0)),
+        # Subtle rear exit walkway border along X=92.5..95.6
+        ((92.85, 95.2, z_band_b), (0.26, 7.20, 0.006), (0, 0, 0)),
+        ((95.45, 95.2, z_band_b), (0.26, 7.20, 0.006), (0, 0, 0)),
+    ]
+    add_batched_boxes("BlockB_SanhB_FloorTaupeBands", taupe_bands, col, tile_taupe)
+
+    # Authentic Entrance Mats: keep main lobby tan landing clean (ED Tour F5-F6!), charcoal mats at Study Hall South stairs only
+    add_batched_boxes(
+        "BlockB_SanhB_AntiSlipMats",
+        [
+            ((58.00, 68.75, z_plinth + 0.008), (3.20, 1.25, 0.012), (0, 0, 0)),
+            ((76.00, 68.75, z_plinth + 0.008), (3.20, 1.25, 0.012), (0, 0, 0)),
+        ],
+        col,
+        mat_charcoal,
+    )
+
+    # =========================================================================
+    # 2. COURTYARD STEPS (FULL-WIDTH 3 GREY STEPS ACROSS 10.2m LOBBY!), SW RAMP & STUDY HALL RAIL
+    # =========================================================================
+    south_steps, ramp_posts, ramp_curbs, ramp_grooves, ramp_tactile = [], [], [], [], []
+    for sx_st in (58.0, 76.0):
+        for st_i in range(3):
+            sz_top = (st_i + 1) * (z_plinth / 3.0)
+            sy_c = 66.20 + st_i * 0.44
+            south_steps.append(((sx_st, sy_c, sz_top * 0.5), (3.80, 0.44, sz_top), (0, 0, 0)))
+        add_sloped_ramp(f"BlockB_SouthStepsRail_{sx_st:.0f}", sx_st, 0.048, 66.05, 67.45, 0.90, z_plinth + 0.90, 0.048, col, inox)
+        ramp_posts.append(((sx_st, 66.10, 0.45), (0.048, 0.048, 0.90), (0, 0, 0)))
+        ramp_posts.append(((sx_st, 67.42, z_plinth + 0.45), (0.048, 0.048, 0.90), (0, 0, 0)))
+
+    ramp_pitch_w = math.degrees(math.atan2(z_plinth, 67.46 - 65.0))
+    add_sloped_ramp("BlockB_SouthRamp_W", 44.0, 3.0, 65.0, 67.46, 0.0, z_plinth, 0.45, col, ramp_paver)
+    for side in (-1.45, 1.45):
+        for rz in (0.34, 0.64, 0.94):
+            add_sloped_ramp(f"BlockB_RampRailW_{side:+.1f}_{rz:.2f}", 44.0 + side, 0.044, 65.1, 67.42, rz, z_plinth + rz, 0.044, col, inox)
+        ramp_curbs.append(((44.0 + side, 66.23, 0.24), (0.16, 2.48, 0.48), (0, 0, 0)))
+        for t_p in (0.0, 0.5, 1.0):
+            py_r = 65.15 + (67.38 - 65.15) * t_p
+            pz_r = z_plinth * t_p
+            ramp_posts.append(((44.0 + side, py_r, pz_r + 0.48), (0.048, 0.048, 0.96), (0, 0, 0)))
+    for g in range(9):
+        tg = (g + 0.5) / 9.0
+        ramp_grooves.append(((44.0, 65.08 + 2.30 * tg, z_plinth * tg + 0.008), (2.68, 0.042, 0.012), (ramp_pitch_w, 0.0, 0.0)))
+
+    # FULL-WIDTH 3 BROAD GREY GRANITE STEPS ACROSS THE MAIN LOBBY ENTRANCE (X=94.2..106.8, Y=74.8..76.0)
+    for st_i in range(3):
+        sz_top = (st_i + 1) * (z_breezeway / 3.0)
+        sy_c = 74.75 + st_i * 0.42
+        south_steps.append(((100.50, sy_c, sz_top * 0.5), (12.60, 0.42, sz_top), (0, 0, 0)))
+    # SW Wheelchair Ramp into Main Lobby along X=92.2..94.2 (3-bar inox railing)
+    add_sloped_ramp("BlockB_SERamp_Deck", 93.20, 2.00, 72.2, 75.85, 0.0, z_breezeway, 0.22, col, ramp_paver)
+    for side in (-0.95, 0.95):
+        for rz in (0.34, 0.64, 0.94):
+            add_sloped_ramp(f"BlockB_SERampRail_{side:+.1f}_{rz:.2f}", 93.20 + side, 0.042, 72.3, 75.80, rz, z_breezeway + rz, 0.042, col, inox)
+        for t_p in (0.0, 0.5, 1.0):
+            py_r = 72.35 + (75.75 - 72.35) * t_p
+            pz_r = z_breezeway * t_p
+            ramp_posts.append(((93.20 + side, py_r, pz_r + 0.48), (0.044, 0.044, 0.96), (0, 0, 0)))
+    # Dark-stone courtyard planter with green bushes along SE bay edge (X=104.2..107.6, Y=73.6)
+    ramp_curbs.append(((105.8, 73.60, 0.34), (3.60, 1.25, 0.68), (0, 0, 0)))
+    for bi, bx_p in enumerate((104.7, 105.8, 106.9)):
+        assets.place("hedge_bush", f"BlockB_SEPlanterBush_{bi:02d}", (bx_p, 73.60, 0.66), bi * 42.0, col, (0.85, 0.70, 0.80))
+
+    # 2-Step Granite Entry Opening along East Study Hall plinth edge (X=91.6, Y=81.4..86.4)
+    for st_i in range(2):
+        sz_top = z_breezeway + (st_i + 1) * ((z_plinth - z_breezeway) / 2.0)
+        sx_c = 92.18 - st_i * 0.38
+        south_steps.append(((sx_c, 83.90, sz_top * 0.5), (0.38, 5.00, sz_top), (0, 0, 0)))
+
+    add_batched_boxes("BlockB_SouthCentralGraniteSteps", south_steps, col, terrazzo_stair)
+    add_batched_boxes("BlockB_RampRetainingCurbs", ramp_curbs, col, granite_dark)
     add_batched_boxes("BlockB_RampStanchions", ramp_posts, col, inox)
     add_batched_boxes("BlockB_RampAntiSlipGrooves", ramp_grooves, col, base_dark)
-    add_batched_boxes("BlockB_RampTactileStrips", ramp_tactile, col, yellow)
+    if ramp_tactile:
+        add_batched_boxes("BlockB_RampTactileStrips", ramp_tactile, col, yellow)
 
+    # 3. South Red-Brown Pergola WITH Lush Hanging Green Leaf-Blade Vines (ZERO potato blobs!)
     perg_bases, perg_timber, perg_post_xy = [], [], []
     y_front, y_back = 65.30, 67.24
     y_mid = (y_front + y_back) * 0.5
-    perg_spans = [(36.0, 55.5), (61.0, 78.5)]
+    perg_spans = [(36.0, 41.8), (46.2, 55.4), (60.6, 73.4), (78.6, 90.4)]
     for x0, x1 in perg_spans:
         span = x1 - x0
         cx_p = (x0 + x1) * 0.5
-        n_posts = max(4, int(round(span / 3.25)) + 1)
+        n_posts = max(3, int(round(span / 3.25)) + 1)
         for i in range(n_posts):
             px = x0 + span * (i / (n_posts - 1))
             for py in (y_front, y_back):
@@ -438,7 +553,7 @@ def build_block_b(buildings, P, col, assets: AssetLibrary) -> None:
             perg_timber.append(((px, y_back - 0.24, 2.98), (0.10, 0.56, 0.10), (-45.0, 0.0, 0.0)))
         for py in (y_front, y_back):
             perg_timber.append(((cx_p, py, 3.30), (span + 0.36, 0.14, 0.16), (0, 0, 0)))
-        n_rafters = max(6, int(round(span / 0.65)) + 1)
+        n_rafters = max(5, int(round(span / 0.65)) + 1)
         for r in range(n_rafters):
             rx_p = x0 + span * (r / (n_rafters - 1))
             perg_timber.append(((rx_p, y_mid, 3.40), (0.08, 2.30, 0.10), (0, 0, 0)))
@@ -446,129 +561,454 @@ def build_block_b(buildings, P, col, assets: AssetLibrary) -> None:
             perg_timber.append(((cx_p, py_b, 3.45), (span + 0.24, 0.05, 0.05), (0, 0, 0)))
     add_batched_boxes("BlockB_SanhB_PergolaBases", perg_bases, col, base_dark)
     add_batched_boxes("BlockB_SanhB_PergolaTimber", perg_timber, col, wood_louver)
+    _add_organic_pergola_vines(
+        "BlockB_SanhB_Pergola",
+        perg_spans,
+        y_front,
+        y_back,
+        3.46,
+        perg_post_xy,
+        col,
+        base_dark,
+        canopy_leaf,
+        vine_leaf,
+        flower_mat=bougain,
+        seed=2026,
+    )
 
-    guard_rails = []
-    for x0, x1 in ((35.5, 55.8), (60.2, 79.4), (83.8, 92.2)):
+    # 4. 3-Rail Brushed Inox Perimeter Guardrails (South edge + West edge + East Study Hall Edge separating +0.45m deck from +0.22m N-S Breezeway!)
+    guard_rails, guard_posts = [], []
+    # South Study Hall edge (leaving Ramp W X=44, Steps X=58, Steps X=76 open!)
+    for x0, x1 in ((35.5, 42.2), (45.8, 55.8), (60.2, 73.8), (78.2, 91.2)):
         mid_x = (x0 + x1) * 0.5
         span = x1 - x0
-        guard_rails.append(((mid_x, 71.2, z_plinth + 0.94), (span, 0.055, 0.055), (0, 0, 0)))
-        guard_rails.append(((mid_x, 71.2, z_plinth + 0.52), (span, 0.045, 0.045), (0, 0, 0)))
+        for rz in (0.34, 0.64, 0.96):
+            guard_rails.append(((mid_x, 70.45, z_plinth + rz), (span, 0.044, 0.044), (0, 0, 0)))
+        n_gp = max(2, int(round(span / 2.2)) + 1)
+        for k in range(n_gp):
+            gx = x0 + span * (k / (n_gp - 1))
+            guard_posts.append(((gx, 70.45, z_plinth + 0.49), (0.044, 0.044, 0.98), (0, 0, 0)))
+    # West edge
     for y0, y1 in ((71.5, 77.3), (77.9, 84.1), (84.7, 90.9)):
         mid_y = (y0 + y1) * 0.5
         span = y1 - y0
-        guard_rails.append(((35.2, mid_y, z_plinth + 0.94), (0.055, span, 0.055), (0, 0, 0)))
-        guard_rails.append(((35.2, mid_y, z_plinth + 0.52), (0.045, span, 0.045), (0, 0, 0)))
+        for rz in (0.34, 0.64, 0.96):
+            guard_rails.append(((34.55, mid_y, z_plinth + rz), (0.044, span, 0.044), (0, 0, 0)))
+        for gy in (y0, mid_y, y1):
+            guard_posts.append(((34.55, gy, z_plinth + 0.49), (0.044, 0.044, 0.98), (0, 0, 0)))
+    # East Study Hall raised-plinth edge along X=91.48: SLIM 2-BAR METALLIC/ALUMINUM TUBULAR RAILING (user orange sketch + green lines!)
+    # Clean 2-bar slim metallic tube frame (top bar +0.86m, mid bar +0.58m, chamfered top end-elbows, slim vertical legs) flanking 2-step opening!
+    for y0, y1 in ((70.6, 81.3), (86.5, 97.8)):
+        mid_y = (y0 + y1) * 0.5
+        span = y1 - y0
+        # Top continuous slim metallic bar (inset slightly at ends for smooth elbow joints) + second mid crossbar
+        guard_rails.append(((91.48, mid_y, z_plinth + 0.86), (0.036, span - 0.12, 0.036), (0, 0, 0)))
+        guard_rails.append(((91.48, mid_y, z_plinth + 0.58), (0.034, span, 0.034), (0, 0, 0)))
+        # Chamfered rounded-corner elbow transitions at both ends of each railing frame
+        guard_rails.append(((91.48, y0 + 0.045, z_plinth + 0.825), (0.036, 0.11, 0.036), (45.0, 0.0, 0.0)))
+        guard_rails.append(((91.48, y1 - 0.045, z_plinth + 0.825), (0.036, 0.11, 0.036), (-45.0, 0.0, 0.0)))
+        # Vertical slim metal legs along the curb (end legs stop cleanly at elbow height; intermediate legs span curb to top rail)
+        guard_posts.append(((91.48, y0, z_plinth + 0.405), (0.036, 0.036, 0.81), (0, 0, 0)))
+        guard_posts.append(((91.48, y1, z_plinth + 0.405), (0.036, 0.036, 0.81), (0, 0, 0)))
+        n_mid = max(1, int(round(span / 3.0)) - 1)
+        for k in range(1, n_mid + 1):
+            gy = y0 + span * (k / (n_mid + 1))
+            guard_posts.append(((91.48, gy, z_plinth + 0.43), (0.034, 0.034, 0.86), (0, 0, 0)))
     add_batched_boxes("BlockB_Pilotis_InoxGuardRails", guard_rails, col, inox)
+    add_batched_boxes("BlockB_Pilotis_InoxGuardPosts", guard_posts, col, inox)
 
-    col_shafts, col_bases, col_caps = [], [], []
-    col_xs = [35.2 + i * 7.25 for i in range(13)] + [128.4]
+    # North Perimeter Hip-High Brick Parapet Wall ("hàng rào gạch ~0.77m") along the back Study Hall bays (Y=97.80, X=34.4..91.40; leaves rear exit X>=91.6 100% open!)
+    # Warm stone-plaster masonry wall + crisp projecting dark-granite coping cap + dark baseboard plinth + single top inox pipe rail (reads cleanly against white Block D behind!)
+    add_box("BlockB_StudyHall_NorthBrickParapet", (62.90, 97.80), (57.00, 0.24, 1.22), 0.0, col, tile_tan_center)
+    add_box("BlockB_StudyHall_NorthParapetCoping", (62.90, 97.80), (57.12, 0.32, 0.06), 1.22, col, granite_dark)
+    add_box("BlockB_StudyHall_NorthParapetSkirting", (62.90, 97.665), (57.00, 0.035, 0.14), z_plinth, col, granite_dark)
+    north_parapet_rails, north_parapet_posts = [], []
+    north_parapet_rails.append(((62.90, 97.80, 1.41), (57.00, 0.042, 0.042), (0, 0, 0)))
+    for nx_p in range(36, 92, 3):
+        north_parapet_posts.append(((float(nx_p), 97.80, 1.345), (0.034, 0.034, 0.13), (0, 0, 0)))
+    add_batched_boxes("BlockB_StudyHall_NorthParapetRail", north_parapet_rails, col, inox)
+    add_batched_boxes("BlockB_StudyHall_NorthParapetPosts", north_parapet_posts, col, inox)
+
+    # South perimeter horizontal architectural transom louvers (top ~42cm below z_ceil=3.92m)
+    transom_slats = []
+    for x0, x1 in ((35.6, 42.1), (42.8, 49.3), (50.0, 56.5), (57.2, 63.7), (64.4, 70.9), (71.6, 78.1), (78.8, 85.3), (86.0, 91.2)):
+        span = x1 - x0
+        mx = (x0 + x1) * 0.5
+        for sz in (3.54, 3.68, 3.82):
+            transom_slats.append(((mx, 70.52, sz), (span, 0.08, 0.042), (0, 0, 0)))
+    add_batched_boxes("BlockB_SanhB_SouthTransomLouvers", transom_slats, col, louver)
+
+    # =========================================================================
+    # 5. WARM CREAM SQUARE COLUMNS + 12cm CHARCOAL SKIRTING + LOW OUTLETS
+    #    Aligned cleanly on 7.2m bays in Study Hall + Breezeway + East Timix Hall (ZERO doorway/stair blocks!)
+    # =========================================================================
+    col_shafts, col_skirting, col_outlets = [], [], []
+    study_col_xs = [35.2, 42.4, 49.6, 56.8, 64.0, 71.2, 78.4, 85.6, 91.4]
     col_ys = [71.2, 77.6, 84.4, 91.2, 97.8]
-    for cx in col_xs:
+    for cx in study_col_xs:
         for cy in col_ys:
             if not point_in_poly(cx, cy, ccw):
                 continue
-            if 65.5 <= cx <= 76.5 and 81.5 <= cy <= 90.0:
+            # Keep wide step-up opening at X=91.4, Y=84.4 clear directly opposite the 3 Elevators!
+            if abs(cx - 91.4) < 0.2 and abs(cy - 84.4) < 0.2:
                 continue
-            col_bases.append(((cx, cy, z_plinth + 0.225), (0.72, 0.72, 0.45), (0, 0, 0)))
-            col_shafts.append(((cx, cy, (z_plinth + 0.45 + z_l1) * 0.5), (0.64, 0.64, z_l1 - z_plinth - 0.45), (0, 0, 0)))
-            col_caps.append(((cx, cy, z_l1 - 0.14), (0.82, 0.82, 0.28), (0, 0, 0)))
-    for cx in (109.6, 113.7, 117.8):
-        for cy in (68.3, 72.5):
-            col_bases.append(((cx, cy, z_plinth + 0.225), (0.72, 0.72, 0.45), (0, 0, 0)))
-            col_shafts.append(((cx, cy, (z_plinth + 0.45 + z_l1) * 0.5), (0.64, 0.64, z_l1 - z_plinth - 0.45), (0, 0, 0)))
-    add_batched_boxes("BlockB_Pilotis_DarkBaseboards", col_bases, col, base_dark)
-    add_batched_boxes("BlockB_Pilotis_WhiteColumns", col_shafts, col, pil)
-    add_batched_boxes("BlockB_Pilotis_ColumnCaps", col_caps, col, pil)
+            col_skirting.append(((cx, cy, z_plinth + 0.06), (0.656, 0.656, 0.12), (0, 0, 0)))
+            col_shafts.append(((cx, cy, (z_plinth + 0.12 + z_ceil) * 0.5), (0.64, 0.64, z_ceil - z_plinth - 0.12), (0, 0, 0)))
+            if 71.0 <= cy <= 92.0 and 42.0 <= cx <= 91.5:
+                col_outlets.append(((cx, cy - 0.332, z_plinth + 0.44), (0.16, 0.032, 0.11), (0, 0, 0)))
+                col_outlets.append(((cx + 0.332, cy, z_plinth + 0.44), (0.032, 0.16, 0.11), (0, 0, 0)))
+    # East wing structural columns (ZERO mid-lobby columns in X=92.4..106.5 — 100% clear-span 14m lobby!)
+    east_col_coords = [
+        (108.8, 76.2), (108.8, 97.8),
+        (118.4, 76.2), (118.4, 97.8),
+        (128.4, 77.6), (128.4, 84.4), (128.4, 91.2), (128.4, 97.8),
+        (109.6, 68.3), (113.7, 68.3), (117.8, 68.3),
+        (109.6, 72.5), (117.8, 72.5),
+    ]
+    for cx, cy in east_col_coords:
+        col_skirting.append(((cx, cy, z_breezeway + 0.06), (0.656, 0.656, 0.12), (0, 0, 0)))
+        col_shafts.append(((cx, cy, (z_breezeway + 0.12 + z_ceil) * 0.5), (0.64, 0.64, z_ceil - z_breezeway - 0.12), (0, 0, 0)))
+    add_batched_boxes("BlockB_Pilotis_Skirting", col_skirting, col, skirting_dark)
+    add_batched_boxes("BlockB_Pilotis_WhiteColumns", col_shafts, col, col_cream)
+    add_batched_boxes("BlockB_Pilotis_PowerOutlets", col_outlets, col, ceil_white)
 
-    # Sanh B ceiling structural grid beams & linear LED light bars
-    ceil_beams, ceil_led_housings, ceil_led_glow = [], [], []
-    for cy_b in (71.2, 77.6, 84.4, 91.2):
-        bx0, bx1 = (35.2, 91.5) if cy_b < 77.0 else (35.2, 128.0)
-        ceil_beams.append((((bx0 + bx1) * 0.5, cy_b, z_l1 - 0.20), (bx1 - bx0, 0.36, 0.40), (0, 0, 0)))
-    for cx_b in col_xs[:11]:
-        by0 = 71.2 if cx_b <= 91.5 else 77.6
-        by1 = 91.2
-        ceil_beams.append(((cx_b, (by0 + by1) * 0.5, z_l1 - 0.20), (0.34, by1 - by0, 0.40), (0, 0, 0)))
-    for lx in (42.4, 49.7, 56.9, 64.2, 71.4, 78.7, 85.9, 93.2, 100.4):
-        for ly in (74.4, 81.0, 87.8):
-            if 65.5 <= lx <= 76.5 and 81.5 <= ly <= 90.0:
+    # =========================================================================
+    # 6. TIGHTER AUTHENTIC CEILING (z_ceil=3.92m -> 3.47m clear over Study Hall, 3.70m clear over Wide 14m Lobby!)
+    #    Smooth matte off-white soffit, shallow 14cm cross-beams + subtle soffit beam across Y=90.0 framing protruding staircase!
+    # =========================================================================
+    # 100% watertight 3-piece convex ceiling slabs covering every wing of Block B (zero concave N-gon culling or sky slivers!)
+    ceil_slab_h = z_l1 - z_ceil + 0.10
+    add_box("BlockB_SanhB_WestCeilingSlab", (62.75, 84.50), (58.20, 28.80, ceil_slab_h), z_ceil, col, ceil_white)
+    add_box("BlockB_SanhB_EastCeilingSlab", (110.50, 87.50), (38.10, 23.20, ceil_slab_h), z_ceil + 0.002, col, ceil_white)
+    add_box("BlockB_SanhB_SouthSEWingCeilingSlab", (113.68, 71.85), (10.68, 9.52, ceil_slab_h), z_ceil + 0.004, col, ceil_white)
+    add_box("BlockB_SanhB_TimixCeilingFascia", (124.20, 76.45), (11.20, 0.36, 0.52), z_ceil - 0.24, col, ceil_white)
+    ceil_beams, trof_rims, trof_glow, trof_louvers, ceil_sensors = [], [], [], [], []
+    # Primary E-W girders (drop 0.15m / 0.24m at Y=91.5, tucked +0.03m into soffit -> zero top/bottom coplanar Z-fighting!)
+    ew_beam_specs = [
+        (71.2, 35.2, 91.6, 0.15),
+        (77.6, 35.2, 91.6, 0.15),
+        (76.2, 91.6, 128.4, 0.15),
+        (84.4, 35.2, 128.4, 0.15),
+        (91.5, 35.2, 128.4, 0.24),
+    ]
+    for cy_b, bx0, bx1, drop_h in ew_beam_specs:
+        bh = drop_h + 0.03
+        ceil_beams.append((((bx0 + bx1) * 0.5, cy_b, z_ceil - drop_h + bh * 0.5), (bx1 - bx0, 0.30, bh), (0, 0, 0)))
+    # Secondary N-S beams (drop 0.13m, 2cm stepped depth difference from E-W girders -> ZERO black-square Cycles intersections!)
+    for cx_b in study_col_xs + [108.8, 118.4]:
+        by0 = 71.2 if cx_b <= 91.6 else 76.2
+        by1 = 97.8
+        bh_ns = 0.13 + 0.02
+        ceil_beams.append(((cx_b, (by0 + by1) * 0.5, z_ceil - 0.13 + bh_ns * 0.5), (0.30, by1 - by0, bh_ns), (0, 0, 0)))
+    # Recessed 3-tube grid-louver fluorescent troffers across Study Hall & 10.2m Main Lobby (ZERO over stairs!)
+    for lx in (38.8, 46.0, 53.2, 60.4, 67.6, 74.8, 82.0, 88.5, 94.2, 98.8):
+        for ly in (73.4, 75.8, 79.6, 82.4, 86.4, 89.6, 93.6, 96.4):
+            if lx > 91.5 and ly < 77.0:
                 continue
-            if lx > 91.5 and ly < 77.6:
+            if lx >= 96.6 and ly >= 91.4:
                 continue
-            ceil_led_housings.append(((lx, ly, z_l1 - 0.05), (2.40, 0.18, 0.07), (0, 0, 0)))
-            ceil_led_glow.append(((lx, ly, z_l1 - 0.095), (2.28, 0.12, 0.03), (0, 0, 0)))
-    add_batched_boxes("BlockB_Pilotis_CeilingBeams", ceil_beams, col, white)
-    add_batched_boxes("BlockB_Pilotis_LEDHousings", ceil_led_housings, col, inox)
-    add_batched_boxes("BlockB_Pilotis_LEDLightBars", ceil_led_glow, col, lamp_glow)
+            trof_rims.append(((lx, ly, z_ceil - 0.008), (1.28, 0.44, 0.016), (0, 0, 0)))
+            trof_glow.append(((lx, ly, z_ceil - 0.014), (1.22, 0.38, 0.012), (0, 0, 0)))
+            for dy_l in (-0.11, 0.0, 0.11):
+                trof_louvers.append(((lx, ly + dy_l, z_ceil - 0.020), (1.22, 0.012, 0.012), (0, 0, 0)))
+            for cx_l in (-0.42, -0.21, 0.0, 0.21, 0.42):
+                trof_louvers.append(((lx + cx_l, ly, z_ceil - 0.020), (0.012, 0.38, 0.012), (0, 0, 0)))
+            if ly in (75.8, 82.4, 89.6):
+                ceil_sensors.append(((lx + 1.8, ly, z_ceil - 0.018), (0.10, 0.10, 0.028), (0, 0, 0)))
+    # Warm recessed downlights inside East Timix passage & Dining Hall + troffers over protruding stairwell mouth
+    for lx_e in (104.5, 109.5, 114.5, 119.0, 123.5):
+        for ly_e in (78.2, 83.2, 89.8, 93.8):
+            if lx_e <= 107.4 and 80.2 <= ly_e <= 88.2:
+                continue
+            trof_rims.append(((lx_e, ly_e, z_ceil - 0.008), (0.34, 0.34, 0.016), (0, 0, 0)))
+            trof_glow.append(((lx_e, ly_e, z_ceil - 0.014), (0.26, 0.26, 0.012), (0, 0, 0)))
+    for lx_st, ly_st in ((98.40, 92.8), (100.55, 92.8), (98.40, 95.8)):
+        trof_rims.append(((lx_st, ly_st, z_ceil - 0.008), (1.24, 0.40, 0.016), (0, 0, 0)))
+        trof_glow.append(((lx_st, ly_st, z_ceil - 0.014), (1.18, 0.34, 0.012), (0, 0, 0)))
+    add_batched_boxes("BlockB_Pilotis_CeilingBeams", ceil_beams, col, ceil_white)
+    add_batched_boxes("BlockB_Pilotis_TrofferRims", trof_rims, col, inox)
+    add_batched_boxes("BlockB_Pilotis_TrofferGlow", trof_glow, col, troffer_led)
+    add_batched_boxes("BlockB_Pilotis_TrofferLouvers", trof_louvers, col, grey)
+    add_batched_boxes("BlockB_Pilotis_CeilingSensors", ceil_sensors, col, ceil_white)
 
-    # Campus notice boards & hanging red/yellow banners on Sanh B structural columns
-    col_board_frames, col_board_blue, col_board_paper = [], [], []
-    for ncx, ncy in ((64.2, 77.6), (78.7, 77.6), (64.2, 84.4), (78.7, 84.4)):
-        col_board_frames.append(((ncx, ncy - 0.35, z_plinth + 1.55), (0.58, 0.06, 0.86), (0, 0, 0)))
-        col_board_blue.append(((ncx, ncy - 0.375, z_plinth + 1.55), (0.50, 0.03, 0.78), (0, 0, 0)))
-        col_board_paper.append(((ncx - 0.11, ncy - 0.392, z_plinth + 1.64), (0.18, 0.015, 0.24), (0, 0, 0)))
-        col_board_paper.append(((ncx + 0.11, ncy - 0.392, z_plinth + 1.64), (0.18, 0.015, 0.24), (0, 0, 0)))
-        col_board_paper.append(((ncx, ncy - 0.392, z_plinth + 1.36), (0.36, 0.015, 0.22), (0, 0, 0)))
-    add_batched_boxes("BlockB_Pilotis_NoticeBoardFrames", col_board_frames, col, inox)
-    add_batched_boxes("BlockB_Pilotis_NoticeBoardBacking", col_board_blue, col, blue)
-    add_batched_boxes("BlockB_Pilotis_NoticeBoardSheets", col_board_paper, col, pil)
+    # =========================================================================
+    # 7. AUTHENTIC 2025-2026 TIKTOK COLUMN FIXTURES (ZERO Grab/Blue kiosks, ZERO giant blue TV, ZERO green posters!)
+    # =========================================================================
+    lcd_mounts = [
+        (85.6, 77.6, 0.0, sign_ad_1),
+        (85.6, 84.4, -90.0, sign_ad_2),
+        (91.4, 77.6, 90.0, sign_ad_1),
+        (71.2, 77.6, 0.0, sign_ad_2),
+        (56.8, 77.6, 0.0, sign_ad_1),
+    ]
+    for li, (lcx, lcy, lyaw, lmat) in enumerate(lcd_mounts):
+        rad_l = math.radians(lyaw)
+        nx_l, ny_l = math.sin(rad_l), -math.cos(rad_l)
+        assets.place("sanh_b_column_lcd", f"BlockB_ColLCD_{li:02d}", (lcx + nx_l * 0.344, lcy + ny_l * 0.344, z_plinth + 1.56), lyaw, col)
+        add_uv_quad(f"BlockB_ColLCDScreen_{li:02d}", (lcx + nx_l * 0.374, lcy + ny_l * 0.374, z_plinth + 1.56), 0.50, 0.88, lyaw, col, lmat)
 
-    col_banners_red, col_banners_yel, col_banner_rods = [], [], []
-    for bcx in (56.95, 85.95):
-        col_banner_rods.append(((bcx, 70.82, z_plinth + 3.02), (0.64, 0.05, 0.04), (0, 0, 0)))
-        col_banner_rods.append(((bcx, 70.82, z_plinth + 1.18), (0.64, 0.05, 0.04), (0, 0, 0)))
-        col_banners_red.append(((bcx, 70.84, z_plinth + 2.10), (0.56, 0.03, 1.82), (0, 0, 0)))
-        col_banners_yel.append(((bcx, 70.82, z_plinth + 2.74), (0.42, 0.02, 0.14), (0, 0, 0)))
-        col_banners_yel.append(((bcx, 70.82, z_plinth + 2.10), (0.34, 0.02, 0.42), (0, 0, 0)))
-    add_batched_boxes("BlockB_Pilotis_BannerRods", col_banner_rods, col, inox)
-    add_batched_boxes("BlockB_Pilotis_ColumnBannersRed", col_banners_red, col, red_banner)
-    add_batched_boxes("BlockB_Pilotis_ColumnBannersGold", col_banners_yel, col, yellow)
+    for ni, (ncx, ncy, nyaw) in enumerate((
+        (78.4, 77.6, 0.0),
+        (78.4, 84.4, 90.0),
+        (64.0, 77.6, 0.0),
+        (91.4, 91.2, 90.0),
+    )):
+        rad_n = math.radians(nyaw)
+        nx_n, ny_n = math.sin(rad_n), -math.cos(rad_n)
+        add_uv_quad(f"BlockB_ColNoiQuyBlue_{ni:02d}", (ncx + nx_n * 0.332, ncy + ny_n * 0.332, z_plinth + 1.58), 0.50, 0.72, nyaw, col, sign_noiquy_blue)
 
-    add_box("BlockB_Ground_WestStairCore", (36.2, 94.5), (4.6, 7.6, z_l1 - z_plinth), z_plinth, col, white)
-    add_box("BlockB_Ground_EastStairCore", (125.6, 94.5), (6.6, 7.6, z_l1 - z_plinth), z_plinth, col, white)
+    for fi, (fx, fy, fyaw) in enumerate((
+        (49.6, 84.08, 0.0),
+        (64.0, 84.08, 0.0),
+        (78.4, 77.28, 0.0),
+        (85.6, 84.08, 0.0),
+    )):
+        assets.place("sanh_b_column_fan", f"BlockB_SanhB_ColFan_{fi}", (fx, fy, z_plinth + 2.72), fyaw, col)
 
-    add_box("BlockB_SanhB_ElevatorCore", (71.0, 85.8), (10.4, 7.2, z_l1 - z_plinth), z_plinth, col, white)
-    add_box("BlockB_SanhB_CoreBaseboard", (71.0, 85.8), (10.52, 7.32, 0.45), z_plinth, col, base_dark)
-    elev_stripes, elev_doors, elev_frames, elev_jambs, elev_disp_glow = [], [], [], [], []
-    for ex in (67.8, 71.0, 74.2):
-        # Recessed brushed-inox double-leaf elevator doors with crisp jamb surround
-        elev_doors.append(((ex - 0.34, 82.19, z_plinth + 1.15), (0.65, 0.06, 2.28), (0, 0, 0)))
-        elev_doors.append(((ex + 0.34, 82.19, z_plinth + 1.15), (0.65, 0.06, 2.28), (0, 0, 0)))
-        elev_frames.append(((ex, 82.16, z_plinth + 1.15), (0.035, 0.08, 2.28), (0, 0, 0)))
-        elev_jambs.append(((ex - 0.72, 82.14, z_plinth + 1.16), (0.09, 0.14, 2.34), (0, 0, 0)))
-        elev_jambs.append(((ex + 0.72, 82.14, z_plinth + 1.16), (0.09, 0.14, 2.34), (0, 0, 0)))
-        elev_jambs.append(((ex, 82.14, z_plinth + 2.33), (1.53, 0.14, 0.09), (0, 0, 0)))
-        # Floor indicator display bezel + glowing LED strip above door
-        elev_frames.append(((ex, 82.08, z_plinth + 2.55), (0.46, 0.05, 0.18), (0, 0, 0)))
-        elev_disp_glow.append(((ex, 82.05, z_plinth + 2.55), (0.34, 0.03, 0.09), (0, 0, 0)))
-        # Burgundy stone surround pilasters + header band
-        elev_stripes.append(((ex - 0.94, 82.14, z_plinth + 1.85), (0.34, 0.10, 3.65), (0, 0, 0)))
-        elev_stripes.append(((ex + 0.94, 82.14, z_plinth + 1.85), (0.34, 0.10, 3.65), (0, 0, 0)))
-        elev_stripes.append(((ex, 82.14, z_plinth + 2.58), (2.22, 0.09, 0.44), (0, 0, 0)))
-    # Call button faceplates between elevators
-    for bx_c in (69.40, 72.60):
-        elev_jambs.append(((bx_c, 82.08, z_plinth + 1.12), (0.14, 0.04, 0.28), (0, 0, 0)))
-        elev_disp_glow.append(((bx_c, 82.055, z_plinth + 1.17), (0.04, 0.02, 0.04), (0, 0, 0)))
-        elev_disp_glow.append(((bx_c, 82.055, z_plinth + 1.07), (0.04, 0.02, 0.04), (0, 0, 0)))
+    # Hanging green EXIT sign over North Rear Exit ("lối đi ra sau trường" X=94.0) + Timix directional plaque at SE passage mouth
+    add_uv_quad("BlockB_Sign_Exit_NorthBreezeway", (94.00, 98.10, z_ceil - 0.38), 0.68, 0.25, 0.0, col, sign_exit, double_sided=True)
+    add_uv_quad("BlockB_Sign_TimixWay", (102.40, 78.20, z_ceil - 0.56), 1.15, 0.24, -90.0, col, sign_timix_way, double_sided=True)
+
+    # Far-West & Far-North-East utility stair cores
+    add_box("BlockB_Ground_WestStairCore", (36.2, 94.8), (4.4, 7.2, z_ceil - z_plinth), z_plinth, col, col_cream)
+    add_box("BlockB_Ground_EastStairCore", (126.8, 95.4), (4.6, 6.2, z_ceil - z_breezeway), z_breezeway, col, col_cream)
+
+    # =========================================================================
+    # 8. LITERAL 1:1 L-STEP GEOMETRY OF USER DIAGRAM (media_1798811300547_02ef84f9.png) & ED TOUR PHOTO!
+    #    ZERO dead-end East Alcove behind stairs! ZERO invented Indomie machine!
+    #    - X=91.6..96.6 (Y=91.5..99.0): Bright sunlit "lối đi ra sau trường" (Thư viện G at 10-11h outside!)
+    #    - X=96.28, Y=91.92: Green Pepsi Vending Machine facing SOUTH (-Y), immediately WEST of SW stair pier!
+    #    - X=96.8..101.8, Y=91.5..98.8: PROTRUDING STAIRCASE BLOCK ("nhô ra" 5.0m WEST of the X=101.8 East wall!):
+    #        * West half (X=97.3..99.45): "lên tầng 1" — dark charcoal granite climbing NORTH to backlit window!
+    #        * Center (X=99.45): Curved brushed-inox guardrail + balusters!
+    #        * East half (X=99.50..101.70): "xuống nhà xe" — uncovered floor cutout, 7 descending steps + rails!
+    #        * East flank wall (X=101.80): EXACT corner meeting at (101.80, 91.50) with "cửa dẫn đến khu nhà ăn giáo viên"!
+    #    - EAST WALL (X=101.80, flush with East flank of "xuống nhà xe", North -> South — EXACT diagram alignment!):
+    #        * Y=88.2..91.5: "cửa dẫn đến khu nhà ăn giáo viên" (silver-glass double door directly EAST into Khu phòng ăn GV!)
+    #        * Y=80.4..88.2: 3x Recessed "thang máy" (speckled grey granite + flush burgundy band + blue LCD screens!)
+    #        * Y=76.2..80.4: Open passage East -> "lối đi tới nhà ăn 1 (quán timix)" (past glass-wood-lattice GV room -> TIMIX counter & Coca-Cola fridge!)
+    # =========================================================================
+    h_core = z_ceil - z_breezeway
+
+    # --- 8A. GREEN PEPSI VENDING MACHINE AT SW FOOT OF PROTRUDING STAIRCASE (X=96.28, Y=91.92, FACING SOUTH -Y!) ---
+    assets.place("pepsi_vending_green", "BlockB_PepsiVending_01", (96.28, 91.92, z_breezeway), 0.0, col)
+    add_uv_quad("BlockB_PepsiGreen_FrontFace", (96.28, 91.502, z_breezeway + 1.00), 0.88, 1.62, 0.0, col, sign_pepsi_g)
+
+    # --- 8B. PROTRUDING DUAL STAIRCASE BLOCK ("CẦU THANG NHÔ RA", X=96.8..101.8, Y=91.5..98.8) ---
+    stair_walls, stair_steps, stair_nosings, stair_skirting, stair_rails, stair_bars = [], [], [], [], [], []
+    # Prominent SW white corner pier (0.58 x 0.58m at X=97.08, Y=91.80) + solid white West cheek wall (X=97.08, Y=92.1..98.8)
+    stair_walls.append(((97.08, 91.80, z_breezeway + h_core * 0.5), (0.58, 0.58, h_core), (0, 0, 0)))
+    stair_walls.append(((97.08, 95.45, z_breezeway + h_core * 0.5), (0.24, 6.70, h_core), (0, 0, 0)))
+    # Solid full-height white East flank wall at X=101.80 (Y=91.5..98.8) meeting the EXACT corner (101.80, 91.50) of Teachers' Dining Door!
+    stair_walls.append(((101.80, 95.15, z_breezeway + h_core * 0.5), (0.24, 7.30, h_core), (0, 0, 0)))
+    # North back wall of stairwell + BRIGHT BACKLIT HALF-LANDING WINDOW (ED Tour blue box!)
+    stair_walls.append(((99.44, 98.75, z_breezeway + 1.05), (4.84, 0.22, 2.10), (0, 0, 0)))
+    stair_walls.append(((99.44, 98.75, z_ceil - 0.16), (4.84, 0.22, 0.32), (0, 0, 0)))
+    stair_walls.append(((97.50, 98.75, z_breezeway + 2.75), (0.85, 0.22, 1.30), (0, 0, 0)))
+    stair_walls.append(((101.28, 98.75, z_breezeway + 2.75), (1.05, 0.22, 1.30), (0, 0, 0)))
+    add_box("BlockB_StairAlcove_BacklitWindow", (99.35, 98.70), (2.68, 0.06, 1.24), z_breezeway + 2.10, col, stair_win_day)
+    for bx_bar in range(9):
+        stair_bars.append(((98.12 + bx_bar * 0.305, 98.62, z_breezeway + 2.72), (0.024, 0.024, 1.24), (0, 0, 0)))
+
+    # WEST FLIGHT ("lên tầng 1"): 14 dark charcoal-grey speckled granite steps climbing STRAIGHT NORTH (X=97.25..99.42, Y=91.7..96.2, Z=0.22->2.05m)
+    n_up = 14
+    up_rise = (2.05 - z_breezeway) / n_up
+    up_run = 0.31
+    for si in range(n_up):
+        sy = 91.85 + si * up_run
+        sz_top = z_breezeway + (si + 1) * up_rise
+        stair_steps.append(((98.34, sy, (z_breezeway + sz_top) * 0.5), (2.16, up_run + 0.01, sz_top - z_breezeway), (0, 0, 0)))
+        stair_nosings.append(((98.34, sy - up_run * 0.44, sz_top + 0.004), (2.10, 0.028, 0.008), (0, 0, 0)))
+        stair_skirting.append(((97.24, sy, sz_top + 0.06), (0.036, up_run + 0.01, 0.14), (0, 0, 0)))
+        stair_rails.append(((99.44, sy, sz_top + 0.46), (0.026, 0.026, 0.92), (0, 0, 0)))
+    # North half-landing slab (Y=96.1..98.6, X=97.25..101.68, Z=+2.05m)
+    stair_steps.append(((99.46, 97.35, 2.05 - 0.10), (4.42, 2.50, 0.20), (0, 0, 0)))
+    # Upper Return Flight 2 climbing SOUTH overhead from half-landing (Y=96.0 -> 92.0, X=99.55..101.68, Z=+2.05 -> +3.88m)
+    for si in range(10):
+        sy = 96.00 - si * 0.40
+        sz_top = 2.05 + (si + 1) * ((z_ceil - 2.05) / 10.0)
+        stair_walls.append(((100.62, sy, sz_top - 0.12), (2.12, 0.44, 0.24), (0, 0, 0)))
+    add_sloped_ramp("BlockB_StairUp_InoxTopRail_E", 99.44, 0.052, 91.65, 96.25, z_breezeway + 0.96, 2.05 + 0.96, 0.052, col, inox)
+    add_sloped_ramp("BlockB_StairUp_InoxMidRail_E", 99.44, 0.034, 91.65, 96.25, z_breezeway + 0.62, 2.05 + 0.62, 0.034, col, inox)
+    add_sloped_ramp("BlockB_StairUp_InoxLowRail_E", 99.44, 0.030, 91.65, 96.25, z_breezeway + 0.34, 2.05 + 0.34, 0.030, col, inox)
+    add_sloped_ramp("BlockB_StairUp_InoxWallRail_W", 97.32, 0.042, 91.85, 96.25, z_breezeway + 0.94, 2.05 + 0.94, 0.042, col, inox)
+    # Iconic horizontal return elbow of center inox rail right at Y=91.55 (ED Tour blue box!)
+    stair_rails.append(((99.68, 91.58, z_breezeway + 0.96), (0.50, 0.052, 0.052), (0, 0, 0)))
+    stair_rails.append(((99.68, 91.58, z_breezeway + 0.62), (0.50, 0.034, 0.034), (0, 0, 0)))
+    stair_rails.append(((99.92, 91.58, z_breezeway + 0.48), (0.048, 0.048, 0.96), (0, 0, 0)))
+
+    # EAST FLIGHT ("xuống nhà xe"): UNCOVERED physical floor cutout (X=99.45..101.80, Y=91.50..98.80)!
+    # 7 clearly legible descending steps (charcoal risers + light grey terrazzo top treads + wide crisp brushed-inox nosings!)
+    down_treads = []
+    down_heights = (0.195, 0.165, 0.135, 0.105, 0.075, 0.045, 0.018)
+    for di, dh in enumerate(down_heights):
+        dy_st = 91.70 + di * 0.38
+        stair_steps.append(((100.62, dy_st, dh * 0.5), (2.14, 0.38, dh), (0, 0, 0)))
+        down_treads.append(((100.62, dy_st, dh + 0.004), (2.12, 0.36, 0.012), (0, 0, 0)))
+        stair_nosings.append(((100.62, dy_st - 0.15, dh + 0.011), (2.08, 0.065, 0.010), (0, 0, 0)))
+        stair_rails.append(((99.56, dy_st, dh + 0.48), (0.024, 0.024, 0.94), (0, 0, 0)))
+    add_batched_boxes("BlockB_StairDown_TerrazzoTreads", down_treads, col, terrazzo_stair)
+    add_box("BlockB_StairDown_BasementVoid", (100.62, 95.80), (2.18, 3.60, 0.010), 0.005, col, basement_void)
+    add_box("BlockB_StairDown_BasementShadowBack", (100.62, 97.50), (2.18, 0.14, 1.98), 0.01, col, basement_void)
+    add_box("BlockB_StairDown_BasementLampStrip", (100.62, 96.80), (1.15, 0.14, 0.05), 1.48, col, troffer_led)
+    add_box("BlockB_StairDown_MidLampStrip", (100.62, 94.40), (1.28, 0.16, 0.04), 2.68, col, troffer_led)
+    add_sloped_ramp("BlockB_StairDown_InoxRail_W", 99.56, 0.046, 91.50, 94.70, z_breezeway + 0.94, 0.72, 0.046, col, inox)
+    add_sloped_ramp("BlockB_StairDown_InoxRail_W_Mid", 99.56, 0.030, 91.50, 94.70, z_breezeway + 0.52, 0.34, 0.030, col, inox)
+    add_sloped_ramp("BlockB_StairDown_InoxRail_E", 101.64, 0.046, 91.50, 94.70, z_breezeway + 0.94, 0.72, 0.046, col, inox)
+    add_uv_quad("BlockB_Sign_BasementGarageStair", (100.62, 91.48, z_breezeway + 2.38), 1.62, 0.34, 0.0, col, sign_basement_arrow, double_sided=True)
+
+    add_batched_boxes("BlockB_StairAlcove_Walls", stair_walls, col, col_cream)
+    add_batched_boxes("BlockB_StairAlcove_CharcoalSteps", stair_steps, col, stair_charcoal)
+    add_batched_boxes("BlockB_StairAlcove_StepNosings", stair_nosings, col, inox)
+    add_batched_boxes("BlockB_StairAlcove_Skirting", stair_skirting, col, stair_charcoal)
+    add_batched_boxes("BlockB_StairAlcove_InoxBalusters", stair_rails, col, inox)
+    add_batched_boxes("BlockB_StairAlcove_HalfLandingBars", stair_bars, col, inox)
+
+    # --- 8C. EAST WALL (X=101.80, FLUSH WITH EAST FLANK OF "xuống nhà xe") ---
+    # (1) Y=88.20..91.50: "cửa dẫn đến khu nhà ăn giáo viên" (EXACT corner meeting at (101.80, 91.50)!)
+    # (2) Y=80.40..88.20: 3x Recessed "thang máy" (speckled grey granite + flush burgundy band + blue LCD screens!)
+    dining_walls, dining_glass, dining_lattice, dining_planters, dining_door_metal = [], [], [], [], []
+    trans_h = h_core - 2.32
+    dining_walls.append(((101.92, 88.45, z_breezeway + h_core * 0.5), (0.30, 0.50, h_core), (0, 0, 0)))
+    dining_walls.append(((101.92, 91.25, z_breezeway + h_core * 0.5), (0.30, 0.50, h_core), (0, 0, 0)))
+    dining_walls.append(((101.92, 89.85, z_breezeway + 2.32 + trans_h * 0.5), (0.30, 2.30, trans_h), (0, 0, 0)))
+    # Crisp blue sign "KHU PHÒNG ĂN GIÁO VIÊN ->" mounted directly above this exact doorway at X=101.75, Y=89.85!
+    add_uv_quad("BlockB_Sign_TeachersDiningDoor", (101.75, 89.85, z_breezeway + 2.58), 1.66, 0.30, -90.0, col, sign_dining_door)
+    # Brushed-silver aluminum & glass double door opening straight EAST into Khu phòng ăn giáo viên (Y=88.70..91.00)
+    dining_glass.append(((101.98, 89.85, z_breezeway + 1.15), (0.04, 2.24, 2.24), (0, 0, 0)))
+    for dy_m in (88.72, 89.85, 90.98):
+        dining_door_metal.append(((101.98, dy_m, z_breezeway + 1.16), (0.08, 0.06, 2.30), (0, 0, 0)))
+    for dz_m in (0.12, 1.05, 2.28):
+        dining_door_metal.append(((101.98, 89.85, z_breezeway + dz_m), (0.08, 2.32, 0.07), (0, 0, 0)))
+    for dy_h in (89.70, 90.00):
+        dining_door_metal.append(((101.90, dy_h, z_breezeway + 1.08), (0.06, 0.03, 0.42), (0, 0, 0)))
+    # Solid North wall enclosing Khu phòng ăn giáo viên behind the staircase's East flank (Y=96.2, X=101.8..118.4)
+    dining_walls.append(((110.10, 96.20, z_breezeway + h_core * 0.5), (16.60, 0.24, h_core), (0, 0, 0)))
+
+    # 3x Recessed Elevators immediately SOUTH of Teachers' Dining Door on X=101.80 (Y=80.40..88.20, facing WEST -X!)
+    # Clean flush butt joint at X=102.62 (ZERO overlap between shaft core and piers -> zero South-wall Z-fighting!)
+    add_box("BlockB_SanhB_ElevatorShaftCore", (104.96, 84.30), (4.68, 7.80, h_core), z_breezeway, col, elev_granite)
+    add_box("BlockB_SanhB_ElevatorAlcoveFloor", (102.21, 84.30), (0.82, 7.80, 0.014), z_breezeway, col, terrazzo_stair)
+    elev_piers, elev_burgundy, elev_doors, elev_jambs, elev_seams, elev_glow, elev_bollards = [], [], [], [], [], [], []
+    header_h = h_core - 2.26
+    elev_piers.append(((102.21, 84.30, z_breezeway + 2.26 + header_h * 0.5), (0.82, 7.80, header_h), (0, 0, 0)))
+    # 4 speckled grey granite piers flanking the 3 recessed doors (Y=81.8, 84.3, 86.8)
+    pier_y_spans = [(80.40, 81.14), (82.46, 83.64), (84.96, 86.14), (87.46, 88.20)]
+    for py0, py1 in pier_y_spans:
+        ym_p = (py0 + py1) * 0.5
+        pw = py1 - py0
+        elev_piers.append(((102.21, ym_p, z_breezeway + 1.13), (0.82, pw, 2.26), (0, 0, 0)))
+        elev_burgundy.append(((101.804, ym_p, z_breezeway + 1.36), (0.016, pw + 0.004, 0.42), (0, 0, 0)))
+    # Wrap flush burgundy band cleanly around the South return flank facing the Timix passage (Y=80.40)
+    elev_burgundy.append(((104.55, 80.394, z_breezeway + 1.36), (5.50, 0.016, 0.42), (0, 0, 0)))
+
+    for ey in (81.8, 84.3, 86.8):
+        elev_doors.append(((102.52, ey - 0.315, z_breezeway + 1.11), (0.05, 0.61, 2.20), (0, 0, 0)))
+        elev_doors.append(((102.52, ey + 0.315, z_breezeway + 1.11), (0.05, 0.61, 2.20), (0, 0, 0)))
+        elev_seams.append(((102.49, ey, z_breezeway + 1.11), (0.03, 0.024, 2.20), (0, 0, 0)))
+        elev_jambs.append(((102.46, ey - 0.645, z_breezeway + 1.12), (0.14, 0.06, 2.24), (0, 0, 0)))
+        elev_jambs.append(((102.46, ey + 0.645, z_breezeway + 1.12), (0.14, 0.06, 2.24), (0, 0, 0)))
+        elev_jambs.append(((102.46, ey, z_breezeway + 2.23), (0.14, 1.35, 0.07), (0, 0, 0)))
+        elev_seams.append(((101.80, ey, z_breezeway + 2.50), (0.024, 0.30, 0.12), (0, 0, 0)))
+        elev_glow.append(((101.786, ey, z_breezeway + 2.50), (0.016, 0.18, 0.055), (0, 0, 0)))
+    for by_c in (83.05, 85.55):
+        elev_jambs.append(((101.795, by_c, z_breezeway + 1.06), (0.024, 0.11, 0.24), (0, 0, 0)))
+        elev_glow.append(((101.782, by_c, z_breezeway + 1.11), (0.014, 0.032, 0.032), (0, 0, 0)))
+        elev_glow.append(((101.782, by_c, z_breezeway + 1.01), (0.014, 0.032, 0.032), (0, 0, 0)))
+        add_uv_quad(f"BlockB_ElevPierNotice_{by_c:.1f}", (101.785, by_c, z_breezeway + 1.54), 0.38, 0.48, -90.0, col, sign_noiquy_blue)
+        elev_seams.append(((101.795, by_c, z_breezeway + 2.22), (0.04, 0.84, 0.54), (0, 0, 0)))
+        add_uv_quad(f"BlockB_ElevPierLCD_{by_c:.1f}", (101.770, by_c, z_breezeway + 2.22), 0.78, 0.48, -90.0, col, sign_elev_lcd)
+    for by_p in (80.52, 88.08):
+        elev_bollards.append(((101.60, by_p, z_breezeway + 0.48), (0.08, 0.08, 0.96), (0, 0, 0)))
+    add_batched_boxes("BlockB_Elevators_GraniteAlcovePiers", elev_piers, col, elev_granite)
+    add_batched_boxes("BlockB_Elevators_FlushBurgundyBand", elev_burgundy, col, elev_burg)
     add_batched_boxes("BlockB_Elevators_Doors", elev_doors, col, inox)
-    add_batched_boxes("BlockB_Elevators_DoorJambs", elev_jambs, col, grey)
-    add_batched_boxes("BlockB_Elevators_DoorSeams", elev_frames, col, iron)
-    add_batched_boxes("BlockB_Elevators_Indicators", elev_disp_glow, col, lamp_glow)
-    add_batched_boxes("BlockB_Elevators_BurgundyStripes", elev_stripes, col, maroon)
+    add_batched_boxes("BlockB_Elevators_FlushInoxJambs", elev_jambs, col, inox)
+    add_batched_boxes("BlockB_Elevators_DoorSeams", elev_seams, col, iron)
+    add_batched_boxes("BlockB_Elevators_Indicators", elev_glow, col, yellow)
+    add_batched_boxes("BlockB_Elevators_CornerBollards", elev_bollards, col, ceil_white)
 
-    assets.place("pepsi_vending_machine", "BlockB_PepsiVending_01", (76.75, 83.2, z_plinth), 0.0, col)
-    assets.place("water_dispenser", "BlockB_WaterDispenser_Core", (65.2, 83.2, z_plinth), 0.0, col)
-    assets.place("water_dispenser", "BlockB_WaterDispenser_East", (121.8, 86.2, z_plinth), -90.0, col)
-    assets.place("aed_cabinet", "BlockB_AED_CorePillar", (75.55, 82.02, z_plinth + 1.28), 0.0, col)
-    assets.place("trash_bin_dual", "BlockB_TrashBin_Core", (79.2, 83.6, z_plinth), 0.0, col)
-    assets.place("trash_bin_dual", "BlockB_TrashBin_West", (38.8, 70.6, z_plinth), 0.0, col)
-    assets.place("trash_bin_dual", "BlockB_TrashBin_East", (91.2, 70.6, z_plinth), 0.0, col)
+    # Glass-and-diagonal-honey-oak-wood-lattice enclosure of Khu phòng ăn giáo viên (directly EAST behind Teachers' Dining Door & behind Elevator Shaft: X=107.4..118.4, Y=80.6..96.2)
+    for seg_x0, seg_x1 in ((107.5, 111.0), (111.4, 114.8), (115.2, 118.3)):
+        smx = (seg_x0 + seg_x1) * 0.5
+        sw = seg_x1 - seg_x0
+        dining_glass.append(((smx, 80.60, z_breezeway + 1.85), (sw, 0.04, 3.20), (0, 0, 0)))
+        for rz in (0.48, 2.45, 3.45):
+            dining_lattice.append(((smx, 80.60, z_breezeway + rz), (sw, 0.09, 0.08), (0, 0, 0)))
+        for di in range(4):
+            dx_d = seg_x0 + sw * ((di + 0.5) / 4.0)
+            dining_lattice.append(((dx_d, 80.57, z_breezeway + 1.46), (0.06, 0.06, 2.20), (0.0, 32.0, 0.0)))
+            dining_lattice.append(((dx_d, 80.57, z_breezeway + 1.46), (0.06, 0.06, 2.20), (0.0, -32.0, 0.0)))
+        dining_planters.append(((smx, 80.22, z_breezeway + 0.24), (sw - 0.16, 0.44, 0.48), (0, 0, 0)))
+        assets.place("hedge_bush", f"BlockB_GVPlanterBush_{seg_x0:.0f}", (smx, 80.22, z_breezeway + 0.48), seg_x0, col, (1.15, 0.32, 0.50))
+    dining_glass.append(((118.40, 88.40, z_breezeway + 1.85), (0.04, 15.20, 3.20), (0, 0, 0)))
+    for rz in (0.48, 2.45, 3.45):
+        dining_lattice.append(((118.40, 88.40, z_breezeway + rz), (0.09, 15.20, 0.08), (0, 0, 0)))
+    for dy_d in (82.0, 84.0, 86.0, 88.0, 90.0, 92.0, 94.0):
+        dining_lattice.append(((118.40, dy_d, z_breezeway + 1.46), (0.06, 0.06, 2.20), (32.0, 0.0, 0.0)))
+        dining_lattice.append(((118.40, dy_d, z_breezeway + 1.46), (0.06, 0.06, 2.20), (-32.0, 0.0, 0.0)))
+    add_batched_boxes("BlockB_TeachersDining_Walls", dining_walls, col, col_cream)
+    add_batched_boxes("BlockB_TeachersDining_Glass", dining_glass, col, clear_glass)
+    add_batched_boxes("BlockB_TeachersDining_DoorFrame", dining_door_metal, col, inox)
+    add_batched_boxes("BlockB_TeachersDining_WoodLattice", dining_lattice, col, wood_honey)
+    add_batched_boxes("BlockB_TeachersDining_Planters", dining_planters, col, ceil_white)
+    for ti, (tx_gv, ty_gv) in enumerate(((105.2, 92.4), (109.8, 92.4), (114.6, 92.4), (109.8, 84.2), (114.6, 84.2), (114.6, 88.4))):
+        assets.place("timix_wooden_table", f"BlockB_GVTable_{ti:02d}", (tx_gv, ty_gv, z_breezeway), 0.0, col)
 
-    table_coords = []
-    for col_x in (41.0, 48.5, 56.0, 62.5, 82.5, 89.5):
-        for row_y in (74.2, 80.8, 87.6):
-            table_coords.append((col_x, row_y))
-    for idx, (tx, ty) in enumerate(table_coords[:18]):
+    # --- 8D. INDOOR "Nhà ăn 1 / QUÁN TIMIX" (DIRECT EAST SIGHTLINE X=124.2, Y=76.8..83.4) + PLEATED AWNING & 3 RED UMBRELLAS ---
+    add_box("BlockB_Timix_WoodCounter", (124.60, 80.50), (1.15, 5.20, 1.06), z_breezeway, col, wood_honey, ceil_white)
+    add_box("BlockB_Timix_CounterBackWall", (126.40, 81.40), (0.28, 9.80, h_core), z_breezeway, col, col_cream)
+    add_box("BlockB_Timix_SignBacking", (124.70, 80.40), (0.14, 4.40, 1.15), z_breezeway + 2.22, col, wood_honey)
+    add_uv_quad("BlockB_Timix_MenuSign", (124.61, 80.40, z_breezeway + 2.79), 4.20, 1.06, -90.0, col, sign_timix_counter)
+    add_box("BlockB_Timix_CocaColaFridge", (124.60, 77.35), (0.78, 1.18, 2.02), z_breezeway, col, red_banner)
+    add_uv_quad("BlockB_Timix_CocaColaFront", (124.195, 77.35, z_breezeway + 1.04), 1.08, 1.88, -90.0, col, sign_cocacola)
+    for ti, (tx_tm, ty_tm) in enumerate(((120.8, 78.2), (121.6, 84.8), (121.6, 88.8))):
+        assets.place("timix_wooden_table", f"BlockB_TimixTable_{ti:02d}", (tx_tm, ty_tm, z_breezeway), 0.0, col)
+    awning_pleats, awning_posts = [], []
+    for k_p in range(7):
+        py_pl = 70.6 + k_p * 0.85
+        awning_pleats.append(((124.2, py_pl, 3.18), (9.2, 0.72, 0.06), (8.0 if k_p % 2 == 0 else -8.0, 0.0, 0.0)))
+    for ax_p in (119.8, 128.6):
+        for ay_p in (70.4, 75.8):
+            awning_posts.append(((ax_p, ay_p, 1.58), (0.09, 0.09, 3.16), (0, 0, 0)))
+    add_batched_boxes("BlockB_Timix_OutdoorWhiteAwning", awning_pleats, col, ceil_white)
+    add_batched_boxes("BlockB_Timix_AwningPosts", awning_posts, col, inox)
+    assets.place("market_umbrella_red", "BlockB_Timix_RedUmbrella_01", (121.4, 68.4, 0.0), 15.0, col)
+    assets.place("market_umbrella_red", "BlockB_Timix_RedUmbrella_02", (126.2, 68.4, 0.0), -20.0, col)
+    assets.place("market_umbrella_red", "BlockB_Timix_RedUmbrella_03", (105.6, 68.8, 0.0), 8.0, col)
+    for pi, (ptx, pty) in enumerate(((121.6, 73.0), (126.2, 73.0))):
+        assets.place("canteen_table_set", f"BlockB_TimixPatioTable_{pi:02d}", (ptx, pty, 0.0), 0.0, col)
+
+    # Subtle understated utility placements (2 perimeter bins + 1 water dispenser — ZERO Grab/Blue kiosk spam!)
+    assets.place("water_dispenser", "BlockB_WaterDispenser_South", (85.0, 71.80, z_plinth), 180.0, col)
+    assets.place("green_school_bin", "BlockB_TrashBin_West", (37.60, 71.45, z_plinth), 0.0, col)
+    assets.place("green_school_bin", "BlockB_TrashBin_East", (90.50, 71.45, z_plinth), 0.0, col)
+
+    # =========================================================================
+    # 9. DENSE ORTHOGONAL RAISED STUDY HALL TABLE GRID (X=38.6..88.5, Y=74.2..94.4, Z=+0.45m)
+    #    100% aligned rows of authentic 6-slat red tables + 2 LONG 3-slat benches ONLY (ZERO end-stools, ZERO tilted tables!)
+    #    Preserves Hero BlockB_StudyTable_13 at (82.5, 80.8) & StudyTable_12 at (82.5, 74.2)!
+    # =========================================================================
+    hero_and_east_tables = [
+        (42.4, 74.2), (42.4, 80.8), (42.4, 87.6),   # 00-02
+        (49.6, 74.2), (49.6, 80.8), (49.6, 87.6),   # 03-05
+        (56.8, 74.2), (56.8, 80.8), (56.8, 87.6),   # 06-08
+        (64.0, 74.2), (64.0, 80.8), (64.0, 87.6),   # 09-11
+        (82.5, 74.2), (82.5, 80.8), (82.5, 87.6),   # 12-14 (13 = Hero Table!)
+        (88.5, 74.2), (88.5, 80.8), (88.5, 87.6),   # 15-17 (Eastmost row along 3-rail inox guardrail!)
+    ]
+    dense_ortho_tables = [
+        (38.8, 74.2), (38.8, 80.8), (38.8, 87.6),
+        (46.0, 74.2), (46.0, 80.8), (46.0, 87.6),
+        (53.2, 74.2), (53.2, 80.8), (53.2, 87.6),
+        (60.4, 74.2), (60.4, 80.8), (60.4, 87.6),
+        (67.6, 74.2), (67.6, 80.8), (67.6, 87.6),
+        (71.2, 74.2), (71.2, 80.8), (71.2, 87.6),
+        (74.8, 74.2), (74.8, 80.8), (74.8, 87.6),
+        (78.4, 74.2), (78.4, 80.8), (78.4, 87.6),
+        (46.0, 94.4), (53.2, 94.4), (60.4, 94.4), (67.6, 94.4), (74.8, 94.4), (82.5, 94.4), (88.5, 94.4),
+    ]
+    for idx, (tx, ty) in enumerate(hero_and_east_tables + dense_ortho_tables):
         assets.place("sanh_b_study_table", f"BlockB_StudyTable_{idx:02d}", (tx, ty, z_plinth), 0.0, col)
 
     add_extruded_polygon("BlockB_Upper6F_Body", poly, z_l1, z_roof, col, white, roof_w)

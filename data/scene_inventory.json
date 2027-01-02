@@ -11412,19 +11412,71 @@
       ]
     },
     "02_Zone2_Parking_BlockB_BlockC": {
-      "mesh_count": 467,
+      "mesh_count": 601,
       "objects": [
         {
-          "name": "BlockB_SanhB_MarbleFloor",
-          "verts": 20,
-          "polys": 12,
+          "name": "BlockB_SanhB_StudyHallFloor",
+          "verts": 8,
+          "polys": 6,
           "bbox_m": [
             33.65,
+            70.15,
+            0.0,
+            91.6,
+            98.92,
+            0.45
+          ]
+        },
+        {
+          "name": "BlockB_SanhB_LowerLobbyFloor_S",
+          "verts": 16,
+          "polys": 10,
+          "bbox_m": [
+            91.6,
             67.09,
             0.0,
             129.55,
+            91.5,
+            0.22
+          ]
+        },
+        {
+          "name": "BlockB_SanhB_LowerLobbyFloor_NW",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            91.6,
+            91.5,
+            0.0,
+            99.45,
+            98.95,
+            0.22
+          ]
+        },
+        {
+          "name": "BlockB_SanhB_LowerLobbyFloor_NE",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            101.8,
+            91.5,
+            0.0,
+            129.45,
             99.04,
-            0.45
+            0.22
+          ]
+        },
+        {
+          "name": "BlockB_StudyHall_EastCurbCoping",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            91.53,
+            70.35,
+            0.41,
+            91.71,
+            98.75,
+            0.46
           ]
         },
         {
@@ -11432,25 +11484,90 @@
           "verts": 8,
           "polys": 6,
           "bbox_m": [
-            34.0,
-            67.4,
+            33.9,
+            67.47,
             0.0,
-            92.0,
-            70.2,
+            91.6,
+            70.22,
             0.45
           ]
         },
         {
           "name": "BlockB_South_PlinthEdgeTrim",
-          "verts": 32,
-          "polys": 24,
+          "verts": 24,
+          "polys": 18,
           "bbox_m": [
-            33.89,
-            67.31,
-            0.25,
-            92.11,
-            70.23,
+            33.84,
+            67.41,
+            0.34,
+            91.66,
+            70.24,
             0.45
+          ]
+        },
+        {
+          "name": "BlockB_SanhB_LobbyTanField",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            93.8,
+            77.5,
+            0.22,
+            99.6,
+            90.9,
+            0.23
+          ]
+        },
+        {
+          "name": "BlockB_SanhB_FloorTaupeBands",
+          "verts": 72,
+          "polys": 54,
+          "bbox_m": [
+            36.5,
+            76.78,
+            0.22,
+            101.12,
+            98.8,
+            0.46
+          ]
+        },
+        {
+          "name": "BlockB_SanhB_AntiSlipMats",
+          "verts": 16,
+          "polys": 12,
+          "bbox_m": [
+            56.4,
+            68.12,
+            0.45,
+            77.6,
+            69.38,
+            0.46
+          ]
+        },
+        {
+          "name": "BlockB_SouthStepsRail_58",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            57.98,
+            66.05,
+            0.85,
+            58.02,
+            67.45,
+            1.35
+          ]
+        },
+        {
+          "name": "BlockB_SouthStepsRail_76",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            75.98,
+            66.05,
+            0.85,
+            76.02,
+            67.45,
+            1.35
           ]
         },
         {
@@ -11458,363 +11575,870 @@
           "verts": 8,
           "polys": 6,
           "bbox_m": [
-            56.4,
+            42.5,
             65.0,
             0.0,
-            59.6,
-            67.42,
+            45.5,
+            67.46,
             0.45
           ]
         },
         {
-          "name": "BlockB_RampRail_W_-1.6",
+          "name": "BlockB_RampRailW_-1.4_0.34",
           "verts": 8,
           "polys": 6,
           "bbox_m": [
-            56.42,
+            42.53,
             65.1,
-            0.84,
-            56.48,
-            67.4,
-            1.35
-          ]
-        },
-        {
-          "name": "BlockB_RampMidRail_W_-1.6",
-          "verts": 8,
-          "polys": 6,
-          "bbox_m": [
-            56.43,
-            65.1,
-            0.51,
-            56.47,
-            67.4,
-            1.01
-          ]
-        },
-        {
-          "name": "BlockB_RampRail_W_+1.6",
-          "verts": 8,
-          "polys": 6,
-          "bbox_m": [
-            59.52,
-            65.1,
-            0.84,
-            59.58,
-            67.4,
-            1.35
-          ]
-        },
-        {
-          "name": "BlockB_RampMidRail_W_+1.6",
-          "verts": 8,
-          "polys": 6,
-          "bbox_m": [
-            59.53,
-            65.1,
-            0.51,
-            59.57,
-            67.4,
-            1.01
-          ]
-        },
-        {
-          "name": "BlockB_SouthRamp_E",
-          "verts": 8,
-          "polys": 6,
-          "bbox_m": [
-            80.0,
-            65.0,
-            0.0,
-            83.2,
+            0.3,
+            42.57,
             67.42,
+            0.79
+          ]
+        },
+        {
+          "name": "BlockB_RampRailW_-1.4_0.64",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            42.53,
+            65.1,
+            0.6,
+            42.57,
+            67.42,
+            1.09
+          ]
+        },
+        {
+          "name": "BlockB_RampRailW_-1.4_0.94",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            42.53,
+            65.1,
+            0.9,
+            42.57,
+            67.42,
+            1.39
+          ]
+        },
+        {
+          "name": "BlockB_RampRailW_+1.4_0.34",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            45.43,
+            65.1,
+            0.3,
+            45.47,
+            67.42,
+            0.79
+          ]
+        },
+        {
+          "name": "BlockB_RampRailW_+1.4_0.64",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            45.43,
+            65.1,
+            0.6,
+            45.47,
+            67.42,
+            1.09
+          ]
+        },
+        {
+          "name": "BlockB_RampRailW_+1.4_0.94",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            45.43,
+            65.1,
+            0.9,
+            45.47,
+            67.42,
+            1.39
+          ]
+        },
+        {
+          "name": "BlockB_SERamp_Deck",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            92.2,
+            72.2,
+            0.0,
+            94.2,
+            75.85,
+            0.22
+          ]
+        },
+        {
+          "name": "BlockB_SERampRail_-0.9_0.34",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            92.23,
+            72.3,
+            0.3,
+            92.27,
+            75.8,
+            0.56
+          ]
+        },
+        {
+          "name": "BlockB_SERampRail_-0.9_0.64",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            92.23,
+            72.3,
+            0.6,
+            92.27,
+            75.8,
+            0.86
+          ]
+        },
+        {
+          "name": "BlockB_SERampRail_-0.9_0.94",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            92.23,
+            72.3,
+            0.9,
+            92.27,
+            75.8,
+            1.16
+          ]
+        },
+        {
+          "name": "BlockB_SERampRail_+0.9_0.34",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            94.13,
+            72.3,
+            0.3,
+            94.17,
+            75.8,
+            0.56
+          ]
+        },
+        {
+          "name": "BlockB_SERampRail_+0.9_0.64",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            94.13,
+            72.3,
+            0.6,
+            94.17,
+            75.8,
+            0.86
+          ]
+        },
+        {
+          "name": "BlockB_SERampRail_+0.9_0.94",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            94.13,
+            72.3,
+            0.9,
+            94.17,
+            75.8,
+            1.16
+          ]
+        },
+        {
+          "name": "BlockB_SEPlanterBush_00",
+          "verts": 174,
+          "polys": 210,
+          "bbox_m": [
+            104.2,
+            73.36,
+            0.66,
+            105.21,
+            73.84,
+            1.3
+          ]
+        },
+        {
+          "name": "BlockB_SEPlanterBush_01",
+          "verts": 174,
+          "polys": 210,
+          "bbox_m": [
+            105.27,
+            73.09,
+            0.66,
+            106.34,
+            74.12,
+            1.3
+          ]
+        },
+        {
+          "name": "BlockB_SEPlanterBush_02",
+          "verts": 174,
+          "polys": 210,
+          "bbox_m": [
+            106.61,
+            73.08,
+            0.66,
+            107.19,
+            74.14,
+            1.3
+          ]
+        },
+        {
+          "name": "BlockB_SouthCentralGraniteSteps",
+          "verts": 88,
+          "polys": 66,
+          "bbox_m": [
+            56.1,
+            65.98,
+            0.0,
+            106.8,
+            86.4,
             0.45
           ]
         },
         {
-          "name": "BlockB_RampRail_E_-1.6",
-          "verts": 8,
-          "polys": 6,
+          "name": "BlockB_RampRetainingCurbs",
+          "verts": 24,
+          "polys": 18,
           "bbox_m": [
-            80.02,
-            65.1,
-            0.84,
-            80.08,
-            67.4,
-            1.35
-          ]
-        },
-        {
-          "name": "BlockB_RampMidRail_E_-1.6",
-          "verts": 8,
-          "polys": 6,
-          "bbox_m": [
-            80.03,
-            65.1,
-            0.51,
-            80.07,
-            67.4,
-            1.01
-          ]
-        },
-        {
-          "name": "BlockB_RampRail_E_+1.6",
-          "verts": 8,
-          "polys": 6,
-          "bbox_m": [
-            83.12,
-            65.1,
-            0.84,
-            83.18,
-            67.4,
-            1.35
-          ]
-        },
-        {
-          "name": "BlockB_RampMidRail_E_+1.6",
-          "verts": 8,
-          "polys": 6,
-          "bbox_m": [
-            83.13,
-            65.1,
-            0.51,
-            83.17,
-            67.4,
-            1.01
+            42.47,
+            64.99,
+            0.0,
+            107.6,
+            74.22,
+            0.68
           ]
         },
         {
           "name": "BlockB_RampStanchions",
-          "verts": 192,
-          "polys": 144,
+          "verts": 128,
+          "polys": 96,
           "bbox_m": [
-            56.38,
-            65.08,
+            42.53,
+            65.13,
             0.0,
-            83.22,
-            67.45,
-            1.37
+            94.17,
+            75.77,
+            1.41
           ]
         },
         {
           "name": "BlockB_RampAntiSlipGrooves",
-          "verts": 144,
-          "polys": 108,
+          "verts": 72,
+          "polys": 54,
           "bbox_m": [
-            56.59,
-            65.18,
+            42.66,
+            65.19,
             0.02,
-            83.01,
-            67.24,
+            45.34,
+            67.27,
             0.44
           ]
         },
         {
-          "name": "BlockB_RampTactileStrips",
-          "verts": 32,
-          "polys": 24,
-          "bbox_m": [
-            56.45,
-            64.74,
-            0.01,
-            83.15,
-            67.68,
-            0.46
-          ]
-        },
-        {
           "name": "BlockB_SanhB_PergolaBases",
-          "verts": 208,
-          "polys": 156,
+          "verts": 272,
+          "polys": 204,
           "bbox_m": [
             35.89,
             65.19,
             0.0,
-            78.61,
+            90.51,
             67.35,
             0.18
           ]
         },
         {
           "name": "BlockB_SanhB_PergolaTimber",
-          "verts": 1088,
-          "polys": 816,
+          "verts": 1392,
+          "polys": 1044,
           "bbox_m": [
             35.82,
             65.12,
             0.18,
-            78.68,
+            90.58,
             67.42,
             3.48
           ]
         },
         {
-          "name": "BlockB_Pilotis_InoxGuardRails",
-          "verts": 96,
-          "polys": 72,
+          "name": "BlockB_SanhB_Pergola_VineStems",
+          "verts": 9768,
+          "polys": 4884,
           "bbox_m": [
-            35.17,
-            71.17,
-            0.95,
-            92.2,
-            90.9,
-            1.42
+            35.88,
+            65.14,
+            0.25,
+            90.52,
+            67.36,
+            3.55
           ]
         },
         {
-          "name": "BlockB_Pilotis_DarkBaseboards",
-          "verts": 560,
-          "polys": 420,
+          "name": "BlockB_SanhB_Pergola_VinesCanopy",
+          "verts": 26540,
+          "polys": 6635,
           "bbox_m": [
-            34.84,
-            67.94,
+            35.69,
+            64.84,
+            1.47,
+            90.7,
+            67.66,
+            3.96
+          ]
+        },
+        {
+          "name": "BlockB_SanhB_Pergola_VinesDrape",
+          "verts": 24412,
+          "polys": 6103,
+          "bbox_m": [
+            35.71,
+            64.85,
+            1.01,
+            90.64,
+            67.68,
+            3.93
+          ]
+        },
+        {
+          "name": "BlockB_SanhB_Pergola_VinesBougainvillea",
+          "verts": 720,
+          "polys": 180,
+          "bbox_m": [
+            36.1,
+            65.13,
+            3.4,
+            90.21,
+            67.46,
+            3.83
+          ]
+        },
+        {
+          "name": "BlockB_Pilotis_InoxGuardRails",
+          "verts": 232,
+          "polys": 174,
+          "bbox_m": [
+            34.53,
+            70.43,
+            0.77,
+            91.5,
+            97.81,
+            1.43
+          ]
+        },
+        {
+          "name": "BlockB_Pilotis_InoxGuardPosts",
+          "verts": 344,
+          "polys": 258,
+          "bbox_m": [
+            34.53,
+            70.43,
             0.45,
-            128.76,
-            98.16,
-            0.9
+            91.5,
+            97.82,
+            1.43
+          ]
+        },
+        {
+          "name": "BlockB_StudyHall_NorthBrickParapet",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            34.4,
+            97.68,
+            0.0,
+            91.4,
+            97.92,
+            1.22
+          ]
+        },
+        {
+          "name": "BlockB_StudyHall_NorthParapetCoping",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            34.34,
+            97.64,
+            1.22,
+            91.46,
+            97.96,
+            1.28
+          ]
+        },
+        {
+          "name": "BlockB_StudyHall_NorthParapetSkirting",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            34.4,
+            97.65,
+            0.45,
+            91.4,
+            97.68,
+            0.59
+          ]
+        },
+        {
+          "name": "BlockB_StudyHall_NorthParapetRail",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            34.4,
+            97.78,
+            1.39,
+            91.4,
+            97.82,
+            1.43
+          ]
+        },
+        {
+          "name": "BlockB_StudyHall_NorthParapetPosts",
+          "verts": 152,
+          "polys": 114,
+          "bbox_m": [
+            35.98,
+            97.78,
+            1.28,
+            90.02,
+            97.82,
+            1.41
+          ]
+        },
+        {
+          "name": "BlockB_SanhB_SouthTransomLouvers",
+          "verts": 192,
+          "polys": 144,
+          "bbox_m": [
+            35.6,
+            70.48,
+            3.52,
+            91.2,
+            70.56,
+            3.84
+          ]
+        },
+        {
+          "name": "BlockB_Pilotis_Skirting",
+          "verts": 456,
+          "polys": 342,
+          "bbox_m": [
+            34.87,
+            67.97,
+            0.22,
+            128.73,
+            98.13,
+            0.57
           ]
         },
         {
           "name": "BlockB_Pilotis_WhiteColumns",
-          "verts": 560,
-          "polys": 420,
+          "verts": 456,
+          "polys": 342,
           "bbox_m": [
             34.88,
             67.98,
-            0.9,
+            0.34,
             128.72,
             98.12,
-            4.2
+            3.92
           ]
         },
         {
-          "name": "BlockB_Pilotis_ColumnCaps",
-          "verts": 512,
-          "polys": 384,
+          "name": "BlockB_Pilotis_PowerOutlets",
+          "verts": 496,
+          "polys": 372,
           "bbox_m": [
-            34.79,
-            70.79,
+            42.32,
+            70.85,
+            0.83,
+            91.75,
+            91.28,
+            0.94
+          ]
+        },
+        {
+          "name": "BlockB_SanhB_WestCeilingSlab",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            33.65,
+            70.1,
             3.92,
-            128.81,
-            98.21,
+            91.85,
+            98.9,
+            4.3
+          ]
+        },
+        {
+          "name": "BlockB_SanhB_EastCeilingSlab",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            91.45,
+            75.9,
+            3.92,
+            129.55,
+            99.1,
+            4.3
+          ]
+        },
+        {
+          "name": "BlockB_SanhB_SouthSEWingCeilingSlab",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            108.34,
+            67.09,
+            3.92,
+            119.02,
+            76.61,
+            4.3
+          ]
+        },
+        {
+          "name": "BlockB_SanhB_TimixCeilingFascia",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            118.6,
+            76.27,
+            3.68,
+            129.8,
+            76.63,
             4.2
           ]
         },
         {
           "name": "BlockB_Pilotis_CeilingBeams",
-          "verts": 120,
-          "polys": 90,
+          "verts": 128,
+          "polys": 96,
           "bbox_m": [
-            35.03,
-            71.02,
-            3.8,
-            128.0,
-            91.38,
-            4.2
+            35.05,
+            71.05,
+            3.68,
+            128.4,
+            97.8,
+            3.95
           ]
         },
         {
-          "name": "BlockB_Pilotis_LEDHousings",
-          "verts": 192,
-          "polys": 144,
+          "name": "BlockB_Pilotis_TrofferRims",
+          "verts": 768,
+          "polys": 576,
           "bbox_m": [
-            41.2,
-            74.31,
-            4.12,
-            101.6,
-            87.89,
-            4.18
+            38.16,
+            73.18,
+            3.9,
+            123.67,
+            96.62,
+            3.92
           ]
         },
         {
-          "name": "BlockB_Pilotis_LEDLightBars",
-          "verts": 192,
-          "polys": 144,
+          "name": "BlockB_Pilotis_TrofferGlow",
+          "verts": 768,
+          "polys": 576,
           "bbox_m": [
-            41.26,
-            74.34,
-            4.09,
-            101.54,
-            87.86,
-            4.12
+            38.19,
+            73.21,
+            3.9,
+            123.63,
+            96.59,
+            3.91
           ]
         },
         {
-          "name": "BlockB_Pilotis_NoticeBoardFrames",
-          "verts": 32,
-          "polys": 24,
+          "name": "BlockB_Pilotis_TrofferLouvers",
+          "verts": 4736,
+          "polys": 3552,
           "bbox_m": [
-            63.91,
+            38.19,
+            73.21,
+            3.89,
+            99.41,
+            96.59,
+            3.91
+          ]
+        },
+        {
+          "name": "BlockB_Pilotis_CeilingSensors",
+          "verts": 224,
+          "polys": 168,
+          "bbox_m": [
+            40.55,
+            75.75,
+            3.89,
+            100.65,
+            89.65,
+            3.92
+          ]
+        },
+        {
+          "name": "BlockB_ColLCD_00",
+          "verts": 24,
+          "polys": 18,
+          "bbox_m": [
+            85.32,
             77.22,
-            1.57,
-            78.99,
-            84.08,
-            2.43
+            1.53,
+            85.88,
+            77.28,
+            2.74
           ]
         },
         {
-          "name": "BlockB_Pilotis_NoticeBoardBacking",
-          "verts": 32,
-          "polys": 24,
+          "name": "BlockB_ColLCDScreen_00",
+          "verts": 4,
+          "polys": 1,
           "bbox_m": [
-            63.95,
-            77.21,
-            1.61,
-            78.95,
-            84.04,
+            85.35,
+            77.23,
+            1.57,
+            85.85,
+            77.23,
+            2.45
+          ]
+        },
+        {
+          "name": "BlockB_ColLCD_01",
+          "verts": 24,
+          "polys": 18,
+          "bbox_m": [
+            85.22,
+            84.12,
+            1.53,
+            85.28,
+            84.68,
+            2.74
+          ]
+        },
+        {
+          "name": "BlockB_ColLCDScreen_01",
+          "verts": 4,
+          "polys": 1,
+          "bbox_m": [
+            85.23,
+            84.15,
+            1.57,
+            85.23,
+            84.65,
+            2.45
+          ]
+        },
+        {
+          "name": "BlockB_ColLCD_02",
+          "verts": 24,
+          "polys": 18,
+          "bbox_m": [
+            91.72,
+            77.32,
+            1.53,
+            91.78,
+            77.88,
+            2.74
+          ]
+        },
+        {
+          "name": "BlockB_ColLCDScreen_02",
+          "verts": 4,
+          "polys": 1,
+          "bbox_m": [
+            91.77,
+            77.35,
+            1.57,
+            91.77,
+            77.85,
+            2.45
+          ]
+        },
+        {
+          "name": "BlockB_ColLCD_03",
+          "verts": 24,
+          "polys": 18,
+          "bbox_m": [
+            70.92,
+            77.22,
+            1.53,
+            71.48,
+            77.28,
+            2.74
+          ]
+        },
+        {
+          "name": "BlockB_ColLCDScreen_03",
+          "verts": 4,
+          "polys": 1,
+          "bbox_m": [
+            70.95,
+            77.23,
+            1.57,
+            71.45,
+            77.23,
+            2.45
+          ]
+        },
+        {
+          "name": "BlockB_ColLCD_04",
+          "verts": 24,
+          "polys": 18,
+          "bbox_m": [
+            56.52,
+            77.22,
+            1.53,
+            57.08,
+            77.28,
+            2.74
+          ]
+        },
+        {
+          "name": "BlockB_ColLCDScreen_04",
+          "verts": 4,
+          "polys": 1,
+          "bbox_m": [
+            56.55,
+            77.23,
+            1.57,
+            57.05,
+            77.23,
+            2.45
+          ]
+        },
+        {
+          "name": "BlockB_ColNoiQuyBlue_00",
+          "verts": 4,
+          "polys": 1,
+          "bbox_m": [
+            78.15,
+            77.27,
+            1.67,
+            78.65,
+            77.27,
             2.39
           ]
         },
         {
-          "name": "BlockB_Pilotis_NoticeBoardSheets",
-          "verts": 96,
-          "polys": 72,
+          "name": "BlockB_ColNoiQuyBlue_01",
+          "verts": 4,
+          "polys": 1,
           "bbox_m": [
-            64.0,
-            77.2,
-            1.7,
-            78.9,
-            84.02,
-            2.21
+            78.73,
+            84.15,
+            1.67,
+            78.73,
+            84.65,
+            2.39
           ]
         },
         {
-          "name": "BlockB_Pilotis_BannerRods",
-          "verts": 32,
-          "polys": 24,
+          "name": "BlockB_ColNoiQuyBlue_02",
+          "verts": 4,
+          "polys": 1,
           "bbox_m": [
-            56.63,
-            70.79,
-            1.61,
-            86.27,
-            70.85,
-            3.49
+            63.75,
+            77.27,
+            1.67,
+            64.25,
+            77.27,
+            2.39
           ]
         },
         {
-          "name": "BlockB_Pilotis_ColumnBannersRed",
-          "verts": 16,
-          "polys": 12,
+          "name": "BlockB_ColNoiQuyBlue_03",
+          "verts": 4,
+          "polys": 1,
           "bbox_m": [
-            56.67,
-            70.82,
-            1.64,
-            86.23,
-            70.85,
-            3.46
+            91.73,
+            90.95,
+            1.67,
+            91.73,
+            91.45,
+            2.39
           ]
         },
         {
-          "name": "BlockB_Pilotis_ColumnBannersGold",
-          "verts": 32,
-          "polys": 24,
+          "name": "BlockB_SanhB_ColFan_0",
+          "verts": 464,
+          "polys": 320,
           "bbox_m": [
-            56.74,
-            70.81,
-            2.34,
-            86.16,
-            70.83,
-            3.26
+            49.35,
+            83.75,
+            2.88,
+            49.85,
+            84.11,
+            3.38
+          ]
+        },
+        {
+          "name": "BlockB_SanhB_ColFan_1",
+          "verts": 464,
+          "polys": 320,
+          "bbox_m": [
+            63.75,
+            83.75,
+            2.88,
+            64.25,
+            84.11,
+            3.38
+          ]
+        },
+        {
+          "name": "BlockB_SanhB_ColFan_2",
+          "verts": 464,
+          "polys": 320,
+          "bbox_m": [
+            78.15,
+            76.95,
+            2.88,
+            78.65,
+            77.31,
+            3.38
+          ]
+        },
+        {
+          "name": "BlockB_SanhB_ColFan_3",
+          "verts": 464,
+          "polys": 320,
+          "bbox_m": [
+            85.35,
+            83.75,
+            2.88,
+            85.85,
+            84.11,
+            3.38
+          ]
+        },
+        {
+          "name": "BlockB_Sign_Exit_NorthBreezeway",
+          "verts": 8,
+          "polys": 2,
+          "bbox_m": [
+            93.66,
+            98.1,
+            3.41,
+            94.34,
+            98.11,
+            3.66
+          ]
+        },
+        {
+          "name": "BlockB_Sign_TimixWay",
+          "verts": 8,
+          "polys": 2,
+          "bbox_m": [
+            102.4,
+            77.62,
+            3.24,
+            102.41,
+            78.77,
+            3.48
           ]
         },
         {
@@ -11822,12 +12446,12 @@
           "verts": 8,
           "polys": 6,
           "bbox_m": [
-            33.9,
-            90.7,
+            34.0,
+            91.2,
             0.45,
-            38.5,
-            98.3,
-            4.2
+            38.4,
+            98.4,
+            3.92
           ]
         },
         {
@@ -11835,38 +12459,415 @@
           "verts": 8,
           "polys": 6,
           "bbox_m": [
-            122.3,
-            90.7,
-            0.45,
-            128.9,
-            98.3,
-            4.2
+            124.5,
+            92.3,
+            0.22,
+            129.1,
+            98.5,
+            3.92
           ]
         },
         {
-          "name": "BlockB_SanhB_ElevatorCore",
-          "verts": 8,
-          "polys": 6,
+          "name": "BlockB_PepsiVending_01",
+          "verts": 96,
+          "polys": 64,
           "bbox_m": [
-            65.8,
-            82.2,
-            0.45,
-            76.2,
-            89.4,
-            4.2
+            95.79,
+            91.48,
+            0.22,
+            96.77,
+            92.32,
+            2.09
           ]
         },
         {
-          "name": "BlockB_SanhB_CoreBaseboard",
+          "name": "BlockB_PepsiGreen_FrontFace",
+          "verts": 4,
+          "polys": 1,
+          "bbox_m": [
+            95.84,
+            91.5,
+            0.41,
+            96.72,
+            91.5,
+            2.03
+          ]
+        },
+        {
+          "name": "BlockB_StairAlcove_BacklitWindow",
           "verts": 8,
           "polys": 6,
           "bbox_m": [
-            65.74,
-            82.14,
-            0.45,
-            76.26,
-            89.46,
-            0.9
+            98.01,
+            98.67,
+            2.32,
+            100.69,
+            98.73,
+            3.56
+          ]
+        },
+        {
+          "name": "BlockB_StairUp_InoxTopRail_E",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            99.41,
+            91.65,
+            1.13,
+            99.47,
+            96.25,
+            3.01
+          ]
+        },
+        {
+          "name": "BlockB_StairUp_InoxMidRail_E",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            99.42,
+            91.65,
+            0.81,
+            99.46,
+            96.25,
+            2.67
+          ]
+        },
+        {
+          "name": "BlockB_StairUp_InoxLowRail_E",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            99.43,
+            91.65,
+            0.53,
+            99.46,
+            96.25,
+            2.39
+          ]
+        },
+        {
+          "name": "BlockB_StairUp_InoxWallRail_W",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            97.3,
+            91.85,
+            1.12,
+            97.34,
+            96.25,
+            2.99
+          ]
+        },
+        {
+          "name": "BlockB_StairDown_TerrazzoTreads",
+          "verts": 56,
+          "polys": 42,
+          "bbox_m": [
+            99.56,
+            91.52,
+            0.02,
+            101.68,
+            94.16,
+            0.2
+          ]
+        },
+        {
+          "name": "BlockB_StairDown_BasementVoid",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            99.53,
+            94.0,
+            0.0,
+            101.71,
+            97.6,
+            0.01
+          ]
+        },
+        {
+          "name": "BlockB_StairDown_BasementShadowBack",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            99.53,
+            97.43,
+            0.01,
+            101.71,
+            97.57,
+            1.99
+          ]
+        },
+        {
+          "name": "BlockB_StairDown_BasementLampStrip",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            100.05,
+            96.73,
+            1.48,
+            101.19,
+            96.87,
+            1.53
+          ]
+        },
+        {
+          "name": "BlockB_StairDown_MidLampStrip",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            99.98,
+            94.32,
+            2.68,
+            101.26,
+            94.48,
+            2.72
+          ]
+        },
+        {
+          "name": "BlockB_StairDown_InoxRail_W",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            99.54,
+            91.5,
+            0.67,
+            99.58,
+            94.7,
+            1.16
+          ]
+        },
+        {
+          "name": "BlockB_StairDown_InoxRail_W_Mid",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            99.54,
+            91.5,
+            0.31,
+            99.57,
+            94.7,
+            0.74
+          ]
+        },
+        {
+          "name": "BlockB_StairDown_InoxRail_E",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            101.62,
+            91.5,
+            0.67,
+            101.66,
+            94.7,
+            1.16
+          ]
+        },
+        {
+          "name": "BlockB_Sign_BasementGarageStair",
+          "verts": 8,
+          "polys": 2,
+          "bbox_m": [
+            99.81,
+            91.48,
+            2.43,
+            101.43,
+            91.49,
+            2.77
+          ]
+        },
+        {
+          "name": "BlockB_StairAlcove_Walls",
+          "verts": 136,
+          "polys": 102,
+          "bbox_m": [
+            96.79,
+            91.5,
+            0.22,
+            101.92,
+            98.86,
+            3.92
+          ]
+        },
+        {
+          "name": "BlockB_StairAlcove_CharcoalSteps",
+          "verts": 176,
+          "polys": 132,
+          "bbox_m": [
+            97.25,
+            91.51,
+            0.0,
+            101.69,
+            98.6,
+            2.05
+          ]
+        },
+        {
+          "name": "BlockB_StairAlcove_StepNosings",
+          "verts": 168,
+          "polys": 126,
+          "bbox_m": [
+            97.29,
+            91.52,
+            0.02,
+            101.66,
+            95.76,
+            2.06
+          ]
+        },
+        {
+          "name": "BlockB_StairAlcove_Skirting",
+          "verts": 112,
+          "polys": 84,
+          "bbox_m": [
+            97.22,
+            91.69,
+            0.34,
+            97.26,
+            96.04,
+            2.18
+          ]
+        },
+        {
+          "name": "BlockB_StairAlcove_InoxBalusters",
+          "verts": 192,
+          "polys": 144,
+          "bbox_m": [
+            99.43,
+            91.55,
+            0.03,
+            99.94,
+            95.89,
+            2.97
+          ]
+        },
+        {
+          "name": "BlockB_StairAlcove_HalfLandingBars",
+          "verts": 72,
+          "polys": 54,
+          "bbox_m": [
+            98.11,
+            98.61,
+            2.32,
+            100.57,
+            98.63,
+            3.56
+          ]
+        },
+        {
+          "name": "BlockB_Sign_TeachersDiningDoor",
+          "verts": 4,
+          "polys": 1,
+          "bbox_m": [
+            101.75,
+            89.02,
+            2.65,
+            101.75,
+            90.68,
+            2.95
+          ]
+        },
+        {
+          "name": "BlockB_SanhB_ElevatorShaftCore",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            102.62,
+            80.4,
+            0.22,
+            107.3,
+            88.2,
+            3.92
+          ]
+        },
+        {
+          "name": "BlockB_SanhB_ElevatorAlcoveFloor",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            101.8,
+            80.4,
+            0.22,
+            102.62,
+            88.2,
+            0.23
+          ]
+        },
+        {
+          "name": "BlockB_ElevPierNotice_83.0",
+          "verts": 4,
+          "polys": 1,
+          "bbox_m": [
+            101.79,
+            82.86,
+            1.52,
+            101.79,
+            83.24,
+            2.0
+          ]
+        },
+        {
+          "name": "BlockB_ElevPierLCD_83.0",
+          "verts": 4,
+          "polys": 1,
+          "bbox_m": [
+            101.77,
+            82.66,
+            2.2,
+            101.77,
+            83.44,
+            2.68
+          ]
+        },
+        {
+          "name": "BlockB_ElevPierNotice_85.5",
+          "verts": 4,
+          "polys": 1,
+          "bbox_m": [
+            101.79,
+            85.36,
+            1.52,
+            101.79,
+            85.74,
+            2.0
+          ]
+        },
+        {
+          "name": "BlockB_ElevPierLCD_85.5",
+          "verts": 4,
+          "polys": 1,
+          "bbox_m": [
+            101.77,
+            85.16,
+            2.2,
+            101.77,
+            85.94,
+            2.68
+          ]
+        },
+        {
+          "name": "BlockB_Elevators_GraniteAlcovePiers",
+          "verts": 40,
+          "polys": 30,
+          "bbox_m": [
+            101.8,
+            80.4,
+            0.22,
+            102.62,
+            88.2,
+            3.92
+          ]
+        },
+        {
+          "name": "BlockB_Elevators_FlushBurgundyBand",
+          "verts": 40,
+          "polys": 30,
+          "bbox_m": [
+            101.8,
+            80.39,
+            1.37,
+            107.3,
+            88.2,
+            1.79
           ]
         },
         {
@@ -11874,38 +12875,38 @@
           "verts": 48,
           "polys": 36,
           "bbox_m": [
-            67.14,
-            82.16,
-            0.46,
-            74.86,
-            82.22,
-            2.74
+            102.49,
+            81.18,
+            0.23,
+            102.54,
+            87.42,
+            2.43
           ]
         },
         {
-          "name": "BlockB_Elevators_DoorJambs",
+          "name": "BlockB_Elevators_FlushInoxJambs",
           "verts": 88,
           "polys": 66,
           "bbox_m": [
-            67.04,
-            82.06,
-            0.44,
-            74.96,
-            82.21,
-            2.83
+            101.78,
+            81.12,
+            0.22,
+            102.53,
+            87.48,
+            2.49
           ]
         },
         {
           "name": "BlockB_Elevators_DoorSeams",
-          "verts": 48,
-          "polys": 36,
+          "verts": 64,
+          "polys": 48,
           "bbox_m": [
-            67.57,
-            82.06,
-            0.46,
-            74.43,
-            82.2,
-            3.09
+            101.78,
+            81.65,
+            0.23,
+            102.5,
+            86.95,
+            2.78
           ]
         },
         {
@@ -11913,350 +12914,1091 @@
           "verts": 56,
           "polys": 42,
           "bbox_m": [
-            67.63,
-            82.04,
-            1.5,
-            74.37,
-            82.07,
-            3.05
+            101.77,
+            81.71,
+            1.21,
+            101.79,
+            86.89,
+            2.75
           ]
         },
         {
-          "name": "BlockB_Elevators_BurgundyStripes",
-          "verts": 72,
-          "polys": 54,
+          "name": "BlockB_Elevators_CornerBollards",
+          "verts": 16,
+          "polys": 12,
           "bbox_m": [
-            66.69,
-            82.09,
-            0.47,
-            75.31,
-            82.19,
-            4.12
+            101.56,
+            80.48,
+            0.22,
+            101.64,
+            88.12,
+            1.18
           ]
         },
         {
-          "name": "BlockB_PepsiVending_01",
-          "verts": 168,
-          "polys": 118,
+          "name": "BlockB_GVPlanterBush_108",
+          "verts": 174,
+          "polys": 210,
           "bbox_m": [
-            76.28,
-            82.75,
-            0.45,
-            77.22,
-            83.59,
-            2.28
+            108.94,
+            79.55,
+            0.7,
+            109.55,
+            80.91,
+            1.1
           ]
         },
         {
-          "name": "BlockB_WaterDispenser_Core",
-          "verts": 212,
-          "polys": 166,
+          "name": "BlockB_GVPlanterBush_111",
+          "verts": 174,
+          "polys": 210,
           "bbox_m": [
-            65.0,
-            82.95,
-            0.45,
-            65.4,
-            83.4,
-            1.79
+            112.75,
+            79.56,
+            0.7,
+            113.44,
+            80.91,
+            1.1
           ]
         },
         {
-          "name": "BlockB_WaterDispenser_East",
-          "verts": 212,
-          "polys": 166,
+          "name": "BlockB_GVPlanterBush_115",
+          "verts": 174,
+          "polys": 210,
           "bbox_m": [
-            121.55,
-            86.0,
-            0.45,
-            122.0,
-            86.4,
-            1.79
+            116.36,
+            79.57,
+            0.7,
+            117.13,
+            80.89,
+            1.1
           ]
         },
         {
-          "name": "BlockB_AED_CorePillar",
+          "name": "BlockB_TeachersDining_Walls",
+          "verts": 32,
+          "polys": 24,
+          "bbox_m": [
+            101.77,
+            88.2,
+            0.22,
+            118.4,
+            96.32,
+            3.92
+          ]
+        },
+        {
+          "name": "BlockB_TeachersDining_Glass",
           "verts": 40,
           "polys": 30,
           "bbox_m": [
-            75.34,
-            81.9,
-            1.73,
-            75.76,
-            82.13,
-            2.21
+            101.96,
+            80.58,
+            0.25,
+            118.42,
+            96.0,
+            3.67
           ]
         },
         {
-          "name": "BlockB_TrashBin_Core",
-          "verts": 128,
-          "polys": 92,
+          "name": "BlockB_TeachersDining_DoorFrame",
+          "verts": 64,
+          "polys": 48,
           "bbox_m": [
-            78.73,
-            83.34,
+            101.87,
+            88.69,
+            0.23,
+            102.02,
+            91.01,
+            2.54
+          ]
+        },
+        {
+          "name": "BlockB_TeachersDining_WoodLattice",
+          "verts": 400,
+          "polys": 300,
+          "bbox_m": [
+            107.33,
+            80.54,
+            0.66,
+            118.52,
+            96.0,
+            3.71
+          ]
+        },
+        {
+          "name": "BlockB_TeachersDining_Planters",
+          "verts": 24,
+          "polys": 18,
+          "bbox_m": [
+            107.58,
+            80.0,
+            0.22,
+            118.22,
+            80.44,
+            0.7
+          ]
+        },
+        {
+          "name": "BlockB_GVTable_00",
+          "verts": 320,
+          "polys": 240,
+          "bbox_m": [
+            104.55,
+            91.67,
+            0.22,
+            105.85,
+            93.13,
+            1.07
+          ]
+        },
+        {
+          "name": "BlockB_GVTable_01",
+          "verts": 320,
+          "polys": 240,
+          "bbox_m": [
+            109.15,
+            91.67,
+            0.22,
+            110.45,
+            93.13,
+            1.07
+          ]
+        },
+        {
+          "name": "BlockB_GVTable_02",
+          "verts": 320,
+          "polys": 240,
+          "bbox_m": [
+            113.95,
+            91.67,
+            0.22,
+            115.25,
+            93.13,
+            1.07
+          ]
+        },
+        {
+          "name": "BlockB_GVTable_03",
+          "verts": 320,
+          "polys": 240,
+          "bbox_m": [
+            109.15,
+            83.47,
+            0.22,
+            110.45,
+            84.93,
+            1.07
+          ]
+        },
+        {
+          "name": "BlockB_GVTable_04",
+          "verts": 320,
+          "polys": 240,
+          "bbox_m": [
+            113.95,
+            83.47,
+            0.22,
+            115.25,
+            84.93,
+            1.07
+          ]
+        },
+        {
+          "name": "BlockB_GVTable_05",
+          "verts": 320,
+          "polys": 240,
+          "bbox_m": [
+            113.95,
+            87.67,
+            0.22,
+            115.25,
+            89.13,
+            1.07
+          ]
+        },
+        {
+          "name": "BlockB_Timix_WoodCounter",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            124.03,
+            77.9,
+            0.22,
+            125.17,
+            83.1,
+            1.28
+          ]
+        },
+        {
+          "name": "BlockB_Timix_CounterBackWall",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            126.26,
+            76.5,
+            0.22,
+            126.54,
+            86.3,
+            3.92
+          ]
+        },
+        {
+          "name": "BlockB_Timix_SignBacking",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            124.63,
+            78.2,
+            2.44,
+            124.77,
+            82.6,
+            3.59
+          ]
+        },
+        {
+          "name": "BlockB_Timix_MenuSign",
+          "verts": 4,
+          "polys": 1,
+          "bbox_m": [
+            124.61,
+            78.3,
+            2.48,
+            124.61,
+            82.5,
+            3.54
+          ]
+        },
+        {
+          "name": "BlockB_Timix_CocaColaFridge",
+          "verts": 8,
+          "polys": 6,
+          "bbox_m": [
+            124.21,
+            76.76,
+            0.22,
+            124.99,
+            77.94,
+            2.24
+          ]
+        },
+        {
+          "name": "BlockB_Timix_CocaColaFront",
+          "verts": 4,
+          "polys": 1,
+          "bbox_m": [
+            124.19,
+            76.81,
+            0.32,
+            124.19,
+            77.89,
+            2.2
+          ]
+        },
+        {
+          "name": "BlockB_TimixTable_00",
+          "verts": 320,
+          "polys": 240,
+          "bbox_m": [
+            120.15,
+            77.47,
+            0.22,
+            121.45,
+            78.93,
+            1.07
+          ]
+        },
+        {
+          "name": "BlockB_TimixTable_01",
+          "verts": 320,
+          "polys": 240,
+          "bbox_m": [
+            120.95,
+            84.07,
+            0.22,
+            122.25,
+            85.53,
+            1.07
+          ]
+        },
+        {
+          "name": "BlockB_TimixTable_02",
+          "verts": 320,
+          "polys": 240,
+          "bbox_m": [
+            120.95,
+            88.07,
+            0.22,
+            122.25,
+            89.53,
+            1.07
+          ]
+        },
+        {
+          "name": "BlockB_Timix_OutdoorWhiteAwning",
+          "verts": 56,
+          "polys": 42,
+          "bbox_m": [
+            119.6,
+            70.24,
+            3.1,
+            128.8,
+            76.06,
+            3.26
+          ]
+        },
+        {
+          "name": "BlockB_Timix_AwningPosts",
+          "verts": 32,
+          "polys": 24,
+          "bbox_m": [
+            119.76,
+            70.36,
+            0.0,
+            128.65,
+            75.85,
+            3.16
+          ]
+        },
+        {
+          "name": "BlockB_Timix_RedUmbrella_01",
+          "verts": 404,
+          "polys": 267,
+          "bbox_m": [
+            119.78,
+            66.78,
+            0.0,
+            123.02,
+            70.02,
+            2.68
+          ]
+        },
+        {
+          "name": "BlockB_Timix_RedUmbrella_02",
+          "verts": 404,
+          "polys": 267,
+          "bbox_m": [
+            124.51,
+            66.71,
+            0.0,
+            127.89,
+            70.09,
+            2.68
+          ]
+        },
+        {
+          "name": "BlockB_Timix_RedUmbrella_03",
+          "verts": 404,
+          "polys": 267,
+          "bbox_m": [
+            104.11,
+            67.31,
+            0.0,
+            107.09,
+            70.29,
+            2.68
+          ]
+        },
+        {
+          "name": "BlockB_TimixPatioTable_00",
+          "verts": 296,
+          "polys": 222,
+          "bbox_m": [
+            120.99,
+            72.32,
+            0.0,
+            122.21,
+            73.68,
+            0.74
+          ]
+        },
+        {
+          "name": "BlockB_TimixPatioTable_01",
+          "verts": 296,
+          "polys": 222,
+          "bbox_m": [
+            125.59,
+            72.32,
+            0.0,
+            126.81,
+            73.68,
+            0.74
+          ]
+        },
+        {
+          "name": "BlockB_WaterDispenser_South",
+          "verts": 212,
+          "polys": 166,
+          "bbox_m": [
+            84.8,
+            71.6,
             0.45,
-            79.67,
-            83.86,
-            1.55
+            85.2,
+            72.05,
+            1.79
           ]
         },
         {
           "name": "BlockB_TrashBin_West",
-          "verts": 128,
-          "polys": 92,
+          "verts": 40,
+          "polys": 30,
           "bbox_m": [
-            38.33,
-            70.34,
+            37.36,
+            71.23,
             0.45,
-            39.27,
-            70.86,
-            1.55
+            37.84,
+            71.67,
+            1.24
           ]
         },
         {
           "name": "BlockB_TrashBin_East",
-          "verts": 128,
-          "polys": 92,
+          "verts": 40,
+          "polys": 30,
           "bbox_m": [
-            90.73,
-            70.34,
+            90.26,
+            71.23,
             0.45,
-            91.67,
-            70.86,
-            1.55
+            90.74,
+            71.67,
+            1.24
           ]
         },
         {
           "name": "BlockB_StudyTable_00",
-          "verts": 392,
+          "verts": 384,
           "polys": 288,
           "bbox_m": [
-            40.1,
-            73.42,
+            41.2,
+            73.15,
             0.45,
-            41.9,
-            74.98,
-            1.37
+            43.6,
+            75.25,
+            1.21
           ]
         },
         {
           "name": "BlockB_StudyTable_01",
-          "verts": 392,
+          "verts": 384,
           "polys": 288,
           "bbox_m": [
-            40.1,
-            80.02,
+            41.2,
+            79.75,
             0.45,
-            41.9,
-            81.58,
-            1.37
+            43.6,
+            81.85,
+            1.21
           ]
         },
         {
           "name": "BlockB_StudyTable_02",
-          "verts": 392,
+          "verts": 384,
           "polys": 288,
           "bbox_m": [
-            40.1,
-            86.82,
+            41.2,
+            86.55,
             0.45,
-            41.9,
-            88.38,
-            1.37
+            43.6,
+            88.65,
+            1.21
           ]
         },
         {
           "name": "BlockB_StudyTable_03",
-          "verts": 392,
+          "verts": 384,
           "polys": 288,
           "bbox_m": [
-            47.6,
-            73.42,
+            48.4,
+            73.15,
             0.45,
-            49.4,
-            74.98,
-            1.37
+            50.8,
+            75.25,
+            1.21
           ]
         },
         {
           "name": "BlockB_StudyTable_04",
-          "verts": 392,
+          "verts": 384,
           "polys": 288,
           "bbox_m": [
-            47.6,
-            80.02,
+            48.4,
+            79.75,
             0.45,
-            49.4,
-            81.58,
-            1.37
+            50.8,
+            81.85,
+            1.21
           ]
         },
         {
           "name": "BlockB_StudyTable_05",
-          "verts": 392,
+          "verts": 384,
           "polys": 288,
           "bbox_m": [
-            47.6,
-            86.82,
+            48.4,
+            86.55,
             0.45,
-            49.4,
-            88.38,
-            1.37
+            50.8,
+            88.65,
+            1.21
           ]
         },
         {
           "name": "BlockB_StudyTable_06",
-          "verts": 392,
+          "verts": 384,
           "polys": 288,
           "bbox_m": [
-            55.1,
-            73.42,
+            55.6,
+            73.15,
             0.45,
-            56.9,
-            74.98,
-            1.37
+            58.0,
+            75.25,
+            1.21
           ]
         },
         {
           "name": "BlockB_StudyTable_07",
-          "verts": 392,
+          "verts": 384,
           "polys": 288,
           "bbox_m": [
-            55.1,
-            80.02,
+            55.6,
+            79.75,
             0.45,
-            56.9,
-            81.58,
-            1.37
+            58.0,
+            81.85,
+            1.21
           ]
         },
         {
           "name": "BlockB_StudyTable_08",
-          "verts": 392,
+          "verts": 384,
           "polys": 288,
           "bbox_m": [
-            55.1,
-            86.82,
+            55.6,
+            86.55,
             0.45,
-            56.9,
-            88.38,
-            1.37
+            58.0,
+            88.65,
+            1.21
           ]
         },
         {
           "name": "BlockB_StudyTable_09",
-          "verts": 392,
+          "verts": 384,
           "polys": 288,
           "bbox_m": [
-            61.6,
-            73.42,
+            62.8,
+            73.15,
             0.45,
-            63.4,
-            74.98,
-            1.37
+            65.2,
+            75.25,
+            1.21
           ]
         },
         {
           "name": "BlockB_StudyTable_10",
-          "verts": 392,
+          "verts": 384,
           "polys": 288,
           "bbox_m": [
-            61.6,
-            80.02,
+            62.8,
+            79.75,
             0.45,
-            63.4,
-            81.58,
-            1.37
+            65.2,
+            81.85,
+            1.21
           ]
         },
         {
           "name": "BlockB_StudyTable_11",
-          "verts": 392,
+          "verts": 384,
           "polys": 288,
           "bbox_m": [
-            61.6,
-            86.82,
+            62.8,
+            86.55,
             0.45,
-            63.4,
-            88.38,
-            1.37
+            65.2,
+            88.65,
+            1.21
           ]
         },
         {
           "name": "BlockB_StudyTable_12",
-          "verts": 392,
+          "verts": 384,
           "polys": 288,
           "bbox_m": [
-            81.6,
-            73.42,
+            81.3,
+            73.15,
             0.45,
-            83.4,
-            74.98,
-            1.37
+            83.7,
+            75.25,
+            1.21
           ]
         },
         {
           "name": "BlockB_StudyTable_13",
-          "verts": 392,
+          "verts": 384,
           "polys": 288,
           "bbox_m": [
-            81.6,
-            80.02,
+            81.3,
+            79.75,
             0.45,
-            83.4,
-            81.58,
-            1.37
+            83.7,
+            81.85,
+            1.21
           ]
         },
         {
           "name": "BlockB_StudyTable_14",
-          "verts": 392,
+          "verts": 384,
           "polys": 288,
           "bbox_m": [
-            81.6,
-            86.82,
+            81.3,
+            86.55,
             0.45,
-            83.4,
-            88.38,
-            1.37
+            83.7,
+            88.65,
+            1.21
           ]
         },
         {
           "name": "BlockB_StudyTable_15",
-          "verts": 392,
+          "verts": 384,
           "polys": 288,
           "bbox_m": [
-            88.6,
-            73.42,
+            87.3,
+            73.15,
             0.45,
-            90.4,
-            74.98,
-            1.37
+            89.7,
+            75.25,
+            1.21
           ]
         },
         {
           "name": "BlockB_StudyTable_16",
-          "verts": 392,
+          "verts": 384,
           "polys": 288,
           "bbox_m": [
-            88.6,
-            80.02,
+            87.3,
+            79.75,
             0.45,
-            90.4,
-            81.58,
-            1.37
+            89.7,
+            81.85,
+            1.21
           ]
         },
         {
           "name": "BlockB_StudyTable_17",
-          "verts": 392,
+          "verts": 384,
           "polys": 288,
           "bbox_m": [
-            88.6,
-            86.82,
+            87.3,
+            86.55,
             0.45,
-            90.4,
-            88.38,
-            1.37
+            89.7,
+            88.65,
+            1.21
+          ]
+        },
+        {
+          "name": "BlockB_StudyTable_18",
+          "verts": 384,
+          "polys": 288,
+          "bbox_m": [
+            37.6,
+            73.15,
+            0.45,
+            40.0,
+            75.25,
+            1.21
+          ]
+        },
+        {
+          "name": "BlockB_StudyTable_19",
+          "verts": 384,
+          "polys": 288,
+          "bbox_m": [
+            37.6,
+            79.75,
+            0.45,
+            40.0,
+            81.85,
+            1.21
+          ]
+        },
+        {
+          "name": "BlockB_StudyTable_20",
+          "verts": 384,
+          "polys": 288,
+          "bbox_m": [
+            37.6,
+            86.55,
+            0.45,
+            40.0,
+            88.65,
+            1.21
+          ]
+        },
+        {
+          "name": "BlockB_StudyTable_21",
+          "verts": 384,
+          "polys": 288,
+          "bbox_m": [
+            44.8,
+            73.15,
+            0.45,
+            47.2,
+            75.25,
+            1.21
+          ]
+        },
+        {
+          "name": "BlockB_StudyTable_22",
+          "verts": 384,
+          "polys": 288,
+          "bbox_m": [
+            44.8,
+            79.75,
+            0.45,
+            47.2,
+            81.85,
+            1.21
+          ]
+        },
+        {
+          "name": "BlockB_StudyTable_23",
+          "verts": 384,
+          "polys": 288,
+          "bbox_m": [
+            44.8,
+            86.55,
+            0.45,
+            47.2,
+            88.65,
+            1.21
+          ]
+        },
+        {
+          "name": "BlockB_StudyTable_24",
+          "verts": 384,
+          "polys": 288,
+          "bbox_m": [
+            52.0,
+            73.15,
+            0.45,
+            54.4,
+            75.25,
+            1.21
+          ]
+        },
+        {
+          "name": "BlockB_StudyTable_25",
+          "verts": 384,
+          "polys": 288,
+          "bbox_m": [
+            52.0,
+            79.75,
+            0.45,
+            54.4,
+            81.85,
+            1.21
+          ]
+        },
+        {
+          "name": "BlockB_StudyTable_26",
+          "verts": 384,
+          "polys": 288,
+          "bbox_m": [
+            52.0,
+            86.55,
+            0.45,
+            54.4,
+            88.65,
+            1.21
+          ]
+        },
+        {
+          "name": "BlockB_StudyTable_27",
+          "verts": 384,
+          "polys": 288,
+          "bbox_m": [
+            59.2,
+            73.15,
+            0.45,
+            61.6,
+            75.25,
+            1.21
+          ]
+        },
+        {
+          "name": "BlockB_StudyTable_28",
+          "verts": 384,
+          "polys": 288,
+          "bbox_m": [
+            59.2,
+            79.75,
+            0.45,
+            61.6,
+            81.85,
+            1.21
+          ]
+        },
+        {
+          "name": "BlockB_StudyTable_29",
+          "verts": 384,
+          "polys": 288,
+          "bbox_m": [
+            59.2,
+            86.55,
+            0.45,
+            61.6,
+            88.65,
+            1.21
+          ]
+        },
+        {
+          "name": "BlockB_StudyTable_30",
+          "verts": 384,
+          "polys": 288,
+          "bbox_m": [
+            66.4,
+            73.15,
+            0.45,
+            68.8,
+            75.25,
+            1.21
+          ]
+        },
+        {
+          "name": "BlockB_StudyTable_31",
+          "verts": 384,
+          "polys": 288,
+          "bbox_m": [
+            66.4,
+            79.75,
+            0.45,
+            68.8,
+            81.85,
+            1.21
+          ]
+        },
+        {
+          "name": "BlockB_StudyTable_32",
+          "verts": 384,
+          "polys": 288,
+          "bbox_m": [
+            66.4,
+            86.55,
+            0.45,
+            68.8,
+            88.65,
+            1.21
+          ]
+        },
+        {
+          "name": "BlockB_StudyTable_33",
+          "verts": 384,
+          "polys": 288,
+          "bbox_m": [
+            70.0,
+            73.15,
+            0.45,
+            72.4,
+            75.25,
+            1.21
+          ]
+        },
+        {
+          "name": "BlockB_StudyTable_34",
+          "verts": 384,
+          "polys": 288,
+          "bbox_m": [
+            70.0,
+            79.75,
+            0.45,
+            72.4,
+            81.85,
+            1.21
+          ]
+        },
+        {
+          "name": "BlockB_StudyTable_35",
+          "verts": 384,
+          "polys": 288,
+          "bbox_m": [
+            70.0,
+            86.55,
+            0.45,
+            72.4,
+            88.65,
+            1.21
+          ]
+        },
+        {
+          "name": "BlockB_StudyTable_36",
+          "verts": 384,
+          "polys": 288,
+          "bbox_m": [
+            73.6,
+            73.15,
+            0.45,
+            76.0,
+            75.25,
+            1.21
+          ]
+        },
+        {
+          "name": "BlockB_StudyTable_37",
+          "verts": 384,
+          "polys": 288,
+          "bbox_m": [
+            73.6,
+            79.75,
+            0.45,
+            76.0,
+            81.85,
+            1.21
+          ]
+        },
+        {
+          "name": "BlockB_StudyTable_38",
+          "verts": 384,
+          "polys": 288,
+          "bbox_m": [
+            73.6,
+            86.55,
+            0.45,
+            76.0,
+            88.65,
+            1.21
+          ]
+        },
+        {
+          "name": "BlockB_StudyTable_39",
+          "verts": 384,
+          "polys": 288,
+          "bbox_m": [
+            77.2,
+            73.15,
+            0.45,
+            79.6,
+            75.25,
+            1.21
+          ]
+        },
+        {
+          "name": "BlockB_StudyTable_40",
+          "verts": 384,
+          "polys": 288,
+          "bbox_m": [
+            77.2,
+            79.75,
+            0.45,
+            79.6,
+            81.85,
+            1.21
+          ]
+        },
+        {
+          "name": "BlockB_StudyTable_41",
+          "verts": 384,
+          "polys": 288,
+          "bbox_m": [
+            77.2,
+            86.55,
+            0.45,
+            79.6,
+            88.65,
+            1.21
+          ]
+        },
+        {
+          "name": "BlockB_StudyTable_42",
+          "verts": 384,
+          "polys": 288,
+          "bbox_m": [
+            44.8,
+            93.35,
+            0.45,
+            47.2,
+            95.45,
+            1.21
+          ]
+        },
+        {
+          "name": "BlockB_StudyTable_43",
+          "verts": 384,
+          "polys": 288,
+          "bbox_m": [
+            52.0,
+            93.35,
+            0.45,
+            54.4,
+            95.45,
+            1.21
+          ]
+        },
+        {
+          "name": "BlockB_StudyTable_44",
+          "verts": 384,
+          "polys": 288,
+          "bbox_m": [
+            59.2,
+            93.35,
+            0.45,
+            61.6,
+            95.45,
+            1.21
+          ]
+        },
+        {
+          "name": "BlockB_StudyTable_45",
+          "verts": 384,
+          "polys": 288,
+          "bbox_m": [
+            66.4,
+            93.35,
+            0.45,
+            68.8,
+            95.45,
+            1.21
+          ]
+        },
+        {
+          "name": "BlockB_StudyTable_46",
+          "verts": 384,
+          "polys": 288,
+          "bbox_m": [
+            73.6,
+            93.35,
+            0.45,
+            76.0,
+            95.45,
+            1.21
+          ]
+        },
+        {
+          "name": "BlockB_StudyTable_47",
+          "verts": 384,
+          "polys": 288,
+          "bbox_m": [
+            81.3,
+            93.35,
+            0.45,
+            83.7,
+            95.45,
+            1.21
+          ]
+        },
+        {
+          "name": "BlockB_StudyTable_48",
+          "verts": 384,
+          "polys": 288,
+          "bbox_m": [
+            87.3,
+            93.35,
+            0.45,
+            89.7,
+            95.45,
+            1.21
           ]
         },
         {
@@ -28436,10 +30178,10 @@
           "polys": 160,
           "bbox_m": [
             35.81,
-            65.17,
+            61.31,
             0.02,
             36.19,
-            67.39,
+            63.53,
             7.27
           ]
         },
@@ -28449,10 +30191,10 @@
           "polys": 160,
           "bbox_m": [
             59.81,
-            65.17,
+            61.31,
             0.02,
             60.19,
-            67.39,
+            63.53,
             7.27
           ]
         },
@@ -28462,10 +30204,10 @@
           "polys": 160,
           "bbox_m": [
             83.81,
-            65.17,
+            61.31,
             0.02,
             84.19,
-            67.39,
+            63.53,
             7.27
           ]
         },
@@ -29464,17 +31206,17 @@
       "objects": []
     }
   },
-  "total_mesh_objects": 2263,
-  "unique_mesh_datablocks": 1750,
-  "uv_mesh_count": 2263,
+  "total_mesh_objects": 2397,
+  "unique_mesh_datablocks": 1830,
+  "uv_mesh_count": 2397,
   "uv_coverage_pct": 100.0,
-  "textured_material_count": 82,
-  "packed_image_count": 72,
+  "textured_material_count": 105,
+  "packed_image_count": 95,
   "asset_library_stats": {
-    "unique_templates": 36,
-    "placed_instances": 554
+    "unique_templates": 39,
+    "placed_instances": 611
   },
-  "glb_size_mb": 14.06,
+  "glb_size_mb": 14.99,
   "render_engine_primary": "BLENDER_EEVEE",
   "hero_cycles_renders": [
     "hero_01_block_a_cycles.png",
@@ -29485,8 +31227,8 @@
     "interior_03_canteen_c_hall.png",
     "interior_04_gym_tdtt_arena.png"
   ],
-  "total_vertices": 1480896,
-  "total_polygons": 969856,
+  "total_vertices": 1570012,
+  "total_polygons": 1008740,
   "bounds_m": {
     "xMin": -27.99,
     "xMax": 175.5,
